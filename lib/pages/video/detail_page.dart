@@ -294,6 +294,10 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 3=最热（默认），2=最新。切换时清空列表重新加载。
   int _replyMode = 3;
 
+  /// 服务端评论总数（评论接口 cursor.all_count）：优先于稿件 stat.reply，
+  /// 与列表已加载条数无关。
+  int? _replyTotal;
+
   /// 宽屏右栏 Tab 控制器（对标 BiliPai TabletSecondaryContent：
   /// 评论 (N) / 相关推荐 双 Tab）。窄屏单列布局不使用。
   late final AppTabController _rightTabCtrl;
@@ -913,6 +917,9 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         case Success(:final response):
           final cursor = response.cursor;
           _nextOffset = cursor?.nextOffset;
+          // 服务端评论总数（cursor.all_count），仅用于展示总量。
+          final total = response.totalCount;
+          if (total != null) _replyTotal = total;
           _replyEnd =
               (cursor?.isEnd == true) ||
               response.replies.isEmpty ||
@@ -2135,7 +2142,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   }
 
   Widget _buildReplyHeader(VideoDetailData data) {
-    final count = data.stat?.reply;
+    final count = _replyTotal ?? data.stat?.reply;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Style.xs,
@@ -2712,7 +2719,8 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 评论 Tab 含 最热/最新排序行 + 评论列表 + 底部输入栏；
   /// 稿件信息未就绪（Loading/Error）时评论 Tab 展示占位/不可用提示。
   Widget _buildRightColumn() {
-    final replyCount = _detailState.dataOrNull?.stat?.reply;
+    final replyCount =
+        _replyTotal ?? _detailState.dataOrNull?.stat?.reply;
     // Tab 头/体改用 Miuix 轨道替身（AppTabBar + AppTabBody）。
     return Column(
       children: [

@@ -113,6 +113,9 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   bool _replyFailed = false;
   int _replyMode = 3; // 3=最热, 2=最新
 
+  /// 当集评论总数（服务端 cursor.all_count；与列表已加载条数无关）。
+  int? _replyTotal;
+
   // 楼中楼回复
   final Map<int, List<ReplyItemModel>> _subReplies = {};
   // 楼中楼为页码分页（key = 根评论 rpid，value = 待请求的页码），翻页走 `pn`。
@@ -388,6 +391,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     setState(() {
       _currentEpisode = ep;
       _replies.clear();
+      _replyTotal = null;
       _nextOffset = null;
       _replyEnd = false;
       _subReplies.clear();
@@ -541,6 +545,9 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
       if (res case Success(:final response)) {
         final newItems = response.replies;
         _nextOffset = response.cursor?.nextOffset;
+        // 服务端评论总数（all_count），仅用于展示总量，不参与分页判断。
+        final total = response.totalCount;
+        if (total != null) _replyTotal = total;
         if (newItems.isEmpty ||
             response.cursor?.isEnd == true ||
             (_nextOffset == null || _nextOffset!.isEmpty)) {
@@ -1204,7 +1211,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                 controller: _wideTabCtrl,
                 tabs: [
                   Pref.demoMode ? '选集' : '选集 (${_episodes.length})',
-                  Pref.demoMode ? '评论' : '评论 (${_replies.length})',
+                  Pref.demoMode ? '评论' : _replyTabLabel,
                 ],
               ),
               Expanded(
@@ -1264,7 +1271,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                         tabs: [
                           Pref.demoMode ? '选集' : '选集 (${_episodes.length})',
                           '简介与互动',
-                          Pref.demoMode ? '评论' : '评论 (${_replies.length})',
+                          Pref.demoMode ? '评论' : _replyTabLabel,
                         ],
                         blurBackground: false,
                       ),
@@ -1500,6 +1507,12 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     );
   }
 
+  /// 评论 Tab 标题：仅在拿到服务端总数时附带数量，绝不使用已加载条数。
+  String get _replyTabLabel {
+    final total = _replyTotal;
+    return total != null ? '评论 (${NumUtils.formatNum(total)})' : '评论';
+  }
+
   /// 评论排序行（对标普通视频稿件 CommentSortHeader）
   Widget _buildCommentSortRow(AppPalette cs) {
     final tokens = AppThemeHost.of(context);
@@ -1535,7 +1548,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
         sortBtn('最新', 2),
         const Spacer(),
         Text(
-          '共 ${_replies.length} 条',
+          // 未拿到服务端总数时才退回已加载条数（总数未知的兜底，不伪装成总量）。
+          '共 ${NumUtils.formatNum(_replyTotal ?? _replies.length)} 条',
           style: TextStyle(
             fontSize: 12,
             color: tokens.colors.onSurfaceVariant,

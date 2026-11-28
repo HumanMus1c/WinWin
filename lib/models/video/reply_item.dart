@@ -237,6 +237,9 @@ class ReplyPicture {
 class ReplyCursor {
   bool? isEnd;
 
+  /// 全部评论总数（`/x/v2/reply/main` 的 cursor 字段，服务端权威总量）。
+  int? allCount;
+
   /// 下一页偏移（next_offset，字符串）
   String? nextOffset;
 
@@ -247,6 +250,7 @@ class ReplyCursor {
     } else if (rawEnd is num) {
       isEnd = rawEnd != 0;
     }
+    allCount = _asInt(json['all_count'] ?? json['allCount']);
     final pagination = json['pagination_reply'];
     if (pagination is Map) {
       nextOffset = pagination['next_offset']?.toString();
@@ -279,6 +283,10 @@ class ReplyMainData {
         ? ReplyPage.fromJson(pageJson.cast<String, dynamic>())
         : null;
   }
+
+  /// 服务端评论总数：优先取 `cursor.all_count`（reply/main 接口），
+  /// 旧版 `/x/v2/reply` 兜底接口则取 `page.count`。
+  int? get totalCount => cursor?.allCount ?? page?.count;
 }
 
 /// 楼中楼页码分页（`/x/v2/reply/reply` 响应的 `page` 节点）。
