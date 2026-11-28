@@ -3,6 +3,7 @@ import 'dart:async' show Timer;
 import 'package:flutter/gestures.dart'
     show DragStartBehavior, GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/widgets.dart';
+import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 项目自有滚动条（零 material、零 flutter_miuix 依赖，自绘 painter）。
@@ -465,6 +466,11 @@ class _AppScrollBarState extends State<AppScrollBar>
         ? event.scrollDelta.dy
         : event.scrollDelta.dx;
     if (delta == 0) return;
+    AppLogger.w(
+      'SpaceScrollLane',
+      'lane dy=$delta axis=${widget.axis} '
+          'px=${position.pixels.toStringAsFixed(2)}',
+    );
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       final p = _position;
       if (p == null) return;

@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -27,7 +28,6 @@ import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
 import 'package:winwin/common/widgets/video_card/video_card_v.dart';
 import 'package:winwin/common/widgets/demo_editable.dart';
-import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/core/account/accounts.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
@@ -349,38 +349,333 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   late AppTabController _tabController;
   final ScrollController _scrollController = AppScrollController();
 
-  /// 各 Tab 独立滚动控制器：此前这些 CustomScrollView/ListView 没有 controller，
-  /// 走 SDK 默认立即跳变，滚轮仍是逐行硬跳（2026-11-15 反馈）。
-  final ScrollController _videosScrollController = AppScrollController();
-  final ScrollController _seasonsScrollController = AppScrollController();
-  final ScrollController _dynamicsScrollController = AppScrollController();
-  final ScrollController _favScrollController = AppScrollController();
-  final ScrollController _bangumiScrollController = AppScrollController();
-  final ScrollController _likedScrollController = AppScrollController();
-  final ScrollController _aboutScrollController = AppScrollController();
+  /// 当前 Tab（单滚动视图下只拼装该 Tab 的内容 slivers）。
+  _SpaceTabType? _activeTab;
 
-  /// 各 Tab 控制器汇总（两段式滚动协调用）。
-  List<ScrollController> get _tabControllers => [
-        _videosScrollController,
-        _seasonsScrollController,
-        _dynamicsScrollController,
-        _favScrollController,
-        _bangumiScrollController,
-        _likedScrollController,
-        _aboutScrollController,
-      ];
-
-  /// 头部是否已折叠到顶（TAB 条吸顶完成）。
-  ///
-  /// NestedScrollView 只对「未显式传 controller 的内层列表」提供联动控制器；
-  /// 本页各 Tab 用 [AppScrollController] 换取平滑滚轮，故需要自己实现两段式
-  /// 滚动：头部未折叠时滚轮先滚外层，折叠后由内层接管（否则会出现「页面
-  /// 滚到一半固定住、只有 Tab 内容滚动」）。
+  /// 头部是否已折叠到顶（TAB 条吸附并入顶栏）。
   bool _headerCollapsed = false;
 
-  /// 头部未折叠时禁用内层滚动（滚轮/拖拽交给外层头部）。
-  ScrollPhysics? get _tabPhysics =>
-      _headerCollapsed ? null : const NeverScrollableScrollPhysics();
+  /// 用户卡测量锚点：吸顶偏移 = 封面折叠量 + 用户卡高度。
+  final GlobalKey _userCardKey = GlobalKey();
+
+  /// 吸顶状态下的信息流横向位移（0 = 当前页；±视口宽 = 相邻页占满）。
+  late final AnimationController _feedShiftCtrl = AnimationController.unbounded(
+    vsync: this,
+    value: 0,
+  );
+
+  /// 跟手翻页是否已激活（仅 TAB 条吸顶后允许）。
+  bool _swipeActive = false;
+
+  /// 当前手势的目标 Tab。
+  _SpaceTabType? _swipeTarget;
+
+  /// 手势方向：+1 = 向左拖（切下一个 Tab），-1 = 向右拖（切上一个）。
+  int _swipeSign = 0;
+
+  /// 拖拽期间承载目标 Tab 信息流的临时控制器。
+  ScrollController? _swipeFeedController;
+
+  /// 手势开始时的视口宽度与吸顶偏移。
+  double _swipeViewportWidth = 0;
+  double _swipePinOffset = 0;
+
+  /// 本次手势累计的横向位移。
+  double _swipeDx = 0;
+
+  /// 内容不足时的兜底滚动长度：保证 `maxScrollExtent ≥ 吸顶偏移`，
+  /// 让「内容很少的 Tab」也能把 TAB 条撑到顶栏（吸顶翻页的前提）。
+  double _fillerExtent = 0;
+  bool _fillerUpdateScheduled = false;
+
+  /// 切页后要维持的**整体滚动高度**（无论是否吸顶）。
+  ///
+  /// 新 Tab 内容的首帧可能还没有足够长度（max=0），此时任何 clamp 都会把
+  /// 位置压到 0；因此这里保留目标值并逐帧重试，直到内容（含兜底空白）撑够。
+  double? _keepHeightTarget;
+  int _keepHeightRetries = 0;
+
+  void _applyKeepHeight() {
+    final target = _keepHeightTarget;
+    if (target == null || !mounted || !_scrollController.hasClients) return;
+    final p = _scrollController.position;
+    if (!p.hasContentDimensions) return;
+    final want = target.clamp(p.minScrollExtent, p.maxScrollExtent);
+    if ((p.pixels - want).abs() >= 0.5) {
+      _scrollController.jumpTo(want);
+    }
+    if (p.maxScrollExtent >= target - 0.5) {
+      _keepHeightTarget = null;
+      return;
+    }
+    if (++_keepHeightRetries > 10) {
+      _keepHeightTarget = null;
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
+  }
+
+  /// 下一帧按实测内容长度重算兜底空白（一次性调度，避免每帧重复）。
+  void _scheduleFillerUpdate() {
+    if (_fillerUpdateScheduled) return;
+    _fillerUpdateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fillerUpdateScheduled = false;
+      if (!mounted || !_scrollController.hasClients) return;
+      final p = _scrollController.position;
+      if (!p.hasContentDimensions) return;
+      final viewport = p.viewportDimension;
+      if (viewport <= 0) return;
+      // 去掉当前兜底后的内容总长，与「吸顶 + 一屏 + 余量」比较。
+      final baseExtent = p.maxScrollExtent + viewport - _fillerExtent;
+      final needed = (_pinOffset + viewport + 160 - baseExtent)
+          .clamp(0.0, double.infinity);
+      if ((needed - _fillerExtent).abs() > 0.5) {
+        setState(() => _fillerExtent = needed);
+        // 兜底长度改变可用滚动范围：若切页后高度尚未落到位，补长后重试。
+        if (_keepHeightTarget != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
+        }
+      }
+    });
+  }
+
+  /// 滚动位置变化：判定 TAB 条是否吸顶，并驱动并入顶栏的过渡。
+  ///
+  /// 用「吸顶偏移」做**滞回**判定（收起阈值 < 展开阈值 8px）：切页/内容变化
+  /// 造成的瞬时度量抖动不会把已经吸顶的标签条弹回原位。
+  void _onScroll() {
+    final c = _scrollController;
+    if (!c.hasClients) return;
+    final p = c.position;
+    if (!p.hasContentDimensions) return;
+    final pin = _pinOffset;
+    final collapsed = _headerCollapsed
+        ? p.pixels >= pin - 8
+        : p.pixels >= pin - 0.5;
+    if (collapsed == _headerCollapsed || !mounted) return;
+    AppLogger.w(
+      'SpaceSwipe',
+      'collapse=$collapsed px=${p.pixels.toStringAsFixed(1)} '
+      'pin=${pin.toStringAsFixed(1)}',
+    );
+    setState(() => _headerCollapsed = collapsed);
+    // 标签条并入 / 退出顶栏的位移过渡。
+    _tabMergeCtrl.animateTo(
+      collapsed ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Tab 切换：**始终保持当前整体纵向滚动高度**（无论是否吸顶）。
+  ///
+  /// 切页只替换信息流内容，视图整体定位不变；新内容首帧长度不足时由
+  /// [_applyKeepHeight] 逐帧重试落到目标高度。
+  void _onTabControllerChanged() {
+    if (_isDisposed || !mounted) return;
+    final tabs = _availableTabs;
+    if (tabs.isEmpty) return;
+    final oldOffset =
+        _scrollController.hasClients ? _scrollController.offset : 0.0;
+    final next = tabs[_tabController.index.clamp(0, tabs.length - 1)];
+    if (next == _activeTab) return;
+    setState(() => _activeTab = next);
+    AppLogger.w(
+      'SpaceSwipe',
+      'switch keep px=${oldOffset.toStringAsFixed(1)} '
+      'pin=${_pinOffset.toStringAsFixed(1)}',
+    );
+    _keepHeightTarget = oldOffset;
+    _keepHeightRetries = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
+  }
+
+  /// 吸顶偏移：滚动超过它，TAB 条贴合顶栏、信息流开始上滑。
+  double get _pinOffset {
+    if (!mounted) return 0;
+    final maxCover = _expandedCoverHeight(context);
+    final liveCover =
+        _coverHeight + _expandCtrl.value * (maxCover - _coverHeight);
+    final cardHeight = _userCardKey.currentContext?.size?.height ?? 0;
+    return (liveCover - _topBarHeight) + cardHeight;
+  }
+
+  /// 是否已吸顶（信息流开始上滑）：翻页手势只在此后生效。
+  bool get _isPinned =>
+      _scrollController.hasClients &&
+      _scrollController.offset >= _pinOffset - 0.5;
+
+  void _onSwipeStart(DragStartDetails details) {
+    // 仅在 TAB 条吸顶后启用（未吸顶阶段保持原有滚动/折叠路径不动）。
+    AppLogger.w(
+      'SpaceSwipe',
+      'dragStart pinned=$_isPinned '
+      'px=${_scrollController.hasClients ? _scrollController.offset.toStringAsFixed(1) : '-'}',
+    );
+    if (!_isPinned) return;
+    _swipeDx = 0;
+    _swipeSign = 0;
+    _swipeActive = false;
+    _swipeViewportWidth = MediaQuery.sizeOf(context).width;
+    _feedShiftCtrl.value = 0;
+  }
+
+  void _onSwipeUpdate(DragUpdateDetails details) {
+    if (!_isPinned) return;
+    _swipeDx += details.delta.dx;
+    if (!_swipeActive) {
+      if (_swipeDx.abs() < 12) return;
+      final dir = _swipeDx < 0 ? 1 : -1;
+      final tabs = _availableTabs;
+      final targetIndex = _tabController.index + dir;
+      if (targetIndex < 0 || targetIndex >= tabs.length) return;
+      _swipePinOffset = _pinOffset;
+      AppLogger.w(
+        'SpaceSwipe',
+        'activate pin=${_swipePinOffset.toStringAsFixed(1)} '
+        'px=${_scrollController.offset.toStringAsFixed(1)}',
+      );
+      _swipeSign = dir;
+      _swipeTarget = tabs[targetIndex];
+      // 预览层采用**当前页的页内偏移**：提交后整体滚动高度保持不变，
+      // 视觉连续且不会把 TAB 条拉离吸顶位置。
+      final currentOwn = _scrollController.hasClients
+          ? (_scrollController.offset - _swipePinOffset)
+          : 0.0;
+      final feedOwn = currentOwn.clamp(0.0, double.infinity);
+      final controller = AppScrollController(initialScrollOffset: feedOwn);
+      _swipeFeedController = controller;
+      _swipeActive = true;
+      setState(() {});
+      // 目标页内容首帧后再收敛一次边界（内容长度可能短于记忆偏移）。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !identical(_swipeFeedController, controller)) return;
+        if (!controller.hasClients) return;
+        final p = controller.position;
+        if (!p.hasContentDimensions) return;
+        controller.jumpTo(
+          p.pixels.clamp(p.minScrollExtent, p.maxScrollExtent),
+        );
+      });
+    }
+    // 位移跟随手指：向右拖为正值；只允许朝目标方向拖动。
+    final limit = _swipeViewportWidth;
+    final shift = _swipeSign > 0
+        ? _swipeDx.clamp(-limit, 0.0)
+        : _swipeDx.clamp(0.0, limit);
+    _feedShiftCtrl.value = shift;
+  }
+
+  /// 松手：位移 ≥ 25% 视口或速度足够则提交切页，否则回弹。
+  void _onSwipeEnd(DragEndDetails details) {
+    AppLogger.w(
+      'SpaceSwipe',
+      'dragEnd active=$_swipeActive dx=${_swipeDx.toStringAsFixed(1)} '
+      'shift=${_feedShiftCtrl.value.toStringAsFixed(1)}',
+    );
+    if (!_swipeActive) {
+      _swipeDx = 0;
+      return;
+    }
+    final width = _swipeViewportWidth;
+    final shift = _feedShiftCtrl.value.abs();
+    final velocity = details.primaryVelocity ?? 0;
+    final commit = shift >= width * 0.25 || velocity.abs() >= 450;
+    final target = commit ? -_swipeSign * width : 0.0;
+    _swipeDx = 0;
+    _feedShiftCtrl
+        .animateTo(
+          target,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+        )
+        .whenComplete(() {
+          if (!mounted) return;
+          if (commit && _swipeSign != 0 && _swipeTarget != null) {
+            _commitSwipe();
+          } else {
+            _cancelSwipe();
+          }
+        });
+  }
+
+  void _commitSwipe() {
+    final target = _swipeTarget!;
+    final controller = _swipeFeedController;
+    // 覆盖层 controller 的偏移已经是「页内偏移」（不含头部），直接使用。
+    final targetOffset = controller != null && controller.hasClients
+        ? controller.offset.clamp(0.0, double.infinity)
+        : 0.0;
+    _swipeTarget = null;
+    _swipeFeedController = null;
+    _swipeActive = false;
+    _swipeSign = 0;
+    _swipeDx = 0;
+    // 覆盖层在本帧末移除后，再释放临时 controller。
+    if (controller != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    }
+    // 提交瞬间先抬高兜底长度，保证新内容首帧的可用范围不会把落点
+    // 夹回「未吸顶」（否则 TAB 条会回落、无法连续左右滑动）。
+    if (_scrollController.hasClients) {
+      final boosted =
+          _swipePinOffset + _scrollController.position.viewportDimension + 160;
+      if (boosted > _fillerExtent) _fillerExtent = boosted;
+    }
+    final tabs = _availableTabs;
+    final index = tabs.indexOf(target);
+    // 先切内容，再把主滚动位置落到目标页偏移（同一帧内完成，视觉连续）。
+    _tabController.animateTo(index);
+    if (_scrollController.hasClients) {
+      final p = _scrollController.position;
+      _scrollController.jumpTo(
+        (_swipePinOffset + targetOffset).clamp(
+          p.minScrollExtent,
+          p.hasContentDimensions ? p.maxScrollExtent : double.infinity,
+        ),
+      );
+    }
+    _feedShiftCtrl.value = 0;
+    setState(() {});
+    // 保持整体滚动高度（逐帧重试，直到新内容撑出足够范围）。
+    _keepHeightTarget = _swipePinOffset + targetOffset;
+    _keepHeightRetries = 0;
+    AppLogger.w(
+      'SpaceSwipe',
+      'commit pin=${_swipePinOffset.toStringAsFixed(1)} '
+      'own=${targetOffset.toStringAsFixed(1)} '
+      'aim=${_keepHeightTarget!.toStringAsFixed(1)} '
+      'filler=${_fillerExtent.toStringAsFixed(1)}',
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _applyKeepHeight();
+      if (!mounted || !_scrollController.hasClients) return;
+      final p = _scrollController.position;
+      if (!p.hasContentDimensions) return;
+      AppLogger.w(
+        'SpaceSwipe',
+        'settle px=${p.pixels.toStringAsFixed(1)} '
+        'max=${p.maxScrollExtent.toStringAsFixed(1)} '
+        'collapsed=$_headerCollapsed',
+      );
+    });
+  }
+
+  void _cancelSwipe() {
+    _swipeTarget = null;
+    _swipeActive = false;
+    _swipeDx = 0;
+    _swipeSign = 0;
+    final controller = _swipeFeedController;
+    _swipeFeedController = null;
+    if (controller != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    }
+    _feedShiftCtrl.value = 0;
+    if (mounted) setState(() {});
+  }
+
 
   /// 分类标签条并入顶栏的过渡进度（0 = 原位/吸顶待命，1 = 已并入顶栏）。
   late final AnimationController _tabMergeCtrl = AnimationController(
@@ -396,127 +691,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       Accounts.main.isLogin && Accounts.main.mid == widget.mid
           ? Style.sm + 42 + Style.sm
           : Style.sm + 42 + Style.sm + Style.sm + 42 + Style.sm;
-
-  void _onOuterScroll() {
-    final c = _scrollController;
-    if (!c.hasClients) return;
-    final p = c.position;
-    if (!p.hasContentDimensions) return;
-    final collapsed = p.pixels >= p.maxScrollExtent - 0.5;
-    if (collapsed == _headerCollapsed || !mounted) return;
-    setState(() => _headerCollapsed = collapsed);
-    // 标签条并入/退出顶栏的位移过渡。
-    _tabMergeCtrl.animateTo(
-      collapsed ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-    );
-    if (!collapsed) {
-      for (final inner in _tabControllers) {
-        if (inner.hasClients) inner.jumpTo(0);
-      }
-    }
-  }
-
-  /// 内层已到顶仍继续上滚：切回头部段并由外层平滑展开。
-  void _handleInnerEdge(double delta) {
-    if (delta >= 0 || !_headerCollapsed || !mounted) return;
-    setState(() => _headerCollapsed = false);
-    _animateOuterWheel(delta);
-  }
-
-  ScrollController? _tabScrollControllerAt(int index) {
-    final tabs = _availableTabs;
-    if (index < 0 || index >= tabs.length) return null;
-    switch (tabs[index]) {
-      case _SpaceTabType.video:
-        return _videosScrollController;
-      case _SpaceTabType.seasons:
-        return _seasonsScrollController;
-      case _SpaceTabType.dynamics:
-        return _dynamicsScrollController;
-      case _SpaceTabType.fav:
-        return _favScrollController;
-      case _SpaceTabType.bangumi:
-        return _bangumiScrollController;
-      case _SpaceTabType.liked:
-        return _likedScrollController;
-      case _SpaceTabType.about:
-        return _aboutScrollController;
-    }
-  }
-
-  /// Tab 体的滚轮转发（仅在内层物理禁用时生效）。
-  void _handleBodyPointerSignal(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent) return;
-    final dy = event.scrollDelta.dy;
-    AppLogger.w(
-      'SpaceScroll',
-      'listener dy=$dy clients=${_scrollController.hasClients} '
-          'collapsed=$_headerCollapsed',
-    );
-    if (dy == 0 || !_scrollController.hasClients) return;
-    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      AppLogger.w('SpaceScroll', 'resolver won dy=$dy');
-      _applyTwoStageWheel(dy);
-    });
-  }
-
-  /// 外层（NestedScrollView 头部段）的滚轮补间。
-  ///
-  /// 外层位置是框架内部的 `_NestedScrollPosition`，其 `pointerScroll` 仍是
-  /// 立即跳变；这里显式用 `animateTo` 补间，保证「未吸顶」阶段同样平滑。
-  void _animateOuterWheel(double delta) {
-    if (!_scrollController.hasClients) return;
-    final p = _scrollController.position;
-    final target =
-        (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent);
-    AppLogger.w(
-      'SpaceScroll',
-      'outer animate ${p.runtimeType} ${p.pixels}->$target '
-          'max=${p.maxScrollExtent}',
-    );
-    final distance = (target - p.pixels).abs();
-    if (distance < 0.5) return;
-    final ms = (distance * AppScrollTuning.msPerPixel)
-        .clamp(
-          AppScrollTuning.minDurationMs.toDouble(),
-          AppScrollTuning.maxDurationMs.toDouble(),
-        )
-        .round();
-    p.animateTo(
-      target,
-      duration: Duration(milliseconds: ms),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  /// 两段式滚轮：头部未折叠 → 先滚外层；折叠后 → 滚内层；上滚反之。
-  void _applyTwoStageWheel(double dy) {
-    if (!_scrollController.hasClients) return;
-    final outer = _scrollController.position;
-    final inner = _tabScrollControllerAt(_tabController.index);
-    AppLogger.w(
-      'SpaceScroll',
-      'apply dy=$dy outer=${outer.pixels}/${outer.maxScrollExtent} '
-          'inner=${inner?.hasClients == true ? inner!.position.pixels : -1}',
-    );
-    if (dy > 0) {
-      if (outer.maxScrollExtent - outer.pixels > 0.5) {
-        _animateOuterWheel(dy);
-        return;
-      }
-      if (inner != null && inner.hasClients) {
-        inner.position.pointerScroll(dy);
-      }
-      return;
-    }
-    if (inner != null && inner.hasClients && inner.position.pixels > 0.5) {
-      inner.position.pointerScroll(dy);
-      return;
-    }
-    _animateOuterWheel(dy);
-  }
 
   /// 顶栏（返回/分享/更多）高度，= `SliverAppBar` 默认 `toolbarHeight`。
   static const double _topBarHeight = 56;
@@ -543,31 +717,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 数字藏品头图横向轮播控制器（懒创建，仅多张藏品时使用）。
   PageController? _collectionPageCtrl;
 
-  /// 分类标签条带：用来判定"是否已吸附并入顶栏"（其顶部到达顶栏下沿即为已合并）。
-  final GlobalKey _tabBandKey = GlobalKey();
-
-  /// 顶栏覆盖层容器（固定 [_topBarHeight] 高）：作为"顶栏下沿"的坐标锚点。
-  final GlobalKey _topBarKey = GlobalKey();
-
-  /// 分类标签条是否已**吸附并入顶栏**：标签条顶沿到达顶栏下沿即视为合并。
-  ///
-  /// 顶栏常态**不画底**，只有本判定为真时才亮起通栏毛玻璃带（与标签条带拼成
-  /// 一条完整顶栏）——即"只有分类 Tab 栏与其吸附合并时才展示模糊背景"。
-  ///
-  /// 判据取**两个 RenderBox 在同一全局坐标系内的相对位置**（顶栏下沿 vs 标签条顶沿）：
-  /// 二者的公共偏移（窗口层 / MaterialApp 层 / 页面内边距）相减抵消，故与窗口尺寸、
-  /// 自绘标题栏高度无关。〔早前用"标签条全局 dy ≤ 56"的**绝对**判据，会因这些公共
-  /// 偏移恒为 false，导致吸附后顶栏始终纯透明。〕
-  bool get _tabBandMerged {
-    final bar = _topBarKey.currentContext?.findRenderObject() as RenderBox?;
-    final tab = _tabBandKey.currentContext?.findRenderObject() as RenderBox?;
-    if (bar == null || tab == null) return false;
-    if (!bar.attached || !tab.attached) return false;
-    if (!bar.hasSize || !tab.hasSize) return false;
-    final barBottom = bar.localToGlobal(Offset(0, bar.size.height)).dy;
-    final tabTop = tab.localToGlobal(Offset.zero).dy;
-    return tabTop <= barBottom + 0.5;
-  }
   final List<AppTabController> _pendingDisposeControllers = [];
   bool _isDisposed = false;
 
@@ -669,10 +818,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     if (_tabController.length != tabs.length) {
       final oldController = _tabController;
       final oldIndex = oldController.index;
+      oldController.removeListener(_onTabControllerChanged);
       _tabController = AppTabController(
         length: tabs.length,
         initialIndex: oldIndex.clamp(0, tabs.length - 1),
       );
+      _tabController.addListener(_onTabControllerChanged);
+      _activeTab = tabs[_tabController.index.clamp(0, tabs.length - 1)];
       _pendingDisposeControllers.add(oldController);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_isDisposed) return;
@@ -693,10 +845,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       value: 0,
     );
     _tabController = AppTabController(length: _availableTabs.length);
-    _scrollController.addListener(_onOuterScroll);
-    for (final c in _tabControllers) {
-      if (c is AppScrollController) c.onScrollAtEdge = _handleInnerEdge;
-    }
+    _tabController.addListener(_onTabControllerChanged);
+    _activeTab = _availableTabs.isEmpty ? null : _availableTabs.first;
+    _scrollController.addListener(_onScroll);
     _initFollowSubscription();
     _loadAll();
     // 演示模式/自定义覆盖变更时重建（遮罩与替换值即时生效）。
@@ -741,15 +892,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     _tabMergeCtrl.dispose();
     _collectionPageCtrl?.dispose();
     _tabController.dispose();
-    _scrollController.removeListener(_onOuterScroll);
+    _swipeFeedController?.dispose();
+    _feedShiftCtrl.dispose();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _videosScrollController.dispose();
-    _seasonsScrollController.dispose();
-    _dynamicsScrollController.dispose();
-    _favScrollController.dispose();
-    _bangumiScrollController.dispose();
-    _likedScrollController.dispose();
-    _aboutScrollController.dispose();
     super.dispose();
   }
 
@@ -1137,78 +1283,172 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   Widget _buildSpaceContent(MemberSpaceData? data) {
     final card = data?.card;
     final images = data?.images;
-    final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
 
     final tabs = _availableTabs;
     _syncTabController();
 
-    // 分类标签条：与全库统一的**悬浮胶囊**（窗口底色 + 圆角 + 投影 + 随标签收缩），
-    // 不再是通栏毛玻璃带（CVO：用户空间不得保留直角矩形底）。
-    const tabBandHeight = AppTabBar.defaultHeight;
+    // 单滚动视图：封面 / 用户卡 / TAB 条 / 当前 Tab 内容由**同一个**
+    // ScrollPosition 驱动（2026-11-16 重构，保持一套滚轮补间 / 一条滚动条 /
+    // 一个速度口径）。
+    _activeTab ??= tabs[_tabController.index.clamp(0, tabs.length - 1)];
+    final type = _activeTab ?? tabs.first;
 
     return AppRefreshIndicator(
       onRefresh: _loadAll,
-      child: NestedScrollView(
-        controller: _scrollController,
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            // 封面 sliver：**只承载头图**，替代原 Material `SliverAppBar` +
-            // `FlexibleSpaceBar` 的组合（折叠语义由自建 `AppSliverHeader` 1:1 复刻，
-            // 零 material 依赖）。返回/分享/更多与按需毛玻璃带见 `_buildTopBarOverlay`。
-            // 头图铺满 [0, _coverHeight)，且从屏幕
-            // **最顶端**开始（不再被顶栏下推 56px，故不会被"裁掉一条"）。
-            // 返回/分享/更多按钮与"按需毛玻璃带"已抽到页面级覆盖层
-            // （`_buildTopBarOverlay`），与本 sliver 解耦。
-            AnimatedBuilder(
-              animation: _expandCtrl,
-              builder: (context, _) {
-                // 展开进度：把 [0,1] 映射到 [初始, 全尺寸] 高度。
-                final maxCover = _expandedCoverHeight(context);
-                final liveCover = _coverHeight +
-                    _expandCtrl.value * (maxCover - _coverHeight);
-                return AppSliverHeader(
-                  pinned: true,
-                  expandedHeight: liveCover,
-                  toolbarHeight: _topBarHeight,
-                  // 头部区的滚轮也走两段式平滑处理（否则会被框架外层
-                  // Scrollable 以立即跳变方式消费）。
-                  background: Listener(
-                    onPointerSignal: _handleBodyPointerSignal,
-                    child: _buildExpandableHeader(context, card, images),
-                  ),
-                );
-              },
-            ),
-            SliverToBoxAdapter(
-              // 演示模式：他人空间整块头部用加载态骨架替代（含头像/昵称/签名等）。
-              child: Listener(
-                onPointerSignal: _handleBodyPointerSignal,
-                child: _buildUserDetailCard(
-                  context,
-                  (Pref.demoMode && !isOwner) ? null : card,
-                  data?.silence,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 主滚动视图：吸顶翻页时整体横向位移（TAB 条在其内部做反向补偿）。
+          ValueListenableBuilder<double>(
+            valueListenable: _feedShiftCtrl,
+            child: GestureDetector(
+              // 左右滑动切 Tab：仅在 TAB 条吸顶后生效（未吸顶阶段不干扰滚动）。
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragStart: _onSwipeStart,
+              onHorizontalDragUpdate: _onSwipeUpdate,
+              onHorizontalDragEnd: _onSwipeEnd,
+              onHorizontalDragCancel: _cancelSwipe,
+              child: NotificationListener<ScrollMetricsNotification>(
+                // 内容不足的 Tab 需要补齐滚动长度（见 [_fillerExtent]）。
+                onNotification: (_) {
+                  _scheduleFillerUpdate();
+                  return false;
+                },
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    ..._buildHeaderSlivers(
+                      context,
+                      tabs,
+                      card,
+                      images,
+                      data?.silence,
+                    ),
+                    ..._buildTabSlivers(type, card),
+                    // 兜底空白：保证任何 Tab 都能滚到吸顶（否则短内容 Tab
+                    // 无法把 TAB 条撑到顶栏，吸顶翻页也就无法触发）。
+                    if (_fillerExtent > 0)
+                      SliverToBoxAdapter(
+                        child: SizedBox(height: _fillerExtent),
+                      ),
+                  ],
                 ),
               ),
             ),
-            // 分类标签条：默认留在**统计行下方的原位**（详情卡之后、Tab 体之前，
-            // 即「关注/粉丝/获赞」与「共 N 支视频」两行之间），滚到它时 pinned 吸顶
-            // 并紧贴顶栏（视觉并入），滚回时回到原位。
-            // 材质为通栏毛玻璃带（与顶栏带同材质），故不再有实色底把模糊垫死；
-            // 标签条自身不再叠面板，避免两层材质叠加发灰。
-            AnimatedBuilder(
-              animation: _tabMergeCtrl,
-              builder: (context, _) => SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverTabBarDelegate(
-                child: IgnorePointer(
+            builder: (context, shift, child) => Transform.translate(
+              offset: Offset(shift, 0),
+              child: child,
+            ),
+          ),
+          // 吸顶翻页：目标 Tab 的信息流从侧边跟手滑入（仅在吸顶后出现）。
+          if (_swipeActive && _swipeTarget != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ClipRect(child: _buildSwipeOverlay(context, card)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 吸顶翻页的覆盖层：只渲染目标 Tab 的信息流，纵向位置与主视图对齐。
+  ///
+  /// 顶部 [_topBarHeight] 保持透明：TAB 条由主视图绘制并做反向补偿，
+  /// 视觉上始终固定在顶栏下方。
+  Widget _buildSwipeOverlay(BuildContext context, MemberCard? card) {
+    final target = _swipeTarget!;
+    final controller = _swipeFeedController;
+    if (controller == null) return const SizedBox.shrink();
+    final width = MediaQuery.sizeOf(context).width;
+    return ValueListenableBuilder<double>(
+      valueListenable: _feedShiftCtrl,
+      child: SizedBox(
+        width: width,
+        child: Column(
+          children: [
+            const SizedBox(height: _topBarHeight),
+            Expanded(
+              child: ColoredBox(
+                color: AppThemeHost.of(context).colors.background,
+                child: CustomScrollView(
+                  controller: controller,
+                  slivers: _buildTabSlivers(target, card),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      builder: (context, shift, child) {
+        // 下一个 Tab 从右侧滑入（shift 为负），上一个从左侧滑入（shift 为正）。
+        final left = _swipeSign > 0 ? width + shift : -width + shift;
+        return Transform.translate(offset: Offset(left, 0), child: child);
+      },
+    );
+  }
+
+  /// 头部 slivers（单页共享：封面 + 用户卡 + TAB 条）。
+  List<Widget> _buildHeaderSlivers(
+    BuildContext context,
+    List<_SpaceTabType> tabs,
+    MemberCard? card,
+    MemberImages? images,
+    int? silence,
+  ) {
+    final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
+    const tabBandHeight = AppTabBar.defaultHeight;
+    return [
+      // 封面 sliver：**只承载头图**，替代原 Material `SliverAppBar` +
+      // `FlexibleSpaceBar` 的组合（折叠语义由自建 `AppSliverHeader` 1:1 复刻）。
+      // 头图铺满 [0, _coverHeight)，且从屏幕最顶端开始；返回/分享/更多
+      // 与按需毛玻璃带见 `_buildTopBarOverlay`。
+      AnimatedBuilder(
+        animation: _expandCtrl,
+        builder: (context, _) {
+          // 展开进度：把 [0,1] 映射到 [初始, 全尺寸] 高度。
+          final maxCover = _expandedCoverHeight(context);
+          final liveCover =
+              _coverHeight + _expandCtrl.value * (maxCover - _coverHeight);
+          return AppSliverHeader(
+            pinned: true,
+            expandedHeight: liveCover,
+            toolbarHeight: _topBarHeight,
+            background: _buildExpandableHeader(context, card, images),
+          );
+        },
+      ),
+      // 用户卡（高度自适应，随字号/内容行数变化；高度用于吸顶偏移换算）。
+      SliverToBoxAdapter(
+        // 演示模式：他人空间整块头部用加载态骨架替代（含头像/昵称/签名等）。
+        child: KeyedSubtree(
+          key: _userCardKey,
+          child: _buildUserDetailCard(
+            context,
+            (Pref.demoMode && !isOwner) ? null : card,
+            silence,
+          ),
+        ),
+      ),
+      // 分类标签条：pinned 吸顶。extent **恒定**（不再随并入动画收拢），
+      // 并入顶栏只做视觉位移与淡出，避免内容总长变化导致位置回弹。
+      // 吸顶翻页时整体横移由本页承担，标签条做反向补偿保持不动。
+      AnimatedBuilder(
+        animation: _tabMergeCtrl,
+        builder: (context, _) => SliverPersistentHeader(
+          pinned: true,
+          delegate: _SliverTabBarDelegate(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _feedShiftCtrl,
+              builder: (context, shift, child) => Transform.translate(
+                offset: Offset(-shift, 0),
+                child: child,
+              ),
+              child: IgnorePointer(
                 ignoring: _tabMergeCtrl.value > 0.5,
                 child: Opacity(
-                opacity: (1 - _tabMergeCtrl.value).clamp(0.0, 1.0),
-                child: KeyedSubtree(
-                  key: _tabBandKey,
-                  child: Listener(
-                    onPointerSignal: _handleBodyPointerSignal,
-                    child: Padding(
+                  opacity: (1 - _tabMergeCtrl.value).clamp(0.0, 1.0),
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: Style.safeSpace,
                     ),
@@ -1223,34 +1463,19 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     ),
                   ),
                 ),
-                ),
-                ),
-                ), extent: (tabBandHeight * (1 - _tabMergeCtrl.value))
-                    .clamp(0.01, tabBandHeight),
               ),
             ),
-            ),
-          ];
-        },
-        body: Listener(
-          // 内层物理禁用时（头部未折叠），滚轮由此转给外层/内层两段式滚动。
-          onPointerSignal: _handleBodyPointerSignal,
-          child: AppTabBody(
-            controller: _tabController,
-            children: tabs.map((t) => KeyedSubtree(
-              key: ValueKey(t),
-              child: _buildTabContent(t, card),
-            )).toList(),
+            extent: tabBandHeight,
           ),
         ),
       ),
-    );
+    ];
   }
 
   /// 顶栏覆盖层（页面级、固定 [_topBarHeight] 高、不随内容滚动）。
   ///
   /// 层内自下而上：**按需通栏毛玻璃带**（仅当分类标签条吸附并入时，见
-  /// [`_tabBandMerged`]）→ 返回/分享/更多按钮。带子在下、按钮在上，
+  /// [_headerCollapsed]）→ 返回/分享/更多按钮。带子在下、按钮在上，
   /// 避免半透明带盖住按钮（`flutter` 的 `AppBar` 亦按此序：flexibleSpace 在下、
   /// 工具栏内容在上）。
   ///
@@ -1262,20 +1487,18 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       left: 0,
       right: 0,
       height: _topBarHeight,
-      child: KeyedSubtree(
-        key: _topBarKey,
-        child: ListenableBuilder(
-          listenable: Listenable.merge([_scrollController, _tabMergeCtrl]),
-          builder: (context, _) {
-            return Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.none,
-              children: [
-                // 毛玻璃带：常态不画（顶栏纯透明），只有与标签条带合并时才亮起，
-                // 与之拼成一条完整顶栏。`outline: false`：本带不画线，分隔线只由
-                // 标签条带底部 1px 承担，贴合时不会叠出双线。
-                if (_tabBandMerged)
-                  const MiuixFrostedSurface(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_scrollController, _tabMergeCtrl]),
+        builder: (context, _) {
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              // 毛玻璃带：常态不画（顶栏纯透明），只有与标签条带合并时才亮起，
+              // 与之拼成一条完整顶栏。`outline: false`：本带不画线，分隔线只由
+              // 标签条带底部 1px 承担，贴合时不会叠出双线。
+              if (_headerCollapsed)
+                const MiuixFrostedSurface(
                     borderRadius: 0,
                     outline: false,
                     child: SizedBox.expand(),
@@ -1387,7 +1610,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             );
           },
         ),
-      ),
     );
   }
 
@@ -1411,57 +1633,56 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     }
   }
 
-  Widget _buildTabContent(_SpaceTabType type, MemberCard? card) {
+  /// 当前 Tab 的内容 slivers（单滚动视图下拼接在头部 slivers 之后）。
+  List<Widget> _buildTabSlivers(_SpaceTabType type, MemberCard? card) {
     final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
-    final Widget content = switch (type) {
-      _SpaceTabType.video => _buildVideosTab(),
-      _SpaceTabType.seasons => _buildSeasonsTab(),
-      _SpaceTabType.dynamics => _buildDynamicsTab(),
-      _SpaceTabType.fav => _buildFavTab(),
-      _SpaceTabType.bangumi => _buildBangumiTab(),
-      _SpaceTabType.liked => _buildLikedTab(),
-      _SpaceTabType.about => _buildAboutTab(card),
-    };
-    // 实机反馈#4：页签内容各自可下拉刷新（NestedScrollView 内层拖拽不会被
-    // 外层指示器接住，故在内层再补一层；外层保留覆盖头图区拖拽）。
-    final refreshable =
-        AppRefreshIndicator(onRefresh: _loadAll, child: content);
     // 演示模式：除「自己的空间·详细资料」外，页签内容一律以骨架显示。
-    if (isOwner && type == _SpaceTabType.about) return refreshable;
-    return DemoMask(
-      skeleton: _buildSpaceTabSkeleton,
-      child: () => refreshable,
-    );
+    if (Pref.demoMode && !(isOwner && type == _SpaceTabType.about)) {
+      return _buildSpaceTabSkeletonSlivers();
+    }
+    return switch (type) {
+      _SpaceTabType.video => _buildVideosSlivers(),
+      _SpaceTabType.seasons => _buildSeasonsSlivers(),
+      _SpaceTabType.dynamics => _buildDynamicsSlivers(),
+      _SpaceTabType.fav => _buildFavSlivers(),
+      _SpaceTabType.bangumi => _buildBangumiSlivers(),
+      _SpaceTabType.liked => _buildLikedSlivers(),
+      _SpaceTabType.about => _buildAboutSlivers(card),
+    };
   }
 
   /// 空间页签通用骨架（演示模式占位）。
-  Widget _buildSpaceTabSkeleton() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(Style.safeSpace),
-      itemCount: 6,
-      itemBuilder: (context, index) => const Padding(
-        padding: EdgeInsets.only(bottom: Style.md),
-        child: Skeleton(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SkeletonBox(width: 150, height: 84),
-              SizedBox(width: Style.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SkeletonLine(width: double.infinity, height: 14),
-                    SizedBox(height: 8),
-                    SkeletonLine(width: 120, height: 12),
-                  ],
-                ),
+  List<Widget> _buildSpaceTabSkeletonSlivers() {
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.all(Style.safeSpace),
+        sliver: SliverList.builder(
+          itemCount: 6,
+          itemBuilder: (context, index) => const Padding(
+            padding: EdgeInsets.only(bottom: Style.md),
+            child: Skeleton(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonBox(width: 150, height: 84),
+                  SizedBox(width: Style.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonLine(width: double.infinity, height: 14),
+                        SizedBox(height: 8),
+                        SkeletonLine(width: 120, height: 12),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    );
+    ];
   }
 
   /// 头图外层：**仅当指针悬停在头图上**时，滚轮才用于展开/收回（防误触）。
@@ -2309,15 +2530,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 投稿视频 Tab（齐次网格排版，支持最新/热门排序切换）
-  Widget _buildVideosTab() {
+  List<Widget> _buildVideosSlivers() {
     final gridDelegate = Grid.videoCardVDelegate(
       mainAxisExtent: MediaQuery.textScalerOf(context).scale(86),
     );
 
-    return CustomScrollView(
-      controller: _videosScrollController,
-      physics: _tabPhysics,
-      slivers: [
+    return [
         // 排序切换栏 (最新发布 / 最多播放热门)
         SliverToBoxAdapter(
           child: Padding(
@@ -2420,8 +2638,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 }),
             ),
           ),
-      ],
-    );
+    ];
   }
 
   Widget _buildVideoCard(MemberVideoItem item) {
@@ -2453,27 +2670,32 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 合集与系列 Tab
-  Widget _buildSeasonsTab() {
+  List<Widget> _buildSeasonsSlivers() {
     if (_seasonsSeries.isEmpty && _loadingSeasons) {
-      return ListView.builder(
-        controller: _seasonsScrollController,
-        physics: _tabPhysics,
-        padding: const EdgeInsets.all(Style.safeSpace),
-        itemCount: 4,
-        itemBuilder: (_, _) => const Padding(
-          padding: EdgeInsets.only(bottom: Style.md),
-          child: VideoCardHSkeleton(coverWidth: 120, coverHeight: 75, inCard: true),
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.all(Style.safeSpace),
+          sliver: SliverList.builder(
+            itemCount: 4,
+            itemBuilder: (_, _) => const Padding(
+              padding: EdgeInsets.only(bottom: Style.md),
+              child: VideoCardHSkeleton(
+                  coverWidth: 120, coverHeight: 75, inCard: true),
+            ),
+          ),
         ),
-      );
+      ];
     }
     if (_seasonsSeries.isEmpty && !_loadingSeasons) {
-      return const Center(child: Text('暂无创建的合集或系列'));
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: Text('暂无创建的合集或系列')),
+        ),
+      ];
     }
 
-    return CustomScrollView(
-      controller: _seasonsScrollController,
-      physics: _tabPhysics,
-      slivers: [
+    return [
         SliverPadding(
           padding: const EdgeInsets.all(Style.safeSpace),
           sliver: SliverList.builder(
@@ -2509,8 +2731,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 }),
             ),
           ),
-      ],
-    );
+    ];
   }
 
   Widget _buildSeasonSeriesCard(SpaceSsModel model) {
@@ -2623,13 +2844,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 动态 Tab（类型筛选条 + 自适应高度瀑布流排版）
-  Widget _buildDynamicsTab() {
+  List<Widget> _buildDynamicsSlivers() {
     final filtered = _filteredDynamics;
 
-    return CustomScrollView(
-      controller: _dynamicsScrollController,
-      physics: _tabPhysics,
-      slivers: [
+    return [
         // 动态类型筛选器
         SliverToBoxAdapter(
           child: Padding(
@@ -2712,8 +2930,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 }),
             ),
           ),
-      ],
-    );
+    ];
   }
 
   Widget _buildDynamicCardSkeleton() {
@@ -3484,40 +3701,44 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 收藏夹 Tab
-  Widget _buildFavTab() {
+  List<Widget> _buildFavSlivers() {
     final gridDelegate = Grid.videoCardVDelegate(
       mainAxisExtent: MediaQuery.textScalerOf(context).scale(76),
     );
 
     if (_loadingFav && _favFolders.isEmpty) {
-      return CustomScrollView(
-        controller: _favScrollController,
-        physics: _tabPhysics,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(Style.safeSpace),
-            sliver: SliverGrid(
-              gridDelegate: gridDelegate,
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => const VideoCardVSkeleton(),
-                childCount: 4,
-              ),
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.all(Style.safeSpace),
+          sliver: SliverGrid(
+            gridDelegate: gridDelegate,
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => const VideoCardVSkeleton(),
+              childCount: 4,
             ),
           ),
-        ],
-      );
+        ),
+      ];
     }
     if (_favFailed) {
-      return _buildPrivacyNotice(_favError ?? '用户未公开收藏夹或暂无收藏', onRetry: _loadFavFolders);
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _buildPrivacyNotice(_favError ?? '用户未公开收藏夹或暂无收藏',
+              onRetry: _loadFavFolders),
+        ),
+      ];
     }
     if (_favFolders.isEmpty) {
-      return const Center(child: Text('暂无公开收藏夹'));
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: Text('暂无公开收藏夹')),
+        ),
+      ];
     }
 
-    return CustomScrollView(
-      controller: _favScrollController,
-      physics: _tabPhysics,
-      slivers: [
+    return [
         SliverPadding(
           padding: const EdgeInsets.all(Style.safeSpace),
           sliver: SliverGrid(
@@ -3532,8 +3753,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             ),
           ),
         ),
-      ],
-    );
+    ];
   }
 
   Widget _buildFavFolderCard(FavFolderInfo item) {
@@ -3632,11 +3852,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 追番追剧 Tab
-  Widget _buildBangumiTab() {
-    return CustomScrollView(
-      controller: _bangumiScrollController,
-      physics: _tabPhysics,
-      slivers: [
+  List<Widget> _buildBangumiSlivers() {
+    return [
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(Style.safeSpace, Style.sm, Style.safeSpace, 0),
@@ -3722,8 +3939,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               ),
             ),
         ],
-      ],
-    );
+    ];
   }
 
   Widget _buildBangumiCard(SpaceBangumiItem item) {
@@ -3815,43 +4031,46 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 已点赞 Tab
-  Widget _buildLikedTab() {
+  List<Widget> _buildLikedSlivers() {
     final gridDelegate = Grid.videoCardVDelegate(
       mainAxisExtent: MediaQuery.textScalerOf(context).scale(86),
     );
 
     if (_loadingLiked && _likedVideos.isEmpty) {
-      return CustomScrollView(
-        controller: _likedScrollController,
-        physics: _tabPhysics,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(Style.safeSpace),
-            sliver: SliverGrid(
-              gridDelegate: gridDelegate,
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => const VideoCardVSkeleton(),
-                childCount: 6,
-              ),
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.all(Style.safeSpace),
+          sliver: SliverGrid(
+            gridDelegate: gridDelegate,
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => const VideoCardVSkeleton(),
+              childCount: 6,
             ),
           ),
-        ],
-      );
+        ),
+      ];
     }
     if (_likedFailed) {
-      return _buildPrivacyNotice(
-        _likedError ?? 'UP主已设置点赞视频不公开',
-        onRetry: _loadLikedVideos,
-      );
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _buildPrivacyNotice(
+            _likedError ?? 'UP主已设置点赞视频不公开',
+            onRetry: _loadLikedVideos,
+          ),
+        ),
+      ];
     }
     if (_likedVideos.isEmpty) {
-      return const Center(child: Text('暂无公开点赞视频'));
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: Text('暂无公开点赞视频')),
+        ),
+      ];
     }
 
-    return CustomScrollView(
-      controller: _likedScrollController,
-      physics: _tabPhysics,
-      slivers: [
+    return [
         SliverPadding(
           padding: const EdgeInsets.all(Style.safeSpace),
           sliver: SliverGrid(
@@ -3865,8 +4084,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             ),
           ),
         ),
-      ],
-    );
+    ];
   }
 
   /// 隐私保护或受限占位展示卡片
@@ -3918,7 +4136,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 详细资料 Tab
-  Widget _buildAboutTab(MemberCard? card) {
+  List<Widget> _buildAboutSlivers(MemberCard? card) {
     final tokens = AppThemeHost.of(context);
     final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
     final level = DemoOverrides.choice('profile.level') ??
@@ -3926,11 +4144,11 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         _cardInfo?.currentLevel;
     final isSenior = card?.levelInfo?.isSeniorMember ?? false;
 
-    return ListView(
-      controller: _aboutScrollController,
-      physics: _tabPhysics,
-      padding: const EdgeInsets.all(Style.safeSpace),
-      children: [
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.all(Style.safeSpace),
+        sliver: SliverList(
+          delegate: SliverChildListDelegate.fixed([
         MiuixCard(
           child: Padding(
             padding: const EdgeInsets.all(Style.lg),
@@ -3976,8 +4194,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             ),
           ),
         ),
-      ],
-    );
+          ]),
+        ),
+      ),
+    ];
   }
 
   Widget _infoRow(String label, String? value, {Widget? customValue}) {
