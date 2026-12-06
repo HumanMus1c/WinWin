@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'dart:math' as math;
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerScrollEvent, PointerSignalEvent;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -790,6 +794,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   bool _isDisposed = false;
 
   LoadingState<MemberSpaceData> _spaceState = LoadingState.loading();
+
+  // ── 临时诊断：进入页面“闪一下”逐帧抓取（分析完成后移除）──────────────
+  final GlobalKey _flashDiagKey = GlobalKey();
+  Ticker? _flashDiagTicker;
+  int _flashDiagFrames = 0;
+  bool _flashDiagStarted = false;
+  bool _coverReadyLogged = false;
+  static const int _flashDiagMaxFrames = 45;
   MemberCardInfoData? _cardInfo;
   MemberImages? _extraTopPhoto;
   SpaceNavNumData? _navNum;
@@ -949,6 +961,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   @override
   void dispose() {
     _isDisposed = true;
+    _flashDiagTicker?.dispose();
+    _flashDiagTicker = null;
     Pref.demoModeNotifier.removeListener(_onDemoChanged);
     DemoOverrides.revision.removeListener(_onDemoChanged);
     _followSubscription?.cancel();
@@ -993,9 +1007,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Future<void> _loadSpace() async {
+    final sw = Stopwatch()..start();
+    AppLogger.w('SpaceFlash', 'space request start');
     setState(() => _spaceState = LoadingState.loading());
     final res = await MemberHttp.space(mid: widget.mid);
     if (!mounted) return;
+    AppLogger.w('SpaceFlash', 'space response ${sw.elapsedMilliseconds}ms type=${res.runtimeType}');
     if (res case Success(:final response)) {
       final card = response.card;
       if (card != null) {
@@ -1006,6 +1023,53 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     }
     _syncTabController();
     setState(() => _spaceState = res);
+    if (res is Success) {
+      _startFlashCapture('space-success');
+    }
+  }
+
+  /// 临时诊断：数据成功后逐帧抓取页面（约 45 帧），用于分析“闪一下”。
+  void _startFlashCapture(String reason) {
+    if (_flashDiagStarted || !mounted) return;
+    _flashDiagStarted = true;
+    _flashDiagFrames = 0;
+    AppLogger.w('SpaceFlash', 'capture start reason=$reason');
+    _flashDiagTicker?.dispose();
+    _flashDiagTicker = createTicker((_) => _captureFlashFrame());
+    _flashDiagTicker!.start();
+    // 兜底停止（正常由帧数上限停止）。
+    Future<void>.delayed(const Duration(milliseconds: 2000), () {
+      if (_flashDiagTicker?.isActive ?? false) {
+        _flashDiagTicker?.stop();
+        AppLogger.w('SpaceFlash', 'capture stop-by-timer frames=$_flashDiagFrames');
+      }
+    });
+  }
+
+  Future<void> _captureFlashFrame() async {
+    final i = _flashDiagFrames++;
+    if (i >= _flashDiagMaxFrames) {
+      _flashDiagTicker?.stop();
+      AppLogger.w('SpaceFlash', 'capture done frames=$i');
+      return;
+    }
+    final boundary = _flashDiagKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return;
+    try {
+      final image = await boundary.toImage(pixelRatio: 0.5);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (bytes != null) {
+        final dir = Directory('D:\\Documents\\logs\\space_flash');
+        if (!dir.existsSync()) dir.createSync(recursive: true);
+        final f = File(
+          '${dir.path}\\f${i.toString().padLeft(3, '0')}.png',
+        );
+        f.writeAsBytes(bytes.buffer.asUint8List(), flush: false);
+      }
+    } catch (e) {
+      AppLogger.w('SpaceFlash', 'capture err frame=$i err=$e');
+    }
   }
 
   Future<void> _loadCardInfo() async {
@@ -1351,7 +1415,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
     // 返回按钮由壳层单实例承担，本页**不再声明外观覆盖**——走壳层默认
     // （首页顶栏同源毛玻璃圆底 + 主题可读字形 + 伪粗体），与视频/番剧等页一致。
-    return scaffold;
+    // 临时诊断：整页 RepaintBoundary，用于“进入闪一下”逐帧抓取（分析后移除）。
+    return RepaintBoundary(key: _flashDiagKey, child: scaffold);
   }
 
   Widget _buildSpaceContent(MemberSpaceData? data) {
@@ -2025,6 +2090,17 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               fadeOutDuration: const Duration(milliseconds: 120),
               // 等价于 gaplessPlayback：URL 切换时保留旧图，避免闪默认渐变。
               useOldImageOnUrlChange: true,
+              imageBuilder: (context, imageProvider) {
+                if (!_coverReadyLogged) {
+                  _coverReadyLogged = true;
+                  AppLogger.w('SpaceFlash', 'cover image ready');
+                }
+                return Image(
+                  image: imageProvider,
+                  fit: BoxFit.cover,
+                  width: width,
+                );
+              },
               placeholder: (_, _) => _defaultHeaderGradient(tokens),
               errorBuilder: (_, _, _) => _defaultHeaderGradient(tokens),
             )
