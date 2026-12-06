@@ -459,8 +459,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       'collapse=$collapsed px=${p.pixels.toStringAsFixed(1)} '
       'pin=${pin.toStringAsFixed(1)}',
     );
-    // 卡片顶栏 TAB 与页面顶栏 TAB 交叉淡入淡出，需重建。
-    setState(() {});
   }
 
   /// Tab 切换：**始终保持当前整体纵向滚动高度**（无论是否吸顶）。
@@ -498,10 +496,24 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     return (liveCover - _topBarHeight) + cardHeight + _cardGap;
   }
 
-  /// 是否已吸顶（信息流开始上滑）：翻页手势只在此后生效。
+  /// 是否已完全吸顶（TAB 胶囊到达页面顶栏行）：翻页手势只在此后生效。
+  ///
+  /// 阈值比 `_pinOffset` 多出 [_tabMergeRise]：TAB 在卡片顶栏到达吸附线后
+  /// 还要随滚动上移 60px 才进入顶栏行，避免「还没到位就被视为吸顶」。
   bool get _isPinned =>
       _scrollController.hasClients &&
-      _scrollController.offset >= _pinOffset - 0.5;
+      _scrollController.offset >= _pinOffset + _tabMergeRise;
+
+  /// 卡片顶栏 TAB → 页面顶栏行的吸顶进度（0 = 仍在卡片顶栏，1 = 已到顶栏行）。
+  ///
+  /// 滚动距离 1:1 映射到 [_tabMergeRise]（胶囊顶部从 64 连续上移到 4），
+  /// 未到吸附线前保持原位，不提前吸附、不做淡入淡出。
+  double _tabMergeProgress() {
+    if (!mounted || !_scrollController.hasClients) return 0;
+    final p = _scrollController.position;
+    if (!p.hasContentDimensions) return 0;
+    return ((p.pixels - _pinOffset) / _tabMergeRise).clamp(0.0, 1.0);
+  }
 
   void _onSwipeStart(DragStartDetails details) {
     // 仅在 TAB 条吸顶后启用（未吸顶阶段保持原有滚动/折叠路径不动）。
@@ -695,6 +707,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 信息流卡片：卡片顶栏高度 = 上 8 + AppTabBar 42 + 下 8。
   static const double _cardTabExtent = 58;
+
+  /// 页面顶栏行内 TAB 胶囊的顶部位置（与返回/分享/更多按钮同带）。
+  static const double _tabTopInTopBar = 4;
+
+  /// 卡片顶栏 TAB 顶部（顶栏底 56 + 内距 8）到顶栏行顶部（4）的距离。
+  static const double _tabMergeRise =
+      _topBarHeight + Style.sm - _tabTopInTopBar;
 
   /// 信息流卡片：卡片内底部留白（内容末尾与卡片底边）。
   static const double _cardBottomPad = Style.safeSpace;
@@ -1475,9 +1494,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 卡片顶栏（TAB 栏作为卡片顶栏，pinned 吸附在页面顶栏下方）。
   ///
   /// 顶栏本身不画底色与圆角：卡片底色/描边由外层 `DecoratedSliver` 统一
-  /// 承担，吸附后信息流从悬浮胶囊后滚过；`ClipRect` 仅挡胶囊投影外溢。
-  /// 吸顶后本处 TAB 淡出、页面顶栏的 TAB 副本淡入（与顶栏按钮同一水平行）。
-  /// 吸顶翻页时整体横移由本页承担，顶栏做反向补偿保持不动。
+  /// 承担。吸顶过渡由滚动位置**连续驱动**：TAB 胶囊从卡片顶栏内位置
+  /// （顶部 y = 56 + 8）随滚动 1:1 上移到页面顶栏行（顶部 y = 4），到达后
+  /// 才固定；不做淡入淡出/瞬间跳位。吸顶翻页时整体横移由本页承担，顶栏做
+  /// 反向补偿保持不动。
   Widget _buildCardTabSliver(List<_SpaceTabType> tabs) {
     return SliverPersistentHeader(
       pinned: true,
@@ -1489,30 +1509,31 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             offset: Offset(-shift, 0),
             child: child,
           ),
-          child: ClipRect(
-            child: IgnorePointer(
-              ignoring: _headerCollapsed,
-              child: AnimatedOpacity(
-                opacity: _headerCollapsed ? 0 : 1,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Style.sm,
-                    vertical: Style.sm,
-                  ),
-                  child: AppTabBar(
-                    controller: _tabController,
-                    tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                    height: AppTabBar.defaultHeight,
-                    panelPadding: const EdgeInsets.symmetric(
-                      horizontal: Style.sm,
-                      vertical: Style.xs,
-                    ),
-                  ),
+          child: AnimatedBuilder(
+            animation: _scrollController,
+            // 胶囊本体只构建一次，滚动时仅重算 Transform。
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Style.sm,
+                vertical: Style.sm,
+              ),
+              child: AppTabBar(
+                controller: _tabController,
+                tabs: tabs.map((t) => _tabTitle(t)).toList(),
+                height: AppTabBar.defaultHeight,
+                panelPadding: const EdgeInsets.symmetric(
+                  horizontal: Style.sm,
+                  vertical: Style.xs,
                 ),
               ),
             ),
+            builder: (context, child) {
+              final t = _tabMergeProgress();
+              return Transform.translate(
+                offset: Offset(-Style.sm * t, -_tabMergeRise * t),
+                child: child,
+              );
+            },
           ),
         ),
       ),
@@ -1552,32 +1573,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          // 吸顶态 TAB 栏：与返回/分享/更多按钮同处顶栏行（top 4、高 42），
-          // 水平左缘与卡片左缘对齐（58 = 按钮距边 8 + 按钮宽 42 + 间距 8），
-          // 右侧避让动作按钮。未吸顶时透明且不接收点击，避免与卡片顶栏双份。
-          Positioned(
-            top: 4,
-            left: _pageSideMargin,
-            right: isOwner ? _pageSideMargin : 108.0,
-            height: AppTabBar.defaultHeight,
-            child: IgnorePointer(
-              ignoring: !_headerCollapsed,
-              child: AnimatedOpacity(
-                opacity: _headerCollapsed ? 1 : 0,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                child: AppTabBar(
-                  controller: _tabController,
-                  tabs: _availableTabs.map((t) => _tabTitle(t)).toList(),
-                  height: AppTabBar.defaultHeight,
-                  panelPadding: const EdgeInsets.symmetric(
-                    horizontal: Style.sm,
-                    vertical: Style.xs,
-                  ),
-                ),
-              ),
-            ),
-          ),
           Padding(
             // 上下 4/10：按钮行实际高 42，行中心 = 4 + 21 = 25，与壳层返回
             // 按钮（top 4、外框 42）严格同高；左右 8 与页面留白一致。

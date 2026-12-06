@@ -370,8 +370,8 @@ class _AppTabStripState extends State<AppTabStrip> {
 ///
 /// 与顶栏圆形动作按钮（`FrostedCircleIconButton`）共用同一材质口径：
 /// 深色主题取 `surfaceContainer`×0.55、浅色主题取 `surface`×0.72，叠加
-/// σ20 backdrop 模糊；滚动内容从胶囊后经过时保持可读且不糊成一片。
-/// 描边与投影由 [MiuixFrostedSurface] 面板档统一承担。
+/// σ20 backdrop 模糊；外层再画四向悬浮投影，滚动内容从胶囊后经过时既有
+/// 玻璃质感，又能与后方内容清晰分层（投影不经过 BackdropFilter）。
 class _TabFloatingSurface extends StatelessWidget {
   const _TabFloatingSurface({
     required this.radius,
@@ -386,18 +386,26 @@ class _TabFloatingSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    return MiuixFrostedSurface(
-      color: AppTopBarSurface.floatingBarColor(
-        tokens.colors,
-        isDark: tokens.isDark,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        // 四向辐射投影：深色更重、浅色更轻（AppTopBarSurface 分档）。
+        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
       ),
-      blurSigma: AppTopBarSurface.blurSigma,
-      surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(
-        isDark: tokens.isDark,
+      child: MiuixFrostedSurface(
+        color: AppTopBarSurface.floatingBarColor(
+          tokens.colors,
+          isDark: tokens.isDark,
+        ),
+        blurSigma: AppTopBarSurface.blurSigma,
+        surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(
+          isDark: tokens.isDark,
+        ),
+        borderRadius: radius,
+        outline: outline,
+        shadow: false,
+        child: child,
       ),
-      borderRadius: radius,
-      outline: outline,
-      child: child,
     );
   }
 }
