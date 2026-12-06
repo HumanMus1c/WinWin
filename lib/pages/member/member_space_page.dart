@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'dart:math' as math;
+
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerScrollEvent, PointerSignalEvent;
@@ -351,12 +353,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 当前 Tab（单滚动视图下只拼装该 Tab 的内容 slivers）。
   _SpaceTabType? _activeTab;
 
-  /// 每个 Tab 离开时的整体滚动位置（含头图折叠状态），切回时原样恢复。
-  ///
-  /// 单滚动视图下短内容 Tab 会把滚动夹回 `maxScrollExtent`，若不单独记忆，
-  /// 从短 Tab 切回长 Tab 时原位置就丢了（旧 PageView 版本每页独立滚动）。
-  final Map<_SpaceTabType, double> _tabScrollMemory = {};
-
   /// 卡片顶栏是否已吸顶（仅用于滚动滞回与诊断日志，不再驱动顶栏材质）。
   bool _headerCollapsed = false;
 
@@ -393,6 +389,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   double _fillerExtent = 0;
   bool _fillerUpdateScheduled = false;
 
+  /// 所有 Tab 共享的最大滚动距离（各 Tab 实测自然滚动距离取最大值）。
+  ///
+  /// 各 Tab 内容长度不同，短内容 Tab 直接沿用当前滚动位置会被夹回，
+  /// 表现为切页时页面上下跳动。这里把各 Tab 的滚动距离统一到同一最大值
+  /// （不足的用卡片内兜底空白补齐），切页时整体高度与位置都保持不变。
+  double _unifiedMaxScrollExtent = 0;
+
   /// 切页后要维持的**整体滚动高度**（无论是否吸顶）。
   ///
   /// 新 Tab 内容的首帧可能还没有足够长度（max=0），此时任何 clamp 都会把
@@ -421,6 +424,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 下一帧按实测内容长度重算兜底空白（一次性调度，避免每帧重复）。
+  ///
+  /// 兜底目标不是「刚好够吸顶」，而是把当前 Tab 的滚动距离补齐到
+  /// [_unifiedMaxScrollExtent]：这样任何 Tab 的 `maxScrollExtent` 都相同，
+  /// 切换时当前滚动位置永远有效，不会因短内容被夹回而上下跳动。
   void _scheduleFillerUpdate() {
     if (_fillerUpdateScheduled) return;
     _fillerUpdateScheduled = true;
@@ -431,12 +438,25 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       if (!p.hasContentDimensions) return;
       final viewport = p.viewportDimension;
       if (viewport <= 0) return;
-      // 去掉当前兜底后的内容总长，与「吸顶 + 一屏 + 余量」比较。
-      final baseExtent = p.maxScrollExtent + viewport - _fillerExtent;
-      final needed = (_pinOffset + viewport + 160 - baseExtent)
-          .clamp(0.0, double.infinity);
-      if ((needed - _fillerExtent).abs() > 0.5) {
-        setState(() => _fillerExtent = needed);
+      // 去掉当前兜底后的「自然滚动距离」（内容总长 − 视口；短内容可为负）。
+      final naturalMax = p.maxScrollExtent - _fillerExtent;
+      // 统一滚动距离：各 Tab 取最大，且至少能吸顶 + 一屏 + 余量。
+      final floor = _pinOffset + 160;
+      final unified = math.max(
+        math.max(_unifiedMaxScrollExtent, naturalMax),
+        floor,
+      );
+      if ((unified - _unifiedMaxScrollExtent).abs() > 0.5) {
+        _unifiedMaxScrollExtent = unified;
+      }
+      final needed = (unified - naturalMax).clamp(0.0, double.infinity);
+      // 切页续高目标未落定时，兜底至少要容纳它，避免目标被夹。
+      final keep = _keepHeightTarget;
+      final keepNeeded =
+          keep == null ? 0.0 : (keep - naturalMax).clamp(0.0, double.infinity);
+      final target = math.max(needed, keepNeeded);
+      if ((target - _fillerExtent).abs() > 0.5) {
+        setState(() => _fillerExtent = target);
         // 兜底长度改变可用滚动范围：若切页后高度尚未落到位，补长后重试。
         if (_keepHeightTarget != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
@@ -469,8 +489,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// Tab 切换：**始终保持当前整体纵向滚动高度**（无论是否吸顶）。
   ///
-  /// 切页只替换信息流内容，视图整体定位不变；新内容首帧长度不足时由
-  /// [_applyKeepHeight] 逐帧重试落到目标高度。
+  /// 切页只替换信息流内容，视图整体定位不变；各 Tab 的滚动距离已由
+  /// [_unifiedMaxScrollExtent] 统一，当前位置在目标 Tab 中同样有效。
+  /// 目标首帧长度未知时，先把兜底拉到「当前偏移 + 一屏」，再由
+  /// [_applyKeepHeight] 逐帧重试落到目标高度，避免先夹回再回弹的跳动。
   void _onTabControllerChanged() {
     if (_isDisposed || !mounted) return;
     final tabs = _availableTabs;
@@ -478,21 +500,24 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final oldOffset =
         _scrollController.hasClients ? _scrollController.offset : 0.0;
     final next = tabs[_tabController.index.clamp(0, tabs.length - 1)];
-    final prev = _activeTab;
-    if (next == prev) return;
-    // 离开当前 Tab：先记下其整体滚动位置；随后即使目标 Tab 内容更短、
-    // 把滚动夹回去，也不会覆盖这里的记忆。
-    if (prev != null) _tabScrollMemory[prev] = oldOffset;
-    setState(() => _activeTab = next);
-    // 进入目标 Tab：优先恢复记忆位置，首次访问保持当前高度（连续感）。
-    final target = _tabScrollMemory[next] ?? oldOffset;
+    if (next == _activeTab) return;
+    final viewport = _scrollController.hasClients
+        ? _scrollController.position.viewportDimension
+        : 0.0;
+    setState(() {
+      _activeTab = next;
+      // 目标 Tab 首帧内容长度未知：兜底至少容纳当前偏移（自然滚动距离
+      // 最坏为 −一屏），保证切换首帧不会被短内容夹回。
+      final guard = oldOffset + viewport;
+      if (guard > _fillerExtent) _fillerExtent = guard;
+    });
     AppLogger.w(
       'SpaceSwipe',
       'switch keep px=${oldOffset.toStringAsFixed(1)} '
-      'target=${target.toStringAsFixed(1)} '
-      'pin=${_pinOffset.toStringAsFixed(1)}',
+      'pin=${_pinOffset.toStringAsFixed(1)} '
+      'unified=${_unifiedMaxScrollExtent.toStringAsFixed(1)}',
     );
-    _keepHeightTarget = target;
+    _keepHeightTarget = oldOffset;
     _keepHeightRetries = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
   }
@@ -560,15 +585,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       );
       _swipeSign = dir;
       _swipeTarget = tabs[targetIndex];
-      // 预览层采用目标页的**页内偏移**：该页有滚动记忆时按记忆位置预览，
-      // 否则沿用当前页偏移（首次访问保持高度连续、提交后无跳变）。
-      final remembered = _tabScrollMemory[_swipeTarget];
+      // 预览层采用**当前页的页内偏移**：各 Tab 滚动距离已统一，提交后整体
+      // 滚动高度保持不变，视觉连续且不会把 TAB 条拉离吸顶位置。
       final currentOwn = _scrollController.hasClients
           ? _scrollController.offset - _swipePinOffset
           : 0.0;
-      final feedOwn = remembered != null
-          ? (remembered - _swipePinOffset).clamp(0.0, double.infinity)
-          : currentOwn.clamp(0.0, double.infinity);
+      final feedOwn = currentOwn.clamp(0.0, double.infinity);
       final controller = AppScrollController(initialScrollOffset: feedOwn);
       _swipeFeedController = controller;
       _swipeActive = true;
@@ -641,12 +663,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     if (controller != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
     }
-    // 提交瞬间先抬高兜底长度，保证新内容首帧的可用范围不会把落点
-    // 夹回「未吸顶」（否则 TAB 条会回落、无法连续左右滑动）。
+    // 提交瞬间先抬高兜底长度：目标 Tab 首帧内容长度未知，兜底至少要容纳
+    // 落点（自然滚动距离最坏为 −一屏），避免位置被夹回、TAB 条回落。
+    final aim = _swipePinOffset + targetOffset;
     if (_scrollController.hasClients) {
-      final boosted =
-          _swipePinOffset + _scrollController.position.viewportDimension + 160;
-      if (boosted > _fillerExtent) _fillerExtent = boosted;
+      final guard = aim + _scrollController.position.viewportDimension;
+      if (guard > _fillerExtent) _fillerExtent = guard;
     }
     final tabs = _availableTabs;
     final index = tabs.indexOf(target);
@@ -655,7 +677,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     if (_scrollController.hasClients) {
       final p = _scrollController.position;
       _scrollController.jumpTo(
-        (_swipePinOffset + targetOffset).clamp(
+        aim.clamp(
           p.minScrollExtent,
           p.hasContentDimensions ? p.maxScrollExtent : double.infinity,
         ),
@@ -664,7 +686,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     _feedShiftCtrl.value = 0;
     setState(() {});
     // 保持整体滚动高度（逐帧重试，直到新内容撑出足够范围）。
-    _keepHeightTarget = _swipePinOffset + targetOffset;
+    _keepHeightTarget = aim;
     _keepHeightRetries = 0;
     AppLogger.w(
       'SpaceSwipe',
