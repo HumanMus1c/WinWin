@@ -2180,17 +2180,18 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
   }
 
+  /// 头图占位/失败兜底：**中性表面渐变**（不再用品牌粉蓝亮色）。
+  ///
+  /// 进入页面时数据与头图尚未就绪，亮色占位会在深色页面上形成一次明显闪光；
+  /// 改为与页面同源的中性渐变后，加载→真实头图的过渡是暗色内的平滑淡入。
   Widget _defaultHeaderGradient(AppTokens tokens) {
+    final cs = tokens.colors;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            biliPink.withValues(alpha: 0.7),
-            biliBlue.withValues(alpha: 0.5),
-            tokens.colors.background,
-          ],
+          colors: [cs.surfaceContainerHigh, cs.surfaceContainer, cs.background],
         ),
       ),
     );
