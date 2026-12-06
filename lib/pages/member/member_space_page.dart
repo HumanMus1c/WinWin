@@ -678,8 +678,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 头图（封面）初始容器高度。
   static const double _coverHeight = 330;
 
-  /// 信息流卡片：左右外距（页面边到卡片边）。
-  static const double _cardInset = Style.safeSpace;
+  /// 页面内容（用户卡 / 信息流卡片）的左右外部边距。
+  ///
+  /// 取「顶栏悬浮按钮宽 42 + 两侧悬浮投影扩散 26×2」= 94：内容落在
+  /// 返回/分享/更多按钮的投影安全区之外，滚动时不会与悬浮按钮视觉重叠；
+  /// 用户卡与信息流卡片共用同一外部边距，共享一条内容对齐轴。
+  static const double _pageSideMargin = 94;
 
   /// 信息流卡片：用户卡与卡片顶部之间的页面间距。
   static const double _cardGap = Style.safeSpace;
@@ -1317,9 +1321,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     // ScrollPosition 驱动，滚动无级衔接、无内嵌独立滚动区。
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(
-                        _cardInset,
+                        _pageSideMargin,
                         _cardGap,
-                        _cardInset,
+                        _pageSideMargin,
                         0,
                       ),
                       sliver: DecoratedSliver(
@@ -1384,7 +1388,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 controller: controller,
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: _cardInset),
+                    padding: const EdgeInsets.symmetric(horizontal: _pageSideMargin),
                     sliver: DecoratedSliver(
                       decoration: BoxDecoration(
                         color: cs.surface,
@@ -2037,7 +2041,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Style.lg),
+      padding: const EdgeInsets.symmetric(horizontal: _pageSideMargin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
