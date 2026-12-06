@@ -1575,14 +1575,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               child: ConstrainedBox(
                 // 与吸顶浮层共用宽度上限，交接瞬间宽度不跳变。
                 constraints: BoxConstraints(maxWidth: _tabPanelMaxWidth()),
-                child: AppTabBar(
-                  controller: _tabController,
+                // 与排序/吸顶共用实色胶囊：页面内不再有 BackdropFilter，
+                // 避免首帧采样空白造成进入时整页泛白/闪屏。
+                child: _buildSolidTabCapsule(
                   tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                  height: AppTabBar.defaultHeight,
-                  panelPadding: const EdgeInsets.symmetric(
-                    horizontal: Style.sm,
-                    vertical: Style.xs,
-                  ),
+                  selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
+                  onSelected: _tabController.animateTo,
                 ),
               ),
             ),
