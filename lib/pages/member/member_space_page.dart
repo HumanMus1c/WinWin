@@ -1620,35 +1620,11 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   Widget _buildDockedTabOverlay() {
     final tabs = _availableTabs;
     if (tabs.isEmpty) return const SizedBox.shrink();
-    final tokens = AppThemeHost.of(context);
     final maxWidth = _tabPanelMaxWidth();
-    final radius = AppTabBar.defaultHeight / 2;
-    final capsule = DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTopBarSurface.floatingBarColor(
-          tokens.colors,
-          isDark: tokens.isDark,
-        ),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: MiuixFrostedSurface.outlineColor(isDark: tokens.isDark),
-        ),
-        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Style.sm,
-          vertical: Style.xs,
-        ),
-        child: AppTabStrip(
-          tabs: tabs.map((t) => _tabTitle(t)).toList(),
-          selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
-          onSelected: _tabController.animateTo,
-          railHeight: AppTabBar.defaultHeight - Style.xs * 2,
-          wideHeight: AppTabBar.defaultHeight - Style.xs * 2,
-          surface: false,
-        ),
-      ),
+    final capsule = _buildSolidTabCapsule(
+      tabs: tabs.map((t) => _tabTitle(t)).toList(),
+      selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
+      onSelected: _tabController.animateTo,
     );
     return AnimatedBuilder(
       animation: Listenable.merge([_scrollController, _expandCtrl]),
@@ -2760,6 +2736,58 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     return content;
   }
 
+  /// 实色胶囊 TAB（不走 `BackdropFilter`）：吸顶浮层与稿件排序共用。
+  ///
+  /// 与卡片内毛玻璃 TAB 同高（外框 42）、同圆角、同配色/描边/悬浮投影，
+  /// 但底色为实色：避免 `BackdropFilter` 首帧背景层未就绪时闪一下（进入
+  /// 用户空间瞬间的闪屏），也避免整层泛白风险。
+  Widget _buildSolidTabCapsule({
+    required List<String> tabs,
+    required int selectedIndex,
+    required ValueChanged<int> onSelected,
+  }) {
+    final tokens = AppThemeHost.of(context);
+    final radius = AppTabBar.defaultHeight / 2;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTopBarSurface.floatingBarColor(
+          tokens.colors,
+          isDark: tokens.isDark,
+        ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: MiuixFrostedSurface.outlineColor(isDark: tokens.isDark),
+        ),
+        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.sm,
+          vertical: Style.xs,
+        ),
+        child: AppTabStrip(
+          tabs: tabs,
+          selectedIndex: selectedIndex,
+          onSelected: onSelected,
+          // 行高 34 + 上下内距 4×2 = 外框 42，与页面 TAB 栏同高。
+          railHeight: AppTabBar.defaultHeight - Style.xs * 2,
+          wideHeight: AppTabBar.defaultHeight - Style.xs * 2,
+          surface: false,
+        ),
+      ),
+    );
+  }
+
+  /// 稿件排序 TAB（最新发布 / 最多播放）。
+  Widget _buildVideoOrderTab() {
+    return _buildSolidTabCapsule(
+      tabs: [for (final order in ArchiveOrderType.values) order.label],
+      selectedIndex: _videoOrder.index,
+      onSelected: (index) =>
+          _switchVideoOrder(ArchiveOrderType.values[index]),
+    );
+  }
+
   /// 投稿视频 Tab（齐次网格排版，支持最新/热门排序切换）
   List<Widget> _buildVideosSlivers() {
     final gridDelegate = Grid.videoCardVDelegate(
@@ -2785,19 +2813,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   ),
                 ),
                 const Spacer(),
-                // 排序切换：与页面 TAB 栏同款悬浮胶囊轨道（历史/直播页同口径）。
-                AppTabStrip(
-                  tabs: [
-                    for (final order in ArchiveOrderType.values) order.label,
-                  ],
-                  selectedIndex: _videoOrder.index,
-                  onSelected: (index) =>
-                      _switchVideoOrder(ArchiveOrderType.values[index]),
-                  // 外框总高 = 34 + 4×2 = 42，与页面 TAB 栏同高同材质。
-                  railHeight: 34,
-                  wideHeight: 34,
-                  surface: true,
-                ),
+                // 排序切换：与页面 TAB 栏同款胶囊轨道（历史/直播页同口径）。
+                // 胶囊底用**实色**（不走 BackdropFilter）：本栏在 Loading 首帧
+                // 即参与绘制，毛玻璃首帧会因背景层未就绪闪一下（进入页面瞬闪）。
+                _buildVideoOrderTab(),
               ],
             ),
           ),
