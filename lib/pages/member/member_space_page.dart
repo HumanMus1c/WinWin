@@ -1548,13 +1548,17 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 horizontal: Style.sm,
                 vertical: Style.sm,
               ),
-              child: AppTabBar(
-                controller: _tabController,
-                tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                height: AppTabBar.defaultHeight,
-                panelPadding: const EdgeInsets.symmetric(
-                  horizontal: Style.sm,
-                  vertical: Style.xs,
+              child: ConstrainedBox(
+                // 与吸顶浮层共用宽度上限，交接瞬间宽度不跳变。
+                constraints: BoxConstraints(maxWidth: _tabPanelMaxWidth()),
+                child: AppTabBar(
+                  controller: _tabController,
+                  tabs: tabs.map((t) => _tabTitle(t)).toList(),
+                  height: AppTabBar.defaultHeight,
+                  panelPadding: const EdgeInsets.symmetric(
+                    horizontal: Style.sm,
+                    vertical: Style.xs,
+                  ),
                 ),
               ),
             ),
@@ -1588,11 +1592,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   Widget _buildDockedTabOverlay() {
     final tabs = _availableTabs;
     if (tabs.isEmpty) return const SizedBox.shrink();
-    final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
-    final maxWidth = (MediaQuery.sizeOf(context).width -
-            _pageSideMargin -
-            (isOwner ? _pageSideMargin : 108.0))
-        .clamp(0.0, double.infinity);
+    final maxWidth = _tabPanelMaxWidth();
     return AnimatedBuilder(
       animation: Listenable.merge([_scrollController, _expandCtrl]),
       child: Listener(
@@ -1623,6 +1623,19 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         );
       },
     );
+  }
+
+  /// 吸顶 TAB 面板的宽度上限：右侧按顶栏动作按钮避让。
+  ///
+  /// 他人空间有分享/更多两枚按钮（宽 42 ×2 + 间距 8 + 距边 8），右缘上限
+  /// 108；本人空间无动作按钮，与卡片同边距 58。卡片内实例与吸顶浮层共用
+  /// 本上限，交接瞬间宽度不跳变。
+  double _tabPanelMaxWidth() {
+    final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
+    return (MediaQuery.sizeOf(context).width -
+            _pageSideMargin -
+            (isOwner ? _pageSideMargin : 108.0))
+        .clamp(0.0, double.infinity);
   }
 
   /// 浮层 TAB 的滚轮转发：轨道未接管时按页面滚轮口径平滑滚动。
