@@ -459,6 +459,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       'collapse=$collapsed px=${p.pixels.toStringAsFixed(1)} '
       'pin=${pin.toStringAsFixed(1)}',
     );
+    // 卡片顶栏 TAB 与页面顶栏 TAB 交叉淡入淡出，需重建。
+    setState(() {});
   }
 
   /// Tab 切换：**始终保持当前整体纵向滚动高度**（无论是否吸顶）。
@@ -680,10 +682,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 页面内容（用户卡 / 信息流卡片）的左右外部边距。
   ///
-  /// 取「顶栏悬浮按钮宽 42 + 两侧悬浮投影扩散 26×2」= 94：内容落在
-  /// 返回/分享/更多按钮的投影安全区之外，滚动时不会与悬浮按钮视觉重叠；
-  /// 用户卡与信息流卡片共用同一外部边距，共享一条内容对齐轴。
-  static const double _pageSideMargin = 94;
+  /// 取「顶栏悬浮按钮距屏幕边 8 + 按钮宽 42 + 同距 8」= 58：按钮到屏幕
+  /// 边缘、按钮到卡片边缘的间距保持一致；用户卡与信息流卡片共用同一
+  /// 外部边距，共享一条内容对齐轴（按钮投影会自然叠到卡片边缘上）。
+  static const double _pageSideMargin = 58;
 
   /// 信息流卡片：用户卡与卡片顶部之间的页面间距。
   static const double _cardGap = Style.safeSpace;
@@ -1474,6 +1476,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   ///
   /// 顶栏本身不画底色与圆角：卡片底色/描边由外层 `DecoratedSliver` 统一
   /// 承担，吸附后信息流从悬浮胶囊后滚过；`ClipRect` 仅挡胶囊投影外溢。
+  /// 吸顶后本处 TAB 淡出、页面顶栏的 TAB 副本淡入（与顶栏按钮同一水平行）。
   /// 吸顶翻页时整体横移由本页承担，顶栏做反向补偿保持不动。
   Widget _buildCardTabSliver(List<_SpaceTabType> tabs) {
     return SliverPersistentHeader(
@@ -1487,18 +1490,26 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             child: child,
           ),
           child: ClipRect(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.sm,
-                vertical: Style.sm,
-              ),
-              child: AppTabBar(
-                controller: _tabController,
-                tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                height: AppTabBar.defaultHeight,
-                panelPadding: const EdgeInsets.symmetric(
-                  horizontal: Style.sm,
-                  vertical: Style.xs,
+            child: IgnorePointer(
+              ignoring: _headerCollapsed,
+              child: AnimatedOpacity(
+                opacity: _headerCollapsed ? 0 : 1,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Style.sm,
+                    vertical: Style.sm,
+                  ),
+                  child: AppTabBar(
+                    controller: _tabController,
+                    tabs: tabs.map((t) => _tabTitle(t)).toList(),
+                    height: AppTabBar.defaultHeight,
+                    panelPadding: const EdgeInsets.symmetric(
+                      horizontal: Style.sm,
+                      vertical: Style.xs,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1541,6 +1552,32 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
+          // 吸顶态 TAB 栏：与返回/分享/更多按钮同处顶栏行（top 4、高 42），
+          // 水平左缘与卡片左缘对齐（58 = 按钮距边 8 + 按钮宽 42 + 间距 8），
+          // 右侧避让动作按钮。未吸顶时透明且不接收点击，避免与卡片顶栏双份。
+          Positioned(
+            top: 4,
+            left: _pageSideMargin,
+            right: isOwner ? _pageSideMargin : 108.0,
+            height: AppTabBar.defaultHeight,
+            child: IgnorePointer(
+              ignoring: !_headerCollapsed,
+              child: AnimatedOpacity(
+                opacity: _headerCollapsed ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                child: AppTabBar(
+                  controller: _tabController,
+                  tabs: _availableTabs.map((t) => _tabTitle(t)).toList(),
+                  height: AppTabBar.defaultHeight,
+                  panelPadding: const EdgeInsets.symmetric(
+                    horizontal: Style.sm,
+                    vertical: Style.xs,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Padding(
             // 上下 4/10：按钮行实际高 42，行中心 = 4 + 21 = 25，与壳层返回
             // 按钮（top 4、外框 42）严格同高；左右 8 与页面留白一致。
