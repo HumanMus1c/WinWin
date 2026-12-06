@@ -23,6 +23,8 @@ import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
+import 'package:winwin/common/widgets/app_top_bar_surface.dart';
+import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
@@ -1606,15 +1608,48 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
   }
 
-  /// 吸顶合并段的 TAB 浮层：与卡片内实例同外观、同位置公式，仅在
-  /// `t > _tabDockHandoff` 时接管绘制与点击。
+  /// 吸顶合并段的 TAB 浮层：与卡片内实例同位置公式，仅在**真正吸顶**
+  /// （`t > _tabDockHandoff` 且 `_isPinned`）时接管绘制与点击。
+  ///
+  /// 胶囊底改用**实色**（不走 `BackdropFilter`）：本层位于滚动内容与页面
+  /// 顶栏之间，毛玻璃在页面进出/布局过渡帧存在整层泛白（半透明白蒙版）的
+  /// 风险；实色底与卡片内胶囊观感一致，且不依赖 backdrop 合成。
   ///
   /// 右侧按顶栏动作按钮避让（本人空间无分享/更多，无需避让）：窄窗口下
   /// 标签轨道超宽时在浮层内横向滚动，不会钻到按钮下方。
   Widget _buildDockedTabOverlay() {
     final tabs = _availableTabs;
     if (tabs.isEmpty) return const SizedBox.shrink();
+    final tokens = AppThemeHost.of(context);
     final maxWidth = _tabPanelMaxWidth();
+    final radius = AppTabBar.defaultHeight / 2;
+    final capsule = DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTopBarSurface.floatingBarColor(
+          tokens.colors,
+          isDark: tokens.isDark,
+        ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: MiuixFrostedSurface.outlineColor(isDark: tokens.isDark),
+        ),
+        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Style.sm,
+          vertical: Style.xs,
+        ),
+        child: AppTabStrip(
+          tabs: tabs.map((t) => _tabTitle(t)).toList(),
+          selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
+          onSelected: _tabController.animateTo,
+          railHeight: AppTabBar.defaultHeight - Style.xs * 2,
+          wideHeight: AppTabBar.defaultHeight - Style.xs * 2,
+          surface: false,
+        ),
+      ),
+    );
     return AnimatedBuilder(
       animation: Listenable.merge([_scrollController, _expandCtrl]),
       child: Listener(
@@ -1623,20 +1658,16 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         onPointerSignal: _handleDockPointerSignal,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: AppTabBar(
-            controller: _tabController,
-            tabs: tabs.map((t) => _tabTitle(t)).toList(),
-            height: AppTabBar.defaultHeight,
-            panelPadding: const EdgeInsets.symmetric(
-              horizontal: Style.sm,
-              vertical: Style.xs,
-            ),
-          ),
+          child: capsule,
         ),
       ),
       builder: (context, child) {
         final t = _tabMergeProgress();
-        if (t <= _tabDockHandoff) return const SizedBox.shrink();
+        // 入口/未吸顶帧一律不挂载：`_isPinned` 兜底拦截 `_pinOffset`
+        // 尚未测量（用户卡未布局）时的异常进度。
+        if (t <= _tabDockHandoff || !_isPinned) {
+          return const SizedBox.shrink();
+        }
         return Positioned(
           // 与卡片内实例同式：顶部 y=64 → 4、左缘 66 → 58。
           left: _pageSideMargin + Style.sm * (1 - t),
