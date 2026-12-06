@@ -369,7 +369,7 @@ class _AppTabStripState extends State<AppTabStrip> {
 /// TAB 栏悬浮容器：**悬浮毛玻璃**（深浅分档表面色 + backdrop 模糊）+ 1px 描边。
 ///
 /// 与顶栏圆形动作按钮（`FrostedCircleIconButton`）共用同一材质口径：
-/// 深色主题取 `surfaceContainer`×0.78、浅色主题取 `surface`×0.72，叠加
+/// 深色主题取 `surfaceContainer`×0.55、浅色主题取 `surface`×0.72，叠加
 /// σ20 backdrop 模糊；滚动内容从胶囊后经过时保持可读且不糊成一片。
 /// 描边与投影由 [MiuixFrostedSurface] 面板档统一承担。
 class _TabFloatingSurface extends StatelessWidget {

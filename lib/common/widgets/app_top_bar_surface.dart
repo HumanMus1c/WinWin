@@ -47,8 +47,12 @@ class AppTopBarSurface extends StatelessWidget {
       surface.withValues(alpha: surfaceAlpha);
 
   /// 悬浮控件（圆形动作按钮 / TAB 胶囊）的玻璃底**不透明度**（深浅分档）。
+  ///
+  /// 深色取 0.55：深色内容（视频封面等）在 0.78 下几乎完全被底色盖住，
+  /// 实机反馈「看不出后方透出的内容」；降低到 0.55 让 σ20 模糊后的内容
+  /// 轮廓透出，同时保留足够底色保证标签可读。浅色保持 0.72。
   static double floatingSurfaceAlpha({required bool isDark}) =>
-      isDark ? 0.78 : surfaceAlpha;
+      isDark ? 0.55 : surfaceAlpha;
 
   /// 悬浮控件的玻璃**底色**（深浅分档的单一来源）。
   ///
