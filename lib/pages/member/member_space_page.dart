@@ -21,7 +21,6 @@ import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
-import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
@@ -352,7 +351,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 当前 Tab（单滚动视图下只拼装该 Tab 的内容 slivers）。
   _SpaceTabType? _activeTab;
 
-  /// 头部是否已折叠到顶（TAB 条吸附并入顶栏）。
+  /// 卡片顶栏是否已吸顶（仅用于滚动滞回与诊断日志，不再驱动顶栏材质）。
   bool _headerCollapsed = false;
 
   /// 用户卡测量锚点：吸顶偏移 = 封面折叠量 + 用户卡高度。
@@ -440,7 +439,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     });
   }
 
-  /// 滚动位置变化：判定 TAB 条是否吸顶，并驱动并入顶栏的过渡。
+  /// 滚动位置变化：判定卡片顶栏是否吸顶（仅用于滞回与诊断日志）。
   ///
   /// 用「吸顶偏移」做**滞回**判定（收起阈值 < 展开阈值 8px）：切页/内容变化
   /// 造成的瞬时度量抖动不会把已经吸顶的标签条弹回原位。
@@ -454,12 +453,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         ? p.pixels >= pin - 8
         : p.pixels >= pin - 0.5;
     if (collapsed == _headerCollapsed || !mounted) return;
+    _headerCollapsed = collapsed;
     AppLogger.w(
       'SpaceSwipe',
       'collapse=$collapsed px=${p.pixels.toStringAsFixed(1)} '
       'pin=${pin.toStringAsFixed(1)}',
     );
-    setState(() => _headerCollapsed = collapsed);
   }
 
   /// Tab 切换：**始终保持当前整体纵向滚动高度**（无论是否吸顶）。
@@ -1469,13 +1468,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 卡片顶栏（TAB 栏作为卡片顶栏，pinned 吸附在页面顶栏下方）。
   ///
-  /// 背景自带顶部圆角与描边，pinned 固定时卡片顶部圆角与左右边距始终可见；
+  /// 顶栏本身不画底色与圆角：卡片底色/描边由外层 `DecoratedSliver` 统一
+  /// 承担，吸附后信息流从悬浮胶囊后滚过；`ClipRect` 仅挡胶囊投影外溢。
   /// 吸顶翻页时整体横移由本页承担，顶栏做反向补偿保持不动。
   Widget _buildCardTabSliver(List<_SpaceTabType> tabs) {
-    final cs = AppThemeHost.of(context).colors;
-    final outline = BorderSide(
-      color: cs.outlineVariant.withValues(alpha: 0.35),
-    );
     return SliverPersistentHeader(
       pinned: true,
       delegate: _SliverTabBarDelegate(
@@ -1487,27 +1483,18 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             child: child,
           ),
           child: ClipRect(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: cs.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(_cardRadius),
-                ),
-                border: Border(top: outline, left: outline, right: outline),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Style.sm,
+                vertical: Style.sm,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
+              child: AppTabBar(
+                controller: _tabController,
+                tabs: tabs.map((t) => _tabTitle(t)).toList(),
+                height: AppTabBar.defaultHeight,
+                panelPadding: const EdgeInsets.symmetric(
                   horizontal: Style.sm,
-                  vertical: Style.sm,
-                ),
-                child: AppTabBar(
-                  controller: _tabController,
-                  tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                  height: AppTabBar.defaultHeight,
-                  panelPadding: const EdgeInsets.symmetric(
-                    horizontal: Style.sm,
-                    vertical: Style.xs,
-                  ),
+                  vertical: Style.xs,
                 ),
               ),
             ),
@@ -1534,10 +1521,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 顶栏覆盖层（页面级、固定 [_topBarHeight] 高、不随内容滚动）。
   ///
-  /// 层内自下而上：**按需通栏毛玻璃带**（卡片顶栏吸附时，见
-  /// [_headerCollapsed]）→ 返回/分享/更多按钮。带子在下、按钮在上，
-  /// 避免半透明带盖住按钮（`flutter` 的 `AppBar` 亦按此序：flexibleSpace 在下、
-  /// 工具栏内容在上）。
+  /// 本层只承载返回/分享/更多按钮，**不画毛玻璃/纯色底带**：按钮自带毛玻璃
+  /// 圆底（[FrostedCircleIconButton] / 壳层返回键），滚动内容从其后方经过时
+  /// 保持透明，避免出现一条突兀的顶栏色带。
   ///
   /// 本层与封面 sliver 完全解耦：因此头图可以铺到屏幕最顶端，而按钮与之无关。
   Widget _buildTopBarOverlay() {
@@ -1547,83 +1533,69 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       left: 0,
       right: 0,
       height: _topBarHeight,
-      child: ListenableBuilder(
-        listenable: _scrollController,
-        builder: (context, _) {
-          return Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              // 毛玻璃带：常态不画（顶栏纯透明），卡片顶栏吸附时亮起，
-              // 为浮在其上的返回/分享/更多按钮提供可读底。`outline: false`：
-              // 本带不画线，避免与卡片顶栏间叠出双线。
-              if (_headerCollapsed)
-                const MiuixFrostedSurface(
-                    borderRadius: 0,
-                    outline: false,
-                    child: SizedBox.expand(),
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            // 上下 4/10：按钮行实际高 42，行中心 = 4 + 21 = 25，与壳层返回
+            // 按钮（top 4、外框 42）严格同高；左右 8 与页面留白一致。
+            padding: const EdgeInsets.fromLTRB(Style.sm, 4, Style.sm, 10),
+            child: Row(
+              children: [
+                // 返回键由壳层单实例承担（默认毛玻璃圆底）；本行右侧动作按钮
+                // 复用同一外观（FrostedCircleIconButton），不再各画黑圆底。
+                const Spacer(),
+                if (!isOwner)
+                  FrostedCircleIconButton(
+                    icon: AppIcons.share(),
+                    tooltip: '分享主页',
+                    onPressed: () => _copyToClipboard(
+                      'https://space.bilibili.com/${widget.mid}',
+                      '主页链接已复制',
+                    ),
                   ),
-                Padding(
-                  // 上下 4/10：按钮行实际高 42，行中心 = 4 + 21 = 25，与壳层返回
-                  // 按钮（top 4、外框 42）严格同高；左右 8 与页面留白一致。
-                  padding: const EdgeInsets.fromLTRB(Style.sm, 4, Style.sm, 10),
-                  child: Row(
-                    children: [
-                      // 返回键由壳层单实例承担（默认毛玻璃圆底）；本行右侧动作按钮
-                      // 复用同一外观（FrostedCircleIconButton），不再各画黑圆底。
-                      const Spacer(),
-                      if (!isOwner)
-                        FrostedCircleIconButton(
-                          icon: AppIcons.share(),
-                          tooltip: '分享主页',
-                          onPressed: () => _copyToClipboard(
+                if (!isOwner) const SizedBox(width: Style.sm),
+                // 阶段5d-L1：M3 冻结分支已移除
+                MiuixPopupMenu(
+                  title: '更多选项',
+                  entries: [
+                    MiuixDropdownEntry(
+                      items: [
+                        MiuixDropdownItem(
+                          text: '复制 UID',
+                          onClick: () => _copyToClipboard(
+                            widget.mid.toString(),
+                            'UID 已复制',
+                          ),
+                        ),
+                        MiuixDropdownItem(
+                          text: '复制主页链接',
+                          onClick: () => _copyToClipboard(
                             'https://space.bilibili.com/${widget.mid}',
                             '主页链接已复制',
                           ),
                         ),
-                      if (!isOwner) const SizedBox(width: Style.sm),
-                      // 阶段5d-L1：M3 冻结分支已移除
-                      MiuixPopupMenu(
-                        title: '更多选项',
-                        entries: [
-                          MiuixDropdownEntry(
-                            items: [
-                              MiuixDropdownItem(
-                                text: '复制 UID',
-                                onClick: () => _copyToClipboard(
-                                  widget.mid.toString(),
-                                  'UID 已复制',
-                                ),
-                              ),
-                              MiuixDropdownItem(
-                                text: '复制主页链接',
-                                onClick: () => _copyToClipboard(
-                                  'https://space.bilibili.com/${widget.mid}',
-                                  '主页链接已复制',
-                                ),
-                              ),
-                              if (!isOwner)
-                                MiuixDropdownItem(
-                                  text: '举报该用户',
-                                  onClick: () => showToast(context, '已收到举报请求'),
-                                ),
-                            ],
+                        if (!isOwner)
+                          MiuixDropdownItem(
+                            text: '举报该用户',
+                            onClick: () => showToast(context, '已收到举报请求'),
                           ),
-                        ],
-                        // 触发控件仅是视觉载体（点击由外层 MiuixPopupMenu 手势处理）：
-                        // 不传 onPressed，外观仍与返回按钮同一毛玻璃圆底。
-                        child: FrostedCircleIconButton(
-                          icon: AppIcons.more(),
-                          tooltip: '更多选项',
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ],
+                  // 触发控件仅是视觉载体（点击由外层 MiuixPopupMenu 手势处理）：
+                  // 不传 onPressed，外观仍与返回按钮同一毛玻璃圆底。
+                  child: FrostedCircleIconButton(
+                    icon: AppIcons.more(),
+                    tooltip: '更多选项',
                   ),
                 ),
               ],
-            );
-          },
-        ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
