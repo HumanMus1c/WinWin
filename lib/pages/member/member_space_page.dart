@@ -2191,6 +2191,82 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
   }
 
+  /// 用户空间头像（78×78 圆形）。
+  ///
+  /// 裁切改用显式 [ClipOval]：不再依赖 `Container` 的装饰裁切（圆形装饰 +
+  /// `Clip.antiAlias` 会把头像边缘裁成八边形观感）。外圈描边与投影画在
+  /// 图像之外（2px 内距），不覆盖头像像素。真实头像可点击，复用评论/
+  /// 动态/专栏同款 [showImageGallery] 查看原图（缩略图秒显）。
+  Widget _buildSpaceAvatar(
+    BuildContext context,
+    MemberCard? card,
+    bool isOwner,
+    AppPalette cs,
+  ) {
+    final hasFace = card?.face?.isNotEmpty ?? false;
+    final canPreview = !Pref.demoMode && hasFace;
+    final Widget image;
+    if (Pref.demoMode) {
+      image = isOwner
+          ? Center(child: AppIcon(AppIcons.profile(), size: 40))
+          : const SkeletonBox();
+    } else if (hasFace) {
+      image = CachedNetworkImage(
+        imageUrl: ImageUtils.thumbnailUrl(card!.face, type: 'avatar'),
+        fit: BoxFit.cover,
+        memCacheWidth: ImageUtils.decodeClamp(78, context, max: 256),
+        memCacheHeight: ImageUtils.decodeClamp(78, context, max: 256),
+        placeholder: (_, _) => const SkeletonBox(),
+        errorBuilder: (_, _, _) => AppIcon(AppIcons.profile(), size: 40),
+      );
+    } else {
+      image = card == null
+          ? const SkeletonBox()
+          : AppIcon(AppIcons.profile(), size: 40);
+    }
+    return MouseRegion(
+      cursor: canPreview ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: canPreview
+            ? () {
+                final face = card!.face!;
+                showImageGallery(
+                  context,
+                  imageUrls: [face],
+                  thumbnailUrls: [
+                    ImageUtils.thumbnailUrl(face, type: 'avatar'),
+                  ],
+                );
+              }
+            : null,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: cs.surface, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.black.withValues(alpha: 0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          // 描边/投影与图像之间留 2px：圆形裁切只作用于图像本身，
+          // 外圈装饰不压头像像素。
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: SizedBox(
+              width: 74,
+              height: 74,
+              child: ClipOval(child: image),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// 用户详细信息卡片（头像、名字、会员、等级经验、粉丝牌、认证、签名、关注TA的人等）
   Widget _buildUserDetailCard(BuildContext context, MemberCard? card, int? silence) {
     final tokens = AppThemeHost.of(context);
@@ -2221,41 +2297,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Container(
-                    width: 78,
-                    height: 78,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: cs.surface, width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.black.withValues(alpha: 0.15),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Pref.demoMode
-                        ? (isOwner
-                            ? AppIcon(AppIcons.profile(), size: 40)
-                            : const SkeletonBox())
-                        : (card?.face?.isNotEmpty ?? false)
-                            ? CachedNetworkImage(
-                                imageUrl: ImageUtils.thumbnailUrl(card!.face,
-                                    type: 'avatar'),
-                                fit: BoxFit.cover,
-                                memCacheWidth:
-                                    ImageUtils.decodeClamp(78, context, max: 256),
-                                memCacheHeight:
-                                    ImageUtils.decodeClamp(78, context, max: 256),
-                                placeholder: (_, _) => const SkeletonBox(),
-                                errorBuilder: (_, _, _) => AppIcon(AppIcons.profile(), size: 40),
-                              )
-                            : (card == null
-                                ? const SkeletonBox()
-                                : AppIcon(AppIcons.profile(), size: 40)),
-                  ),
+                  _buildSpaceAvatar(context, card, isOwner, cs),
                   if (card?.officialVerify?.isOfficial ?? false)
                     Positioned(
                       right: 0,
@@ -2712,19 +2754,19 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   ),
                 ),
                 const Spacer(),
-                for (final order in ArchiveOrderType.values)
-                  Padding(
-                    padding: const EdgeInsets.only(left: Style.xs),
-                    child: AppChoiceChip(
-                      label: Text(order.label),
-                      selected: _videoOrder == order,
-                      onSelected: (selected) {
-                        if (selected) {
-                          _switchVideoOrder(order);
-                        }
-                      },
-                    ),
-                  ),
+                // 排序切换：与页面 TAB 栏同款悬浮胶囊轨道（历史/直播页同口径）。
+                AppTabStrip(
+                  tabs: [
+                    for (final order in ArchiveOrderType.values) order.label,
+                  ],
+                  selectedIndex: _videoOrder.index,
+                  onSelected: (index) =>
+                      _switchVideoOrder(ArchiveOrderType.values[index]),
+                  // 外框总高 = 34 + 4×2 = 42，与页面 TAB 栏同高同材质。
+                  railHeight: 34,
+                  wideHeight: 34,
+                  surface: true,
+                ),
               ],
             ),
           ),
