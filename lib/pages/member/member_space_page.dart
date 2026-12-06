@@ -351,6 +351,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 当前 Tab（单滚动视图下只拼装该 Tab 的内容 slivers）。
   _SpaceTabType? _activeTab;
 
+  /// 每个 Tab 离开时的整体滚动位置（含头图折叠状态），切回时原样恢复。
+  ///
+  /// 单滚动视图下短内容 Tab 会把滚动夹回 `maxScrollExtent`，若不单独记忆，
+  /// 从短 Tab 切回长 Tab 时原位置就丢了（旧 PageView 版本每页独立滚动）。
+  final Map<_SpaceTabType, double> _tabScrollMemory = {};
+
   /// 卡片顶栏是否已吸顶（仅用于滚动滞回与诊断日志，不再驱动顶栏材质）。
   bool _headerCollapsed = false;
 
@@ -472,14 +478,21 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final oldOffset =
         _scrollController.hasClients ? _scrollController.offset : 0.0;
     final next = tabs[_tabController.index.clamp(0, tabs.length - 1)];
-    if (next == _activeTab) return;
+    final prev = _activeTab;
+    if (next == prev) return;
+    // 离开当前 Tab：先记下其整体滚动位置；随后即使目标 Tab 内容更短、
+    // 把滚动夹回去，也不会覆盖这里的记忆。
+    if (prev != null) _tabScrollMemory[prev] = oldOffset;
     setState(() => _activeTab = next);
+    // 进入目标 Tab：优先恢复记忆位置，首次访问保持当前高度（连续感）。
+    final target = _tabScrollMemory[next] ?? oldOffset;
     AppLogger.w(
       'SpaceSwipe',
       'switch keep px=${oldOffset.toStringAsFixed(1)} '
+      'target=${target.toStringAsFixed(1)} '
       'pin=${_pinOffset.toStringAsFixed(1)}',
     );
-    _keepHeightTarget = oldOffset;
+    _keepHeightTarget = target;
     _keepHeightRetries = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) => _applyKeepHeight());
   }
@@ -496,13 +509,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     return (liveCover - _topBarHeight) + cardHeight + _cardGap;
   }
 
-  /// 是否已完全吸顶（TAB 胶囊到达页面顶栏行）：翻页手势只在此后生效。
+  /// 是否已吸顶（卡片顶栏到达吸附线）：翻页手势只在此后生效。
   ///
-  /// 阈值比 `_pinOffset` 多出 [_tabMergeRise]：TAB 在卡片顶栏到达吸附线后
-  /// 还要随滚动上移 60px 才进入顶栏行，避免「还没到位就被视为吸顶」。
+  /// 不要求 TAB 胶囊完全并入顶栏行：吸顶翻页只依赖卡片已固定；且提交后的
+  /// 落点恰在 `_pinOffset`，若再等 60px 才允许滑动会出现「只能滑一次」。
   bool get _isPinned =>
       _scrollController.hasClients &&
-      _scrollController.offset >= _pinOffset + _tabMergeRise;
+      _scrollController.offset >= _pinOffset - 0.5;
 
   /// 卡片顶栏 TAB → 页面顶栏行的吸顶进度（0 = 仍在卡片顶栏，1 = 已到顶栏行）。
   ///
@@ -547,12 +560,15 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       );
       _swipeSign = dir;
       _swipeTarget = tabs[targetIndex];
-      // 预览层采用**当前页的页内偏移**：提交后整体滚动高度保持不变，
-      // 视觉连续且不会把 TAB 条拉离吸顶位置。
+      // 预览层采用目标页的**页内偏移**：该页有滚动记忆时按记忆位置预览，
+      // 否则沿用当前页偏移（首次访问保持高度连续、提交后无跳变）。
+      final remembered = _tabScrollMemory[_swipeTarget];
       final currentOwn = _scrollController.hasClients
-          ? (_scrollController.offset - _swipePinOffset)
+          ? _scrollController.offset - _swipePinOffset
           : 0.0;
-      final feedOwn = currentOwn.clamp(0.0, double.infinity);
+      final feedOwn = remembered != null
+          ? (remembered - _swipePinOffset).clamp(0.0, double.infinity)
+          : currentOwn.clamp(0.0, double.infinity);
       final controller = AppScrollController(initialScrollOffset: feedOwn);
       _swipeFeedController = controller;
       _swipeActive = true;
@@ -714,6 +730,15 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 卡片顶栏 TAB 顶部（顶栏底 56 + 内距 8）到顶栏行顶部（4）的距离。
   static const double _tabMergeRise =
       _topBarHeight + Style.sm - _tabTopInTopBar;
+
+  /// 卡片内 TAB 与页面级浮层的交接进度。
+  ///
+  /// 胶囊顶部随滚动上移到顶栏底（y = [_topBarHeight]）之前，整颗胶囊仍在
+  /// `SliverPersistentHeader` 的命中区内，由卡片内实例负责点击；越过该点后
+  /// 卡片内实例只剩绘制（pinned 命中区固定在卡片顶栏），改由页面级浮层
+  /// 接管——两处位置公式完全一致，交接时视觉零跳变。
+  static const double _tabDockHandoff =
+      1 - (_topBarHeight - _tabTopInTopBar) / _tabMergeRise;
 
   /// 信息流卡片：卡片内底部留白（内容末尾与卡片底边）。
   static const double _cardBottomPad = Style.safeSpace;
@@ -1290,7 +1315,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       body: _spaceState is Success
           ? Stack(
               fit: StackFit.expand,
-              children: [content, _buildTopBarOverlay()],
+              children: [
+                content,
+                // 吸顶合并段的 TAB：卡片内实例越过交接点后由本浮层接管，
+                // 保证「并入顶栏行」的那段仍然可点击。
+                _buildDockedTabOverlay(),
+                _buildTopBarOverlay(),
+              ],
             )
           : content,
     );
@@ -1529,15 +1560,85 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             ),
             builder: (context, child) {
               final t = _tabMergeProgress();
-              return Transform.translate(
-                offset: Offset(-Style.sm * t, -_tabMergeRise * t),
-                child: child,
+              // 越过交接点后本实例已移出 pinned 命中区（看得见、点不到）：
+              // 隐藏并让位给页面级浮层，同一位置同一外观，视觉无缝。
+              final docked = t > _tabDockHandoff;
+              return Opacity(
+                opacity: docked ? 0 : 1,
+                child: IgnorePointer(
+                  ignoring: docked,
+                  child: Transform.translate(
+                    offset: Offset(-Style.sm * t, -_tabMergeRise * t),
+                    child: child,
+                  ),
+                ),
               );
             },
           ),
         ),
       ),
     );
+  }
+
+  /// 吸顶合并段的 TAB 浮层：与卡片内实例同外观、同位置公式，仅在
+  /// `t > _tabDockHandoff` 时接管绘制与点击。
+  ///
+  /// 右侧按顶栏动作按钮避让（本人空间无分享/更多，无需避让）：窄窗口下
+  /// 标签轨道超宽时在浮层内横向滚动，不会钻到按钮下方。
+  Widget _buildDockedTabOverlay() {
+    final tabs = _availableTabs;
+    if (tabs.isEmpty) return const SizedBox.shrink();
+    final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
+    final maxWidth = (MediaQuery.sizeOf(context).width -
+            _pageSideMargin -
+            (isOwner ? _pageSideMargin : 108.0))
+        .clamp(0.0, double.infinity);
+    return AnimatedBuilder(
+      animation: Listenable.merge([_scrollController, _expandCtrl]),
+      child: Listener(
+        // 浮层不在滚动视图内：轨道未溢出时把滚轮转回页面平滑滚动，
+        // 溢出时由轨道自身的 PointerSignal 先注册（滚轮用于横滚标签）。
+        onPointerSignal: _handleDockPointerSignal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: AppTabBar(
+            controller: _tabController,
+            tabs: tabs.map((t) => _tabTitle(t)).toList(),
+            height: AppTabBar.defaultHeight,
+            panelPadding: const EdgeInsets.symmetric(
+              horizontal: Style.sm,
+              vertical: Style.xs,
+            ),
+          ),
+        ),
+      ),
+      builder: (context, child) {
+        final t = _tabMergeProgress();
+        if (t <= _tabDockHandoff) return const SizedBox.shrink();
+        return Positioned(
+          // 与卡片内实例同式：顶部 y=64 → 4、左缘 66 → 58。
+          left: _pageSideMargin + Style.sm * (1 - t),
+          top: _tabTopInTopBar + _tabMergeRise * (1 - t),
+          child: child!,
+        );
+      },
+    );
+  }
+
+  /// 浮层 TAB 的滚轮转发：轨道未接管时按页面滚轮口径平滑滚动。
+  void _handleDockPointerSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    if (!_scrollController.hasClients) return;
+    final delta = event.scrollDelta.dy;
+    if (delta == 0) return;
+    final p = _scrollController.position;
+    final target = (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent);
+    if ((target - p.pixels).abs() < 0.5) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      if (_scrollController.hasClients) {
+        _scrollController.position.pointerScroll(delta);
+      }
+    });
   }
 
   /// 卡片内信息流 slivers（主视图与吸顶翻页覆盖层共用，保证两处内容
