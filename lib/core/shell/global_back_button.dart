@@ -317,8 +317,8 @@ class GlobalBackButton extends StatelessWidget {
 /// 与 [GlobalBackButton] 默认形态**同源**的圆形毛玻璃动作按钮。
 ///
 /// 凡是在自绘顶栏里给全局返回按钮配「同行的动作按钮」（分享/更多等），都应
-/// 使用本组件：同一材质（`AppTopBarSurface` 同源 `surface×0.72` + σ20 模糊 +
-/// `MiuixFrostedSurface` 的边缘无渐变）、同一悬浮投影
+/// 使用本组件：同一材质（深浅分档悬浮玻璃：深色 `surfaceContainer`×0.78、
+/// 浅色 `surface`×0.72 + σ20 模糊 + 边缘无渐变）、同一悬浮投影
 /// （[AppTopBarSurface.floatingShadow]，与聊天页毛玻璃顶栏同档）、同一 42×42
 /// 外框、同一伪粗体叠绘字形。此前各页各自实现「半透明黑圆底」，会与返回按钮的
 /// 毛玻璃观感割裂。
@@ -368,9 +368,15 @@ class FrostedCircleIconButton extends StatelessWidget {
         boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
       ),
       child: MiuixFrostedSurface(
-        // 与「首页顶栏」同源材质；圆形裁剪半径 = 外框一半（42 / 2）。
-        color: AppTopBarSurface.barColor(tokens.colors.surface),
+        // 悬浮控件玻璃底（深浅分档表面色）；圆形裁剪半径 = 外框一半（42 / 2）。
+        color: AppTopBarSurface.floatingBarColor(
+          tokens.colors,
+          isDark: tokens.isDark,
+        ),
         blurSigma: AppTopBarSurface.blurSigma,
+        surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(
+          isDark: tokens.isDark,
+        ),
         borderRadius: radius,
         outline: false,
         shadow: false,

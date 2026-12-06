@@ -46,6 +46,18 @@ class AppTopBarSurface extends StatelessWidget {
   static Color barColor(Color surface) =>
       surface.withValues(alpha: surfaceAlpha);
 
+  /// 悬浮控件（圆形动作按钮 / TAB 胶囊）的玻璃底**不透明度**（深浅分档）。
+  static double floatingSurfaceAlpha({required bool isDark}) =>
+      isDark ? 0.78 : surfaceAlpha;
+
+  /// 悬浮控件的玻璃**底色**（深浅分档的单一来源）。
+  ///
+  /// 深色取 `surfaceContainer`（比页面背景亮一级，避免深色下玻璃与背景
+  /// 同色而失去层次）；浅色取 `surface`。不透明度见
+  /// [floatingSurfaceAlpha]，由 `MiuixFrostedSurface.surfaceAlpha` 承担。
+  static Color floatingBarColor(AppPalette cs, {required bool isDark}) =>
+      isDark ? cs.surfaceContainer : cs.surface;
+
   /// 容器内容（须自带尺寸；顶栏内容由调用方决定）。
   final Widget child;
 

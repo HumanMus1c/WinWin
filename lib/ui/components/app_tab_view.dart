@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart'
     show MiuixTabRow, MiuixTabRowColors, MiuixTabRowDefaults, MiuixTheme;
 
+import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
@@ -251,8 +252,8 @@ class _AppTabStripState extends State<AppTabStrip> {
         return SizedBox(
           width: totalWidth,
           height: totalHeight,
-          // 容器**不填任何背景**（CVO：容器背景应为空或与窗口背景一致），
-          // 只保留悬浮投影 + 1px 描边，由圆角轮廓定义胶囊形状。
+          // 容器为悬浮毛玻璃（深浅分档表面色 + backdrop 模糊），
+          // 另有 1px 描边与下投影，由圆角轮廓定义胶囊形状。
           child: _TabFloatingSurface(
             radius: radius,
             outline: widget.surfaceOutline,
@@ -365,16 +366,12 @@ class _AppTabStripState extends State<AppTabStrip> {
   }
 }
 
-/// TAB 栏悬浮容器：**填充窗口背景色** + 投影 + 1px 描边。
+/// TAB 栏悬浮容器：**悬浮毛玻璃**（深浅分档表面色 + backdrop 模糊）+ 1px 描边。
 ///
-/// 为什么不能纯透明：`BoxDecoration.boxShadow` 是画在背景**之前**的一整块
-/// 模糊圆角矩形；当 `color` 为空时，没有背景去盖住它，投影会从容器内部透出，
-/// 表现为「TAB 栏里透出一层灰色」（除首页外的所有页面均如此）。
-/// 因此这里填 `tokens.colors.background`（= 程序窗口背景色）：
-/// 与页面底同色 ⇒ 视觉上「无背景」，同色填充又能挡住投影内侧与后方滚动内容。
-///
-/// 描边用 [foregroundDecoration]（只画不占布局），否则 `Container` 会把
-/// border 折算成内距，使末端胶囊被额外挤窄 1~2px。
+/// 与顶栏圆形动作按钮（`FrostedCircleIconButton`）共用同一材质口径：
+/// 深色主题取 `surfaceContainer`×0.78、浅色主题取 `surface`×0.72，叠加
+/// σ20 backdrop 模糊；滚动内容从胶囊后经过时保持可读且不糊成一片。
+/// 描边与投影由 [MiuixFrostedSurface] 面板档统一承担。
 class _TabFloatingSurface extends StatelessWidget {
   const _TabFloatingSurface({
     required this.radius,
@@ -389,30 +386,18 @@ class _TabFloatingSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    final isDark = tokens.isDark;
-    final borderRadius = BorderRadius.circular(radius);
-    return Container(
-      decoration: BoxDecoration(
-        // 与窗口背景同色：视觉上无背景，同时遮住「投影内侧」与后方滚动内容。
-        color: tokens.colors.background,
-        borderRadius: borderRadius,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: isDark ? 0.35 : 0.15),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return MiuixFrostedSurface(
+      color: AppTopBarSurface.floatingBarColor(
+        tokens.colors,
+        isDark: tokens.isDark,
       ),
-      foregroundDecoration: outline
-          ? BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(
-                color: MiuixFrostedSurface.outlineColor(isDark: isDark),
-              ),
-            )
-          : null,
-      child: ClipRRect(borderRadius: borderRadius, child: child),
+      blurSigma: AppTopBarSurface.blurSigma,
+      surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(
+        isDark: tokens.isDark,
+      ),
+      borderRadius: radius,
+      outline: outline,
+      child: child,
     );
   }
 }
@@ -972,8 +957,8 @@ class AppTabBar extends StatelessWidget {
 
   /// 是否由本组件自绘**悬浮容器**（默认 true）。
   ///
-  /// 容器本身**无背景色**（CVO 口径），只有圆角轮廓 + 1px 描边 + 下投影。
-  /// 置 false 时不画容器，供宿主自带材质的场合使用（如空间页通栏吸顶带）。
+  /// 容器为悬浮毛玻璃（深浅分档表面色 + backdrop 模糊 + 1px 描边 + 下投影）。
+  /// 置 false 时不画容器，供宿主自带材质的场合使用（如番剧播放页吸顶带）。
   final bool blurBackground;
 
   /// 圆角（同时用于面板与选中指示）。

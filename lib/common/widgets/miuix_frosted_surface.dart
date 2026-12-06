@@ -38,6 +38,7 @@ class MiuixFrostedSurface extends StatelessWidget {
     this.outline = true,
     this.shadow = true,
     this.color,
+    this.surfaceAlpha = kMiuixSurfaceAlpha,
   });
 
   /// 表面内容（须自带尺寸：面板档由外部定宽高，全宽档建议 `SizedBox.expand`）。
@@ -71,6 +72,12 @@ class MiuixFrostedSurface extends StatelessWidget {
   /// 若不外扩搬运，四边会被夹断成一片软边渐变。
   final Color? color;
 
+  /// 半透明底的不透明度；默认 [kMiuixSurfaceAlpha]（0.85）。
+  ///
+  /// 悬浮控件（TAB 胶囊 / 圆形按钮）按深浅主题分档时传入
+  /// `AppTopBarSurface.floatingSurfaceAlpha`，其余调用方保持默认。
+  final double surfaceAlpha;
+
   /// 边缘模糊渐变的"搬运"距离：把模糊层外扩的像素量。
   ///
   /// 取值 3×[blurSigma]，覆盖模糊核在边界被夹断所形成的全部软边（≈3σ）宽度，
@@ -98,7 +105,7 @@ class MiuixFrostedSurface extends StatelessWidget {
 
     final frosted = _edgeSafeFrost(
       sigma: blurSigma,
-      color: baseColor.withValues(alpha: kMiuixSurfaceAlpha),
+      color: baseColor.withValues(alpha: surfaceAlpha),
       radius: radius,
       child: child,
     );
