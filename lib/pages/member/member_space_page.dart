@@ -1,14 +1,10 @@
 import 'dart:async';
 
 import 'dart:math' as math;
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerScrollEvent, PointerSignalEvent;
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -411,9 +407,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   void _applyKeepHeight() {
     final target = _keepHeightTarget;
-    if (target == null || !mounted || !_scrollController.hasClients) return;
-    final p = _scrollController.position;
-    if (!p.hasContentDimensions) return;
+    if (target == null || !mounted) return;
+    final p = _scrollPosition;
+    if (p == null || !p.hasContentDimensions) return;
     final want = target.clamp(p.minScrollExtent, p.maxScrollExtent);
     if ((p.pixels - want).abs() >= 0.5) {
       _scrollController.jumpTo(want);
@@ -439,9 +435,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     _fillerUpdateScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fillerUpdateScheduled = false;
-      if (!mounted || !_scrollController.hasClients) return;
-      final p = _scrollController.position;
-      if (!p.hasContentDimensions) return;
+      if (!mounted) return;
+      final p = _scrollPosition;
+      if (p == null || !p.hasContentDimensions) return;
       final viewport = p.viewportDimension;
       if (viewport <= 0) return;
       // 去掉当前兜底后的「自然滚动距离」（内容总长 − 视口；短内容可为负）。
@@ -476,10 +472,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 用「吸顶偏移」做**滞回**判定（收起阈值 < 展开阈值 8px）：切页/内容变化
   /// 造成的瞬时度量抖动不会把已经吸顶的标签条弹回原位。
   void _onScroll() {
-    final c = _scrollController;
-    if (!c.hasClients) return;
-    final p = c.position;
-    if (!p.hasContentDimensions) return;
+    final p = _scrollPosition;
+    if (p == null || !p.hasContentDimensions) return;
     final pin = _pinOffset;
     final collapsed = _headerCollapsed
         ? p.pixels >= pin - 8
@@ -503,13 +497,11 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     if (_isDisposed || !mounted) return;
     final tabs = _availableTabs;
     if (tabs.isEmpty) return;
-    final oldOffset =
-        _scrollController.hasClients ? _scrollController.offset : 0.0;
+    final scrollPosition = _scrollPosition;
+    final oldOffset = scrollPosition?.pixels ?? 0.0;
     final next = tabs[_tabController.index.clamp(0, tabs.length - 1)];
     if (next == _activeTab) return;
-    final viewport = _scrollController.hasClients
-        ? _scrollController.position.viewportDimension
-        : 0.0;
+    final viewport = scrollPosition?.viewportDimension ?? 0.0;
     setState(() {
       _activeTab = next;
       // 目标 Tab 首帧内容长度未知：兜底至少容纳当前偏移（自然滚动距离
@@ -536,26 +528,61 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final maxCover = _expandedCoverHeight(context);
     final liveCover =
         _coverHeight + _expandCtrl.value * (maxCover - _coverHeight);
-    final cardHeight = _userCardKey.currentContext?.size?.height ?? 0;
-    return (liveCover - _topBarHeight) + cardHeight + _cardGap;
+    return (liveCover - _topBarHeight) + _userCardHeight + _cardGap;
+  }
+
+  /// 用户卡高度实测缓存。
+  ///
+  /// 不能在 build/布局期读 `_userCardKey.currentContext.size`：该读法会抛
+  /// `Cannot get size during build`（Debug 断言），所抛错误的 ErrorWidget
+  /// 会顶替 TAB 条/吸顶浮层所在子树——即“进入用户空间瞬间整页白蒙版”。
+  double _userCardHeight = 0;
+  bool _userCardMeasureScheduled = false;
+
+  void _scheduleUserCardMeasure() {
+    if (_userCardMeasureScheduled) return;
+    _userCardMeasureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _userCardMeasureScheduled = false;
+      if (!mounted) return;
+      final size = _userCardKey.currentContext?.size;
+      if (size == null) return;
+      if ((size.height - _userCardHeight).abs() <= 0.5) return;
+      _userCardHeight = size.height;
+      // 吸顶阈值随卡片高度变化：重算临时兜底长度。
+      _scheduleFillerUpdate();
+    });
+  }
+
+  /// 当前唯一有效的滚动位置。
+  ///
+  /// Loading→Success 换树/滚动视图重建的瞬间，同一个控制器可能短暂同时
+  /// 挂着新旧两个位置（或 0 个）。此时 `_scrollController.position` 内部的
+  /// `_positions.single` 会抛错；而吸顶 TAB 的 builder 在**布局期**读取该值，
+  /// 布局期抛错会让 Flutter 用 `ErrorWidget` 顶替该子树——Release 下即整页
+  /// #C0C0C0 半透明“白蒙版/闪一下”。所有滚动位置读取统一走本 getter。
+  ScrollPosition? get _scrollPosition {
+    final positions = _scrollController.positions;
+    return positions.length == 1 ? positions.first : null;
   }
 
   /// 是否已吸顶（卡片顶栏到达吸附线）：翻页手势只在此后生效。
   ///
   /// 不要求 TAB 胶囊完全并入顶栏行：吸顶翻页只依赖卡片已固定；且提交后的
   /// 落点恰在 `_pinOffset`，若再等 60px 才允许滑动会出现「只能滑一次」。
-  bool get _isPinned =>
-      _scrollController.hasClients &&
-      _scrollController.offset >= _pinOffset - 0.5;
+  bool get _isPinned {
+    final p = _scrollPosition;
+    return p != null && p.pixels >= _pinOffset - 0.5;
+  }
 
   /// 卡片顶栏 TAB → 页面顶栏行的吸顶进度（0 = 仍在卡片顶栏，1 = 已到顶栏行）。
   ///
   /// 滚动距离 1:1 映射到 [_tabMergeRise]（胶囊顶部从 64 连续上移到 4），
   /// 未到吸附线前保持原位，不提前吸附、不做淡入淡出。
   double _tabMergeProgress() {
-    if (!mounted || !_scrollController.hasClients) return 0;
-    final p = _scrollController.position;
-    if (!p.hasContentDimensions) return 0;
+    if (!mounted) return 0;
+    final p = _scrollPosition;
+    if (p == null || !p.hasContentDimensions) return 0;
     return ((p.pixels - _pinOffset) / _tabMergeRise).clamp(0.0, 1.0);
   }
 
@@ -564,7 +591,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     AppLogger.w(
       'SpaceSwipe',
       'dragStart pinned=$_isPinned '
-      'px=${_scrollController.hasClients ? _scrollController.offset.toStringAsFixed(1) : '-'}',
+      'px=${_scrollPosition?.pixels.toStringAsFixed(1) ?? '-'}',
     );
     if (!_isPinned) return;
     _swipeDx = 0;
@@ -587,15 +614,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       AppLogger.w(
         'SpaceSwipe',
         'activate pin=${_swipePinOffset.toStringAsFixed(1)} '
-        'px=${_scrollController.offset.toStringAsFixed(1)}',
+        'px=${_scrollPosition?.pixels.toStringAsFixed(1) ?? '-'}',
       );
       _swipeSign = dir;
       _swipeTarget = tabs[targetIndex];
       // 预览层采用**当前页的页内偏移**：各 Tab 滚动距离已统一，提交后整体
       // 滚动高度保持不变，视觉连续且不会把 TAB 条拉离吸顶位置。
-      final currentOwn = _scrollController.hasClients
-          ? _scrollController.offset - _swipePinOffset
-          : 0.0;
+      final currentOwn = (_scrollPosition?.pixels ?? 0.0) - _swipePinOffset;
       final feedOwn = currentOwn.clamp(0.0, double.infinity);
       final controller = AppScrollController(initialScrollOffset: feedOwn);
       _swipeFeedController = controller;
@@ -672,20 +697,22 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     // 提交瞬间先抬高兜底长度：目标 Tab 首帧内容长度未知，兜底至少要容纳
     // 落点（自然滚动距离最坏为 −一屏），避免位置被夹回、TAB 条回落。
     final aim = _swipePinOffset + targetOffset;
-    if (_scrollController.hasClients) {
-      final guard = aim + _scrollController.position.viewportDimension;
+    final scrollPosition = _scrollPosition;
+    if (scrollPosition != null) {
+      final guard = aim + scrollPosition.viewportDimension;
       if (guard > _fillerExtent) _fillerExtent = guard;
     }
     final tabs = _availableTabs;
     final index = tabs.indexOf(target);
     // 先切内容，再把主滚动位置落到目标页偏移（同一帧内完成，视觉连续）。
     _tabController.animateTo(index);
-    if (_scrollController.hasClients) {
-      final p = _scrollController.position;
+    if (scrollPosition != null) {
       _scrollController.jumpTo(
         aim.clamp(
-          p.minScrollExtent,
-          p.hasContentDimensions ? p.maxScrollExtent : double.infinity,
+          scrollPosition.minScrollExtent,
+          scrollPosition.hasContentDimensions
+              ? scrollPosition.maxScrollExtent
+              : double.infinity,
         ),
       );
     }
@@ -703,9 +730,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _applyKeepHeight();
-      if (!mounted || !_scrollController.hasClients) return;
-      final p = _scrollController.position;
-      if (!p.hasContentDimensions) return;
+      if (!mounted) return;
+      final p = _scrollPosition;
+      if (p == null || !p.hasContentDimensions) return;
       AppLogger.w(
         'SpaceSwipe',
         'settle px=${p.pixels.toStringAsFixed(1)} '
@@ -795,13 +822,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   LoadingState<MemberSpaceData> _spaceState = LoadingState.loading();
 
-  // ── 临时诊断：进入页面“闪一下”逐帧抓取（分析完成后移除）──────────────
-  final GlobalKey _flashDiagKey = GlobalKey();
-  Ticker? _flashDiagTicker;
-  int _flashDiagFrames = 0;
-  bool _flashDiagStarted = false;
-  bool _coverReadyLogged = false;
-  static const int _flashDiagMaxFrames = 45;
   MemberCardInfoData? _cardInfo;
   MemberImages? _extraTopPhoto;
   SpaceNavNumData? _navNum;
@@ -961,8 +981,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   @override
   void dispose() {
     _isDisposed = true;
-    _flashDiagTicker?.dispose();
-    _flashDiagTicker = null;
     Pref.demoModeNotifier.removeListener(_onDemoChanged);
     DemoOverrides.revision.removeListener(_onDemoChanged);
     _followSubscription?.cancel();
@@ -1007,12 +1025,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Future<void> _loadSpace() async {
-    final sw = Stopwatch()..start();
-    AppLogger.w('SpaceFlash', 'space request start');
     setState(() => _spaceState = LoadingState.loading());
     final res = await MemberHttp.space(mid: widget.mid);
     if (!mounted) return;
-    AppLogger.w('SpaceFlash', 'space response ${sw.elapsedMilliseconds}ms type=${res.runtimeType}');
     if (res case Success(:final response)) {
       final card = response.card;
       if (card != null) {
@@ -1023,53 +1038,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     }
     _syncTabController();
     setState(() => _spaceState = res);
-    if (res is Success) {
-      _startFlashCapture('space-success');
-    }
-  }
-
-  /// 临时诊断：数据成功后逐帧抓取页面（约 45 帧），用于分析“闪一下”。
-  void _startFlashCapture(String reason) {
-    if (_flashDiagStarted || !mounted) return;
-    _flashDiagStarted = true;
-    _flashDiagFrames = 0;
-    AppLogger.w('SpaceFlash', 'capture start reason=$reason');
-    _flashDiagTicker?.dispose();
-    _flashDiagTicker = createTicker((_) => _captureFlashFrame());
-    _flashDiagTicker!.start();
-    // 兜底停止（正常由帧数上限停止）。
-    Future<void>.delayed(const Duration(milliseconds: 2000), () {
-      if (_flashDiagTicker?.isActive ?? false) {
-        _flashDiagTicker?.stop();
-        AppLogger.w('SpaceFlash', 'capture stop-by-timer frames=$_flashDiagFrames');
-      }
-    });
-  }
-
-  Future<void> _captureFlashFrame() async {
-    final i = _flashDiagFrames++;
-    if (i >= _flashDiagMaxFrames) {
-      _flashDiagTicker?.stop();
-      AppLogger.w('SpaceFlash', 'capture done frames=$i');
-      return;
-    }
-    final boundary = _flashDiagKey.currentContext?.findRenderObject();
-    if (boundary is! RenderRepaintBoundary) return;
-    try {
-      final image = await boundary.toImage(pixelRatio: 0.5);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (bytes != null) {
-        final dir = Directory('D:\\Documents\\logs\\space_flash');
-        if (!dir.existsSync()) dir.createSync(recursive: true);
-        final f = File(
-          '${dir.path}\\f${i.toString().padLeft(3, '0')}.png',
-        );
-        f.writeAsBytes(bytes.buffer.asUint8List(), flush: false);
-      }
-    } catch (e) {
-      AppLogger.w('SpaceFlash', 'capture err frame=$i err=$e');
-    }
   }
 
   Future<void> _loadCardInfo() async {
@@ -1415,8 +1383,9 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     );
     // 返回按钮由壳层单实例承担，本页**不再声明外观覆盖**——走壳层默认
     // （首页顶栏同源毛玻璃圆底 + 主题可读字形 + 伪粗体），与视频/番剧等页一致。
-    // 临时诊断：整页 RepaintBoundary，用于“进入闪一下”逐帧抓取（分析后移除）。
-    return RepaintBoundary(key: _flashDiagKey, child: scaffold);
+    // 布局完成后缓存用户卡高度（供吸顶阈值使用，避免 build 期读 size）。
+    _scheduleUserCardMeasure();
+    return scaffold;
   }
 
   Widget _buildSpaceContent(MemberSpaceData? data) {
@@ -1733,16 +1702,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 浮层 TAB 的滚轮转发：轨道未接管时按页面滚轮口径平滑滚动。
   void _handleDockPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
-    if (!_scrollController.hasClients) return;
+    final p = _scrollPosition;
+    if (p == null) return;
     final delta = event.scrollDelta.dy;
     if (delta == 0) return;
-    final p = _scrollController.position;
     final target = (p.pixels + delta).clamp(p.minScrollExtent, p.maxScrollExtent);
     if ((target - p.pixels).abs() < 0.5) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      if (_scrollController.hasClients) {
-        _scrollController.position.pointerScroll(delta);
-      }
+      _scrollPosition?.pointerScroll(delta);
     });
   }
 
@@ -1942,7 +1909,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final dy = event.scrollDelta.dy;
     if (dy == 0) return;
     // 只在页面最顶端接管：滚到内容区后头图已收成细条，不再响应滚轮。
-    if (!_scrollController.hasClients || _scrollController.offset > 0.5) return;
+    final p = _scrollPosition;
+    if (p == null || p.pixels > 0.5) return;
     if (dy < 0 && _expandTarget < 1) {
       // 向上滚动 → 一次性展开。
       GestureBinding.instance.pointerSignalResolver
@@ -2090,17 +2058,11 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               fadeOutDuration: const Duration(milliseconds: 120),
               // 等价于 gaplessPlayback：URL 切换时保留旧图，避免闪默认渐变。
               useOldImageOnUrlChange: true,
-              imageBuilder: (context, imageProvider) {
-                if (!_coverReadyLogged) {
-                  _coverReadyLogged = true;
-                  AppLogger.w('SpaceFlash', 'cover image ready');
-                }
-                return Image(
-                  image: imageProvider,
-                  fit: BoxFit.cover,
-                  width: width,
-                );
-              },
+              imageBuilder: (context, imageProvider) => Image(
+                image: imageProvider,
+                fit: BoxFit.cover,
+                width: width,
+              ),
               placeholder: (_, _) => _defaultHeaderGradient(tokens),
               errorBuilder: (_, _, _) => _defaultHeaderGradient(tokens),
             )
