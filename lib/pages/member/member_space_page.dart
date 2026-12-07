@@ -1615,9 +1615,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 child: ConstrainedBox(
                   // 与吸顶浮层共用宽度上限，交接瞬间宽度不跳变。
                   constraints: BoxConstraints(maxWidth: _tabPanelMaxWidth()),
-                  // 与排序/吸顶共用实色胶囊：页面内不再有 BackdropFilter，
-                  // 避免首帧采样空白造成进入时整页泛白/闪屏。
-                  child: _buildSolidTabCapsule(
+                  // 与排序/吸顶共用悬浮毛玻璃胶囊（与顶栏圆形按钮同材质）。
+                  child: _buildFrostedTabCapsule(
                     tabs: tabs.map((t) => _tabTitle(t)).toList(),
                     selectedIndex:
                         _tabController.index.clamp(0, tabs.length - 1),
@@ -1651,9 +1650,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 吸顶合并段的 TAB 浮层：与卡片内实例同位置公式，仅在**真正吸顶**
   /// （`t > _tabDockHandoff` 且 `_isPinned`）时接管绘制与点击。
   ///
-  /// 胶囊底改用**实色**（不走 `BackdropFilter`）：本层位于滚动内容与页面
-  /// 顶栏之间，毛玻璃在页面进出/布局过渡帧存在整层泛白（半透明白蒙版）的
-  /// 风险；实色底与卡片内胶囊观感一致，且不依赖 backdrop 合成。
+  /// 胶囊与卡片内实例共用**悬浮毛玻璃材质**（顶栏圆形动作按钮同口径）：
+  /// 浮于滚动内容之上时可看到 backdrop 模糊，观感与悬浮按钮统一。
   ///
   /// 右侧按顶栏动作按钮避让（本人空间无分享/更多，无需避让）：窄窗口下
   /// 标签轨道超宽时在浮层内横向滚动，不会钻到按钮下方。
@@ -1661,7 +1659,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final tabs = _availableTabs;
     if (tabs.isEmpty) return const SizedBox.shrink();
     final maxWidth = _tabPanelMaxWidth();
-    final capsule = _buildSolidTabCapsule(
+    final capsule = _buildFrostedTabCapsule(
       tabs: tabs.map((t) => _tabTitle(t)).toList(),
       selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
       onSelected: _tabController.animateTo,
@@ -2781,12 +2779,16 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     return content;
   }
 
-  /// 实色胶囊 TAB（不走 `BackdropFilter`）：吸顶浮层与稿件排序共用。
+  /// 悬浮毛玻璃胶囊 TAB（与顶栏圆形动作按钮**同一材质口径**）。
   ///
-  /// 与卡片内毛玻璃 TAB 同高（外框 42）、同圆角、同配色/描边/悬浮投影，
-  /// 但底色为实色：避免 `BackdropFilter` 首帧背景层未就绪时闪一下（进入
-  /// 用户空间瞬间的闪屏），也避免整层泛白风险。
-  Widget _buildSolidTabCapsule({
+  /// 深浅分档玻璃底（`AppTopBarSurface.floatingBarColor`）×
+  /// `floatingSurfaceAlpha` + σ20 backdrop 模糊 + 外置四向悬浮投影；
+  /// 外框 42、全圆胶囊，卡片内 / 吸顶浮层 / 稿件排序三处共用，宽度按内容收缩。
+  ///
+  /// 注：此前一轮曾改为实色底，是把“进入闪屏”误判为 `BackdropFilter`
+  /// 首帧采样所致；实际根因是 `ErrorWidget`（见复盘第八节），已在
+  /// `_scrollPosition` / `_userCardHeight` 收口修复，故恢复悬浮玻璃材质。
+  Widget _buildFrostedTabCapsule({
     required List<String> tabs,
     required int selectedIndex,
     required ValueChanged<int> onSelected,
@@ -2795,29 +2797,37 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final radius = AppTabBar.defaultHeight / 2;
     return DecoratedBox(
       decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        // 与 `FrostedCircleIconButton` 同口径：投影画在毛玻璃裁剪层之外
+        // （画在 BackdropFilter 之前会被模糊核采成边缘浸润带）。
+        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
+      ),
+      child: MiuixFrostedSurface(
         color: AppTopBarSurface.floatingBarColor(
           tokens.colors,
           isDark: tokens.isDark,
         ),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: MiuixFrostedSurface.outlineColor(isDark: tokens.isDark),
+        blurSigma: AppTopBarSurface.blurSigma,
+        surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(
+          isDark: tokens.isDark,
         ),
-        boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Style.sm,
-          vertical: Style.xs,
-        ),
-        child: AppTabStrip(
-          tabs: tabs,
-          selectedIndex: selectedIndex,
-          onSelected: onSelected,
-          // 行高 34 + 上下内距 4×2 = 外框 42，与页面 TAB 栏同高。
-          railHeight: AppTabBar.defaultHeight - Style.xs * 2,
-          wideHeight: AppTabBar.defaultHeight - Style.xs * 2,
-          surface: false,
+        borderRadius: radius,
+        outline: false,
+        shadow: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Style.sm,
+            vertical: Style.xs,
+          ),
+          child: AppTabStrip(
+            tabs: tabs,
+            selectedIndex: selectedIndex,
+            onSelected: onSelected,
+            // 行高 34 + 上下内距 4×2 = 外框 42，与页面 TAB 栏同高。
+            railHeight: AppTabBar.defaultHeight - Style.xs * 2,
+            wideHeight: AppTabBar.defaultHeight - Style.xs * 2,
+            surface: false,
+          ),
         ),
       ),
     );
@@ -2825,7 +2835,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 稿件排序 TAB（最新发布 / 最多播放）。
   Widget _buildVideoOrderTab() {
-    return _buildSolidTabCapsule(
+    return _buildFrostedTabCapsule(
       tabs: [for (final order in ArchiveOrderType.values) order.label],
       selectedIndex: _videoOrder.index,
       onSelected: (index) =>
@@ -2858,9 +2868,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   ),
                 ),
                 const Spacer(),
-                // 排序切换：与页面 TAB 栏同款胶囊轨道（历史/直播页同口径）。
-                // 胶囊底用**实色**（不走 BackdropFilter）：本栏在 Loading 首帧
-                // 即参与绘制，毛玻璃首帧会因背景层未就绪闪一下（进入页面瞬闪）。
+                // 排序切换：与页面 TAB 栏同款悬浮毛玻璃胶囊轨道
+                // （历史/直播页同口径，与顶栏圆形动作按钮同材质）。
                 _buildVideoOrderTab(),
               ],
             ),
