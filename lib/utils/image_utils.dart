@@ -15,11 +15,22 @@ abstract final class ImageUtils {
     String? type,
   }) {
     if (src == null || src.isEmpty) return '';
-    String url = src.replaceFirst('http://', 'https://');
+    // 首尾空白会让 URI 解析失败，统一裁剪。
+    String url = src.trim();
+    if (url.isEmpty) return '';
+    url = url.replaceFirst('http://', 'https://');
     // 协议相对 URL（`//host/path`，B 站搜索接口的直播/专栏/番剧封面即此形态）：
     // 必须补齐 https scheme，否则无 scheme 的 URL 交给 CachedNetworkImage 会抛
     // `No host specified in URI` 导致封面加载失败。此处作为唯一收口点兜底。
     if (url.startsWith('//')) url = 'https:$url';
+    // B 站 CDN 的**裸相对路径**（`bfs/space/xxx.png` 等）：空间 top_photo /
+    // 用户卡图片等接口可能返回不带 host 与 scheme 的路径，直接交给
+    // CachedNetworkImage 会抛 `No host specified in URI`（errorBuilder 兜底后
+    // 图片不显示，且崩溃归档留噪音）。统一补默认 CDN 域名；补全后仍走下面
+    // 的 `.hdslb.com` 缩略图规则。
+    if (!url.contains('://') && url.startsWith('bfs/')) {
+      url = 'https://i0.hdslb.com/$url';
+    }
 
     // 如果已有 @ 格式的 CDN 参数，直接返回 https 链接
     if (url.contains('@')) return url;
