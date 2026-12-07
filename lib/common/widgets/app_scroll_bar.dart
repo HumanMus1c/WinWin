@@ -257,75 +257,6 @@ class _AppScrollBarState extends State<AppScrollBar>
   /// 拖拽时指针在滑块内的偏移量（保证跟手）。
   double _grabOffset = 0;
 
-  // ── 临时诊断：滚动条几何抖动追踪（2026-12-07，定位完成后整段移除）──────
-  // 复现后按 tag `ScrollTrace` 过滤 D:\Documents\logs\runtime.log。
-  static const bool _traceEnabled = true;
-  static int _traceSeq = 0;
-  int _lastMetricsTraceMs = 0;
-  int _metricsTraceDropped = 0;
-  double _metricsTraceMaxDelta = 0;
-  int _lastPaintTraceMs = 0;
-  int _paintTraceDropped = 0;
-  double? _lastPaintThumbLength;
-  double? _lastPaintTrackExtent;
-  double? _lastPaintViewport;
-  double? _lastLayoutTrackExtent;
-
-  String get _traceId => identityHashCode(this).toRadixString(16);
-
-  String get _traceRoute {
-    final name = ModalRoute.of(context)?.settings.name;
-    return (name == null || name.isEmpty) ? '-' : name;
-  }
-
-  String get _traceExtentSrc {
-    if (_frozenContentExtent != null) return 'frozen';
-    if (_extentAnim.isAnimating && _extentTween != null) return 'tween';
-    return 'live';
-  }
-
-  static String _fmt(double? v) => v == null ? '-' : v.toStringAsFixed(1);
-
-  void _trace(String evt, String detail) {
-    if (!_traceEnabled) return;
-    AppLogger.w(
-      'ScrollTrace',
-      'id=$_traceId route=$_traceRoute evt=$evt seq=${++_traceSeq} $detail',
-    );
-  }
-
-  /// 记录内容总长变化事件：包含驱动源（viewport / maxScrollExtent）、
-  /// 当前绘制基准、冻结/补间状态与被节流丢弃的次数。
-  void _traceMetrics(double live, ScrollMetrics metrics) {
-    if (!_traceEnabled) return;
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final displayed = _extentAnim.isAnimating && _extentTween != null
-        ? _extentTween!.evaluate(_extentAnim)
-        : _displayedExtent;
-    final delta = displayed == null ? 0.0 : live - displayed;
-    _metricsTraceDropped++;
-    if (delta.abs() > _metricsTraceMaxDelta) {
-      _metricsTraceMaxDelta = delta.abs();
-    }
-    if (nowMs - _lastMetricsTraceMs < 40) return;
-    _trace(
-      'metrics',
-      'live=${live.toStringAsFixed(1)} dpy=${_fmt(displayed)} '
-      'd=${delta.toStringAsFixed(1)} '
-      'vp=${metrics.viewportDimension.toStringAsFixed(1)} '
-      'max=${metrics.maxScrollExtent.toStringAsFixed(1)} '
-      'px=${metrics.pixels.toStringAsFixed(1)} '
-      'frozen=${_fmt(_frozenContentExtent)} '
-      'pending=${_fmt(_pendingContentExtent)} '
-      'anim=${_extentAnim.isAnimating ? 1 : 0} '
-      'drop=${_metricsTraceDropped - 1} '
-      'maxd=${_metricsTraceMaxDelta.toStringAsFixed(1)}',
-    );
-    _lastMetricsTraceMs = nowMs;
-    _metricsTraceDropped = 0;
-    _metricsTraceMaxDelta = 0;
-  }
-
   @override
   void dispose() {
     _idleTimer?.cancel();
@@ -353,17 +284,6 @@ class _AppScrollBarState extends State<AppScrollBar>
 
   bool _onScrollNotification(ScrollNotification notification) {
     if (notification.depth != 0) return false;
-    if (notification is ScrollStartNotification) {
-      _trace(
-        'scrollStart',
-        'px=${notification.metrics.pixels.toStringAsFixed(1)}',
-      );
-    } else if (notification is ScrollEndNotification) {
-      _trace(
-        'scrollEnd',
-        'px=${notification.metrics.pixels.toStringAsFixed(1)}',
-      );
-    }
     if (notification is ScrollStartNotification ||
         notification is ScrollUpdateNotification) {
       _idleTimer?.cancel();
@@ -420,12 +340,6 @@ class _AppScrollBarState extends State<AppScrollBar>
     _pendingContentExtent = live;
     _displayedExtent = current;
     _extentAnim.stop();
-    _trace(
-      'freeze',
-      'painted=${current.toStringAsFixed(1)} '
-      'live=${live.toStringAsFixed(1)} '
-      'px=${position.pixels.toStringAsFixed(1)}',
-    );
   }
 
   /// 停手后结算：把冻结期间的累计内容增长一次性补间到位。
@@ -436,13 +350,6 @@ class _AppScrollBarState extends State<AppScrollBar>
     _pendingContentExtent = null;
     if (frozen == null || pending == null) return;
     _catchUpSettling = false;
-    _trace(
-      'settle',
-      'frozen=${frozen.toStringAsFixed(1)} '
-      'pending=${pending.toStringAsFixed(1)} '
-      'd=${(pending - frozen).toStringAsFixed(1)} '
-      'catchUp=${catchUp ? 1 : 0}',
-    );
     if ((pending - frozen).abs() < AppScrollBar.extentSnapThreshold) {
       _displayedExtent = pending;
       return;
@@ -479,12 +386,6 @@ class _AppScrollBarState extends State<AppScrollBar>
     )) {
       return;
     }
-    _trace(
-      'catchUp',
-      'px=${position.pixels.toStringAsFixed(1)} '
-      'frozen=${frozen.toStringAsFixed(1)} '
-      'pending=${pending.toStringAsFixed(1)}',
-    );
     _settleFreeze(catchUp: true);
   }
 
@@ -499,7 +400,6 @@ class _AppScrollBarState extends State<AppScrollBar>
     if (notification.depth != 0) return false;
     final live = notification.metrics.maxScrollExtent +
         notification.metrics.viewportDimension;
-    _traceMetrics(live, notification.metrics);
     if (_geometryFrozen) {
       _pendingContentExtent = live;
       return false;
@@ -736,18 +636,6 @@ class _AppScrollBarState extends State<AppScrollBar>
           builder: (context, constraints) {
             final trackExtent =
                 vertical ? constraints.maxHeight : constraints.maxWidth;
-            if (_traceEnabled) {
-              final oldTrack = _lastLayoutTrackExtent;
-              _lastLayoutTrackExtent = trackExtent;
-              if (oldTrack != null &&
-                  (trackExtent - oldTrack).abs() >= 0.5) {
-                _trace(
-                  'track',
-                  'old=${oldTrack.toStringAsFixed(1)} '
-                  'new=${trackExtent.toStringAsFixed(1)}',
-                );
-              }
-            }
 
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -805,45 +693,6 @@ class _AppScrollBarState extends State<AppScrollBar>
                     final thumbOffset = canScroll
                         ? _paintThumbOffset(trackExtent, position, thumbLength)
                         : 0.0;
-
-                    // 临时诊断：记录实际进入绘制的滑块几何变化（长度变化 ≥0.2px
-                    // 或 track / viewport 变化时打点，30ms 节流 + 丢弃计数）。
-                    if (_traceEnabled && canScroll) {
-                      final nowMs = DateTime.now().millisecondsSinceEpoch;
-                      final lenChanged = _lastPaintThumbLength == null ||
-                          (thumbLength - _lastPaintThumbLength!).abs() >= 0.2;
-                      final trackChanged = _lastPaintTrackExtent == null ||
-                          (trackExtent - _lastPaintTrackExtent!).abs() >= 0.2;
-                      final vpChanged = _lastPaintViewport == null ||
-                          (position.viewportDimension - _lastPaintViewport!)
-                                  .abs() >=
-                              0.2;
-                      if (lenChanged || trackChanged || vpChanged) {
-                        final prevLen = _lastPaintThumbLength;
-                        _lastPaintThumbLength = thumbLength;
-                        _lastPaintTrackExtent = trackExtent;
-                        _lastPaintViewport = position.viewportDimension;
-                        if (nowMs - _lastPaintTraceMs < 30) {
-                          _paintTraceDropped++;
-                        } else {
-                          _lastPaintTraceMs = nowMs;
-                          final content = _paintContentExtent(position);
-                          _trace(
-                            'paint',
-                            'len=${thumbLength.toStringAsFixed(1)} '
-                            'dlen=${prevLen == null ? '-' : (thumbLength - prevLen).toStringAsFixed(1)} '
-                            'off=${thumbOffset.toStringAsFixed(1)} '
-                            'content=${content.toStringAsFixed(1)} '
-                            'src=$_traceExtentSrc '
-                            'vp=${position.viewportDimension.toStringAsFixed(1)} '
-                            'track=${trackExtent.toStringAsFixed(1)} '
-                            'px=${position.pixels.toStringAsFixed(1)} '
-                            'drop=$_paintTraceDropped',
-                          );
-                          _paintTraceDropped = 0;
-                        }
-                      }
-                    }
 
                     // 三态连续插值：0→1 加粗/加深，1→2 再进一步。
                     final double thickness;
