@@ -406,10 +406,16 @@ class _AppScrollBarState extends State<AppScrollBar>
     if (_frozenContentExtent != null || _catchUpSettling) return;
     final position = _position;
     if (position == null) return;
-    final current = _paintContentExtent(position);
     // 结算目标取最新实时值：若冻结发生在一次未完成补间的中途，
     // 停手后仍能补间到真实值，而不是停在中间值。
     final live = position.maxScrollExtent + position.viewportDimension;
+    final painted = _paintContentExtent(position);
+    // 防御（2026-12-07）：若当前位置已越过「绘制基准」的可滚动末端，
+    // 说明补间值落后于实时内容（滚动中连续加载）。此时若仍按 painted 冻结，
+    // 冻结后 _maybeCatchUp 会立即成立，形成每帧 freeze→catchUp→settle 循环。
+    // 直接以实时内容总长为冻结基准，让位置落在冻结范围内。
+    final paintedEnd = painted - position.viewportDimension;
+    final current = position.pixels >= paintedEnd - 1 ? live : painted;
     _frozenContentExtent = current;
     _pendingContentExtent = live;
     _displayedExtent = current;
@@ -445,8 +451,14 @@ class _AppScrollBarState extends State<AppScrollBar>
     _extentTween = Tween<double>(begin: frozen, end: pending);
     _catchUpSettling = catchUp;
     final generation = ++_settleGeneration;
+    final settleTarget = pending;
     _extentAnim.forward(from: 0).whenComplete(() {
-      if (generation == _settleGeneration) _catchUpSettling = false;
+      if (generation == _settleGeneration) {
+        _catchUpSettling = false;
+        // 补间期间若又有新内容（追平守卫只累计、不重定向），
+        // 以最新累计值为准，避免下一次 metrics 仍从旧起点重新起补间。
+        _displayedExtent = _pendingContentExtent ?? settleTarget;
+      }
     });
   }
 
@@ -489,6 +501,13 @@ class _AppScrollBarState extends State<AppScrollBar>
         notification.metrics.viewportDimension;
     _traceMetrics(live, notification.metrics);
     if (_geometryFrozen) {
+      _pendingContentExtent = live;
+      return false;
+    }
+    // 追平结算补间进行中：只累计最新内容总长，不重定向补间。
+    // 否则下一帧滚动更新会重新冻结并再次追平，形成
+    // freeze→catchUp→settle 每帧循环（2026-12-07 实测 3.6s 内 417 轮）。
+    if (_catchUpSettling) {
       _pendingContentExtent = live;
       return false;
     }
