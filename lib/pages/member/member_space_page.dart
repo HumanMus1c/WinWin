@@ -2370,54 +2370,6 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 ],
               ),
               const Spacer(),
-              // 操作按钮（关注 / 私信）
-              if (!isOwner) ...[
-                MiuixIconButton(
-                  backgroundColor: cs.secondaryContainer,
-                  child: AppTooltip(
-                    message: '私信',
-                    child: AppIcon(
-                      AppIcons.mail(),
-                      size: 20,
-                      color: cs.onSecondaryContainer,
-                    ),
-                  ),
-                  onPressed: () {
-                    _copyToClipboard('UID: ${widget.mid}', '用户已选择');
-                  },
-                ),
-                const SizedBox(width: Style.sm),
-                MiuixButton(onPressed: _isFollowingUpdating ? null : _toggleFollow, child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_isFollowingUpdating)
-                        const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: AppProgressIndicator(strokeWidth: 2),
-                        )
-                      else ...[
-                        AppIcon(
-                          _relationStatus != 0 ? AppIcons.check() : AppIcons.add(),
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          switch (_relationStatus) {
-                            0 => '关注',
-                            1 => '悄悄关注',
-                            2 => '已关注',
-                            4 || 6 => '已互关',
-                            128 => '移除黑名单',
-                            -10 => '特别关注',
-                            _ => '已关注',
-                          },
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ],
-                  )),
-              ],
             ],
           ),
           const SizedBox(height: Style.md),
@@ -2662,11 +2614,129 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 label: '获赞',
                 count: card?.likes?.likeNum ?? _cardInfo?.likeNum,
               ),
+              // 关系操作（私信 / 关注）移至获赞控件右侧：与统计行同高同排，
+              // 靠右对齐；样式见 [_buildRelationActionButtons]。
+              if (!isOwner) ...[
+                const Spacer(),
+                _buildRelationActionButtons(context),
+              ],
             ],
           ),
           const SizedBox(height: Style.md),
         ],
       ),
+    );
+  }
+
+  /// 用户卡关系操作：私信（圆形玻璃）+ 关注/取关（胶囊玻璃）。
+  ///
+  /// 材质与顶栏悬浮动作按钮（`FrostedCircleIconButton`）同口径：
+  /// `MiuixFrostedSurface`（深浅分档玻璃底 × `floatingSurfaceAlpha` + σ20
+  /// backdrop 模糊）+ 外置 `AppTopBarSurface.floatingShadow`；控件本体使用
+  /// Miuix 按钮（按压反馈与命中区域一致）。
+  ///
+  /// - 强调色统一取 MD3 退役前的哔哩哔哩官方主题粉 [biliPink]；
+  /// - 两按钮同高（[GlobalBackButton.boxSize] = 42）；
+  /// - 私信图标字号与关注按钮文本字号一致
+  ///   （均取 `MiuixTheme.textStyles.button.fontSize`）。
+  Widget _buildRelationActionButtons(BuildContext context) {
+    final tokens = AppThemeHost.of(context);
+    final isDark = tokens.isDark;
+    final fontSize = MiuixTheme.of(context).textStyles.button.fontSize ?? 17;
+    const height = GlobalBackButton.boxSize;
+    const radius = height / 2;
+
+    Widget frost(Widget child) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: [AppTopBarSurface.floatingShadow(isDark: isDark)],
+        ),
+        child: MiuixFrostedSurface(
+          color: AppTopBarSurface.floatingBarColor(
+            tokens.colors,
+            isDark: isDark,
+          ),
+          blurSigma: AppTopBarSurface.blurSigma,
+          surfaceAlpha: AppTopBarSurface.floatingSurfaceAlpha(isDark: isDark),
+          borderRadius: radius,
+          outline: false,
+          shadow: false,
+          child: child,
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        frost(
+          MiuixIconButton(
+            backgroundColor: AppColors.transparent,
+            minWidth: height,
+            minHeight: height,
+            onPressed: () {
+              _copyToClipboard('UID: ${widget.mid}', '用户已选择');
+            },
+            child: AppTooltip(
+              message: '私信',
+              child: AppIcon(
+                AppIcons.mail(),
+                size: fontSize,
+                color: biliPink,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: Style.sm),
+        frost(
+          MiuixButton(
+            onPressed: _isFollowingUpdating ? null : _toggleFollow,
+            minWidth: 0,
+            minHeight: height,
+            cornerRadius: radius,
+            insideMargin: const EdgeInsets.symmetric(horizontal: 16),
+            // 玻璃胶囊自成底：按钮本体透明，内容统一用官方主题粉。
+            colors: const MiuixButtonColors(
+              color: AppColors.transparent,
+              disabledColor: AppColors.transparent,
+              contentColor: biliPink,
+              disabledContentColor: AppColors.grey,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_isFollowingUpdating)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: AppProgressIndicator(strokeWidth: 2),
+                  )
+                else ...[
+                  AppIcon(
+                    _relationStatus != 0 ? AppIcons.check() : AppIcons.add(),
+                    size: fontSize,
+                    color: biliPink,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    switch (_relationStatus) {
+                      0 => '关注',
+                      1 => '悄悄关注',
+                      2 => '已关注',
+                      4 || 6 => '已互关',
+                      128 => '移除黑名单',
+                      -10 => '特别关注',
+                      _ => '已关注',
+                    },
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
