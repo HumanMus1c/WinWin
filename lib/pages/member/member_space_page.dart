@@ -1606,15 +1606,23 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 horizontal: Style.sm,
                 vertical: Style.sm,
               ),
-              child: ConstrainedBox(
-                // 与吸顶浮层共用宽度上限，交接瞬间宽度不跳变。
-                constraints: BoxConstraints(maxWidth: _tabPanelMaxWidth()),
-                // 与排序/吸顶共用实色胶囊：页面内不再有 BackdropFilter，
-                // 避免首帧采样空白造成进入时整页泛白/闪屏。
-                child: _buildSolidTabCapsule(
-                  tabs: tabs.map((t) => _tabTitle(t)).toList(),
-                  selectedIndex: _tabController.index.clamp(0, tabs.length - 1),
-                  onSelected: _tabController.animateTo,
+              // SliverPersistentHeader 对子级是**宽度紧约束**；实色胶囊的
+              // DecoratedBox 在紧约束下会铺满整行（旧 AppTabBar 内部自带
+              // Align 左对齐收敛）。此处补同款左对齐，让胶囊按标签内容收缩，
+              // 与吸顶浮层（Positioned 松约束）宽度一致。
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  // 与吸顶浮层共用宽度上限，交接瞬间宽度不跳变。
+                  constraints: BoxConstraints(maxWidth: _tabPanelMaxWidth()),
+                  // 与排序/吸顶共用实色胶囊：页面内不再有 BackdropFilter，
+                  // 避免首帧采样空白造成进入时整页泛白/闪屏。
+                  child: _buildSolidTabCapsule(
+                    tabs: tabs.map((t) => _tabTitle(t)).toList(),
+                    selectedIndex:
+                        _tabController.index.clamp(0, tabs.length - 1),
+                    onSelected: _tabController.animateTo,
+                  ),
                 ),
               ),
             ),
