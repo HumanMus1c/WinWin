@@ -23,6 +23,7 @@ import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/http/msg.dart';
+import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/pages/video/detail_page.dart';
 import 'package:winwin/pages/whisper/msg_feed/msg_feed_page.dart' show MsgFeedAvatar;
 import 'package:winwin/pages/whisper/session/message_preview_parser.dart';
@@ -44,6 +45,7 @@ import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
+import 'package:winwin/ui/components/hover_container.dart';
 
 /// 聊天详情入口（阶段 D）。
 ///
@@ -217,6 +219,21 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     final avatar = widget.peerAvatar ?? '';
     if (avatar.isNotEmpty) return avatar;
     return SessionAccountResolver.displayAvatar(_peerSession);
+  }
+
+  /// 顶栏身份簇（头像 + 昵称）是否可点击进入对方用户空间。
+  ///
+  /// 仅用户会话（session_type=1）且 talkerId 有效：粉丝团 / 系统会话的
+  /// `talker_id` 是群或系统 id 而非用户 mid；演示态会话 `talker_id=0`。
+  bool get _canOpenPeerSpace =>
+      widget.sessionType == 1 && widget.talkerId > 0;
+
+  /// 打开对方用户空间（对齐上游 BiliPai `ChatScreen`：标题与头像均可点）。
+  void _openPeerSpace() {
+    if (!_canOpenPeerSpace) return;
+    Navigator.of(context).push(
+      AppRoute(builder: (_) => MemberSpacePage(mid: widget.talkerId)),
+    );
   }
 
   @override
@@ -1108,25 +1125,38 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
             shadow: false,
             child: SizedBox.expand(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Style.md),
-                child: Row(
-                  children: [
-                    MsgFeedAvatar(src: _peerAvatar, size: 32),
-                    const SizedBox(width: Style.sm),
-                    Flexible(
-                      child: Pref.demoMode
-                          ? const SkeletonLine(width: 120, height: 14)
-                          : Text(
-                              _peerName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tokens.text.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: tokens.colors.onSurface,
-                              ),
-                            ),
+                // 内距 8 + 身份簇自身 4 = 原 12：头像左缘位置保持不变。
+                padding: const EdgeInsets.symmetric(horizontal: Style.sm),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  // 仅「头像 + 昵称」身份簇可点（胶囊右侧空白不响应）：
+                  // 手型光标 + 悬停浅透遮罩，点击进入对方用户空间。
+                  child: HoverContainer(
+                    enabled: _canOpenPeerSpace,
+                    onTap: _openPeerSpace,
+                    borderRadius: radius,
+                    padding: const EdgeInsets.symmetric(horizontal: Style.xs),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        MsgFeedAvatar(src: _peerAvatar, size: 32),
+                        const SizedBox(width: Style.sm),
+                        Flexible(
+                          child: Pref.demoMode
+                              ? const SkeletonLine(width: 120, height: 14)
+                              : Text(
+                                  _peerName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tokens.text.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.colors.onSurface,
+                                  ),
+                                ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
