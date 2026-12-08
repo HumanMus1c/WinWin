@@ -169,11 +169,23 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 的“最新消息”视口会先把最新未读记成已读。
   bool _readPositionReady = false;
 
+  /// 是否已开始按用户滚动计读。进入后的首屏只是“展示上次位置”，
+  /// 不能把可见未读直接标已读；只有用户实际滚动后才开始推进。
+  bool _readTrackingArmed = false;
+
+  /// 程序化跳转（定位/粗跳/回底）期间置位，避免误判为用户滚动。
+  bool _programmaticScroll = false;
+
+  /// 定位完成时的滚动像素；与当前像素出现明显差值才认为用户真的滚动了
+  /// （防止布局/缓存范围变化触发的 notifyListeners 被误判）。
+  double? _positionedPixels;
+
   /// 已加载的未读候选（seqno → 消息；仅对端、非系统提示，用于计算剩余未读）。
   final Map<int, Map<String, dynamic>> _unreadBySeqno = {};
 
   bool _readSyncScheduled = false;
   bool _initialLoadHandled = false;
+  bool _loggedFirstProgress = false;
   Timer? _ackDebounce;
   int _ackedSeqno = 0;
 
@@ -231,9 +243,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   void dispose() {
     _ackDebounce?.cancel();
     _saveLocalReadSeqno(_readProgress);
-    // 退出时补发最后一次已读进度（下次进入/重启后从该位置继续）。
-    // 注意不能用 _incrementalRead 作条件：全部读完时它已被置 false。
     if (_readProgress > _ackedSeqno) {
+      AppLogger.w(
+        'ChatDetailPage',
+        'exit talker=${widget.talkerId} progress=$_readProgress '
+            'acked=$_ackedSeqno pendingFlush=true',
+      );
       unawaited(_flushServerAck());
     }
     _scrollCtrl.dispose();
@@ -461,6 +476,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       unawaited(_ackRead(_resolveReadSeqno(_messages, _sessionMaxSeqno)));
       return;
     }
+    AppLogger.w(
+      'ChatDetailPage',
+      'enter talker=${widget.talkerId} type=${widget.sessionType} '
+          'unread=$_initialUnread floor=$_readFloor '
+          'max=$_sessionMaxSeqno acked=$_ackedSeqno',
+    );
     unawaited(_resolveInitialReadPosition());
   }
 
@@ -478,6 +499,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       final firstUnreadIndex = exact ?? counted;
       if (firstUnreadIndex != null) {
         _applyAnchor(firstUnreadIndex, countBased: exact == null);
+        AppLogger.w(
+          'ChatDetailPage',
+          'anchor talker=${widget.talkerId} exact=${exact != null} '
+              'floor=$_readFloor firstUnread=$_firstUnreadSeqno '
+              'anchor=$_positionAnchorSeqno loaded=${_messages.length}',
+        );
         _resolvingInitialPosition = false;
         _positioningUnread = true;
         setState(() {});
@@ -579,6 +606,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     _readProgress = _readFloor;
     _saveLocalReadSeqno(_readFloor);
     _scheduleServerAck();
+    AppLogger.w(
+      'ChatDetailPage',
+      'anchor fallback talker=${widget.talkerId} '
+          'floor=$_readFloor anchor=$_positionAnchorSeqno '
+          'loaded=${_messages.length}',
+    );
     _positioningUnread = true;
     setState(() {});
     _schedulePositionToAnchor();
@@ -625,7 +658,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
               position.hasContentDimensions) {
             final listIndex = lastIndex - anchorIndex;
             final ratio = listIndex / lastIndex;
-            _scrollCtrl.jumpTo(
+            _jumpTo(
               (position.maxScrollExtent * ratio).clamp(
                 0.0,
                 position.maxScrollExtent,
@@ -639,13 +672,15 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         if (!_oldestJumpTried && _scrollCtrl.hasClients) {
           _oldestJumpTried = true;
           _positionRetries = 0;
-          _scrollCtrl.jumpTo(_scrollCtrl.position.maxScrollExtent);
+          _jumpTo(_scrollCtrl.position.maxScrollExtent);
           _schedulePositionToAnchor();
           return;
         }
         _positioningUnread = false;
         setState(() {});
         _readPositionReady = true;
+        _positionedPixels =
+            _scrollCtrl.hasClients ? _scrollCtrl.position.pixels : null;
         _scheduleReadSync();
         return;
       }
@@ -659,13 +694,39 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         0.0,
         position.maxScrollExtent,
       );
-      _scrollCtrl.jumpTo(target);
+      _jumpTo(target);
+      _positionedPixels = _scrollCtrl.position.pixels;
+      AppLogger.w(
+        'ChatDetailPage',
+        'positioned talker=${widget.talkerId} '
+            'anchor=$_positionAnchorSeqno target=${target.toStringAsFixed(1)} '
+            'max=${position.maxScrollExtent.toStringAsFixed(1)}',
+      );
       if (_positioningUnread) setState(() => _positioningUnread = false);
       // 等定位后的布局真正生效，再开启可见性探测（避免拿定位前的
       // “最新消息”视口误把最新未读记成已读）。
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _readPositionReady = true;
+        final vpBox =
+            _listKey.currentContext?.findRenderObject() as RenderBox?;
+        final anchorBox =
+            _anchorKey.currentContext?.findRenderObject() as RenderBox?;
+        if (vpBox != null &&
+            anchorBox != null &&
+            vpBox.hasSize &&
+            anchorBox.hasSize &&
+            _scrollCtrl.hasClients) {
+          final top =
+              anchorBox.localToGlobal(Offset.zero, ancestor: vpBox).dy;
+          AppLogger.w(
+            'ChatDetailPage',
+            'position check talker=${widget.talkerId} '
+                'anchorTop=${top.toStringAsFixed(1)} '
+                'viewportH=${vpBox.size.height.toStringAsFixed(1)} '
+                'pixels=${_scrollCtrl.position.pixels.toStringAsFixed(1)}',
+          );
+        }
         _scheduleReadSync();
       });
     });
@@ -683,7 +744,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   /// 按“未读气泡确实进入视口”推进已读进度，并实时广播剩余未读数。
   void _syncReadProgressFromViewport() {
-    if (!mounted || !_incrementalRead || !_readPositionReady) return;
+    if (!mounted ||
+        !_incrementalRead ||
+        !_readPositionReady ||
+        !_readTrackingArmed) {
+      return;
+    }
     if (_firstUnreadSeqno == null) return;
     if (_unreadBySeqno.isEmpty) return;
     final viewportBox =
@@ -718,6 +784,14 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       maxSeqno: _sessionMaxSeqno,
       unreadRemaining: remaining,
     );
+    if (!_loggedFirstProgress) {
+      _loggedFirstProgress = true;
+      AppLogger.w(
+        'ChatDetailPage',
+        'read start talker=${widget.talkerId} '
+            'progress=$_readProgress remaining=$remaining',
+      );
+    }
     _scheduleServerAck();
     if (remaining == 0) {
       // 未读已全部浏览完：结束增量探测，后续只按整体已读处理。
@@ -774,6 +848,18 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   /// 滚动接近最旧端（reverse 列表的 maxScrollExtent）时加载更早的历史。
   void _onScroll() {
+    // 用户实际滚动后才开始计读；进入时的首屏展示不算浏览。
+    if (!_readTrackingArmed &&
+        !_programmaticScroll &&
+        _readPositionReady &&
+        _incrementalRead &&
+        _scrollCtrl.hasClients) {
+      final anchorPixels = _positionedPixels;
+      final pixels = _scrollCtrl.position.pixels;
+      if (anchorPixels == null || (pixels - anchorPixels).abs() > 8) {
+        _readTrackingArmed = true;
+      }
+    }
     _scheduleReadSync();
     if (_resolvingInitialPosition) return;
     if (!_scrollCtrl.hasClients ||
@@ -816,8 +902,18 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         _scrollToBottom();
         return;
       }
-      _scrollCtrl.jumpTo(0);
+      _jumpTo(0);
     });
+  }
+
+  /// 程序化跳转：置位期间不把滚动回调误判成“用户浏览”。
+  void _jumpTo(double offset) {
+    _programmaticScroll = true;
+    try {
+      _scrollCtrl.jumpTo(offset);
+    } finally {
+      _programmaticScroll = false;
+    }
   }
 
   bool _isMe(Map<String, dynamic> msg) {
