@@ -53,7 +53,7 @@ const List<NavDestination> navDestinations = [
 
 /// 导航项自适应图标：
 /// 1. 「我的」页面在登录状态下展示用户头像，未登录展示默认图标；
-/// 2. 「消息」页面在有四类互动未读消息时展示红底未读角标气泡。
+/// 2. 「消息」页面在有未读消息（四类互动 + 私信）时展示红底未读角标气泡。
 class NavDestinationIcon extends StatelessWidget {
   final NavDestination destination;
   final bool selected;
@@ -131,7 +131,7 @@ class NavDestinationIcon extends StatelessWidget {
         builder: (context, _) {
           // 演示模式：不显示未读角标（账号数据脱敏）。
           if (Pref.demoMode) return baseIcon;
-          final unreadCount = MsgUnreadService().totalInteractiveUnread;
+          final unreadCount = MsgUnreadService().totalUnread;
           final label = unreadCount > 99 ? '99+' : unreadCount.toString();
 
           // 阶段5d-L1：M3 分支已移除；原生 BadgedBox + Badge（error 容器 /

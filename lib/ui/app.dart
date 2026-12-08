@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -66,6 +67,9 @@ class _AppRootState extends State<AppRoot> {
       _currentIndex = i;
       _visitedPages.add(i);
     });
+    // 切页时节流刷新消息总未读（含私信）：新到的未读能及时反映到导航气泡，
+    // 与 PiliPlus「切页检查未读」保持一致。
+    unawaited(MsgUnreadService().fetchUnreadThrottled());
   }
 
   @override
