@@ -168,7 +168,7 @@ class SessionListSectionState extends State<SessionListSection> {
     super.dispose();
   }
 
-  /// 聊天页 ack 成功后，同步清除各保活分类列表里该会话的未读气泡。
+  /// 聊天页已读进度变化后，同步各保活分类列表里该会话的未读气泡。
   void _onSessionRead() {
     if (!mounted) return;
     var changed = false;
@@ -183,16 +183,9 @@ class SessionListSectionState extends State<SessionListSection> {
     if (changed) setState(() {});
   }
 
-  /// 会话被最近一次已读事件覆盖时清零未读并推进 ack_seqno。
+  /// 会话被最近一次已读进度覆盖时同步未读气泡与 ack_seqno。
   bool _applyReadState(Map<String, dynamic> session) {
-    final read = SessionReadState.instance;
-    if (!read.covers(session)) return false;
-    final unread = (session['unread_count'] as num?)?.toInt() ?? 0;
-    final ack = (session['ack_seqno'] as num?)?.toInt() ?? 0;
-    if (unread == 0 && ack >= read.ackSeqno) return false;
-    session['unread_count'] = 0;
-    session['ack_seqno'] = read.ackSeqno;
-    return true;
+    return SessionReadState.instance.applyTo(session);
   }
 
   void _onDemoChanged() {
@@ -666,6 +659,10 @@ class _SessionTile extends StatelessWidget {
             // 头像/昵称下传聊天页顶栏（复用列表已解析好的同一份数据）。
             peerName: _name,
             peerAvatar: _avatar,
+            // 未读上下文：聊天页据此定位首条未读并实时回传剩余未读数。
+            unreadCount: (session['unread_count'] as num?)?.toInt() ?? 0,
+            ackSeqno: (session['ack_seqno'] as num?)?.toInt() ?? 0,
+            maxSeqno: (session['max_seqno'] as num?)?.toInt() ?? 0,
           ),
           // 整卡轻下沉微缩（项目既定点击反馈），替代整卡变暗/波纹。
           feedbackType: MiuixPressFeedbackType.sink,

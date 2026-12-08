@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_miuix/miuix.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable;
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -47,16 +48,25 @@ import 'package:winwin/ui/components/app_selectable_text.dart';
 ///
 /// 蓝本：BiliPai `ChatScreen` + `ChatViewModel`。
 /// sessionMsg 历史（API 返回 newest-first，reversed 为 oldest-first 存储）；
-/// ListView reverse:true 渲染，首屏天然停在最新消息，向最旧端滚动分页补历史；
-/// 进入后按实际消息的最大 seqno 调 ackSessionMsg 标记已读（排除新会话系统
-/// 提示），成功后广播 [SessionReadState]，会话列表据此同步消除未读气泡；
-/// sendTextMsg 发送后刷新。
+/// ListView reverse:true 渲染，向最旧端滚动分页补历史。
+///
+/// 未读浏览（2026-12-08）：
+/// - 进入带未读的会话时，以会话的 `ack_seqno` 为已读水位，定位到**首条未读**
+///   消息（即“上次浏览位置”），而不是直接跳最新；
+/// - 用户滚动浏览未读消息时，按实际进入视口的未读条数实时推进已读进度，
+///   经 [SessionReadState] 广播给会话列表，气泡按“剩余未读数”实时递减；
+/// - 服务端 ack 做 500ms 防抖，退出页面时补发，保证下次进入（含重启后
+///   get_sessions 返回的 ack_seqno）能继续从上次位置浏览。
+/// sendTextMsg 发送后刷新并整体标记已读。
 void showChatDetailPage(
   BuildContext context, {
   required int talkerId,
   int sessionType = 1,
   String? peerName,
   String? peerAvatar,
+  int unreadCount = 0,
+  int ackSeqno = 0,
+  int maxSeqno = 0,
 }) {
   Navigator.of(context).push(
     AppRoute<void>(
@@ -65,6 +75,9 @@ void showChatDetailPage(
         sessionType: sessionType,
         peerName: peerName,
         peerAvatar: peerAvatar,
+        unreadCount: unreadCount,
+        ackSeqno: ackSeqno,
+        maxSeqno: maxSeqno,
       ),
     ),
   );
@@ -77,6 +90,9 @@ class ChatDetailPage extends StatefulWidget {
     this.sessionType = 1,
     this.peerName,
     this.peerAvatar,
+    this.unreadCount = 0,
+    this.ackSeqno = 0,
+    this.maxSeqno = 0,
   });
 
   final int talkerId;
@@ -87,6 +103,11 @@ class ChatDetailPage extends StatefulWidget {
   /// 为空时回退到 [SessionAccountResolver] 的进程内缓存（同一份解析结果）。
   final String? peerName;
   final String? peerAvatar;
+
+  /// 进入时的未读上下文（会话列表行透传）：剩余未读数、已读水位、最新 seqno。
+  final int unreadCount;
+  final int ackSeqno;
+  final int maxSeqno;
 
   @override
   State<ChatDetailPage> createState() => _ChatDetailPageState();
@@ -102,6 +123,47 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   bool _loadingMore = false;
   bool _sending = false;
   String? _error;
+
+  // ── 未读浏览（增量已读，2026-12-08） ─────────────────────────────────
+  /// 包裹消息列表的 Key（可见性探测时取视口矩形）。
+  final GlobalKey _listKey = GlobalKey();
+
+  /// 首条未读消息的 Key（仅命中边界时挂载，用于定位“上次浏览位置”）。
+  final GlobalKey _firstUnreadKey = GlobalKey();
+
+  /// 其余未读消息（peer、非系统提示）的 Key：按 seqno 索引，滚动时探测可见性。
+  final Map<int, GlobalKey> _unreadKeys = {};
+
+  /// 进入时的未读上下文（会话列表下传）。
+  late final int _initialUnread;
+  late final int _readFloor;
+
+  /// 已读进度（服务端 ack_seqno 口径）与当前会话已知最新 seqno。
+  late int _readProgress;
+  late int _sessionMaxSeqno;
+
+  /// 是否启用增量已读：进入时有未读且服务端给了已读水位。
+  /// 全部未读浏览完 / 走整体已读兜底后置 false，避免旧未读上下文继续干扰。
+  late bool _incrementalRead;
+
+  /// 本次进入的首条未读 seqno（命中边界才做定位）。
+  int? _firstUnreadSeqno;
+
+  /// 定位期间放大 cacheExtent，确保目标项已构建；定位完成后恢复默认。
+  bool _positioningUnread = false;
+  int _positionRetries = 0;
+
+  /// 首条未读定位是否已完成。完成前不做可见性探测——否则按默认 pixels=0
+  /// 的“最新消息”视口会先把最新未读记成已读。
+  bool _readPositionReady = false;
+
+  /// 已加载的未读候选（seqno → 消息；仅对端、非系统提示，用于计算剩余未读）。
+  final Map<int, Map<String, dynamic>> _unreadBySeqno = {};
+
+  bool _readSyncScheduled = false;
+  bool _initialLoadHandled = false;
+  Timer? _ackDebounce;
+  int _ackedSeqno = 0;
 
   /// 顶栏左缘 = 壳层返回按钮右缘（[GlobalBackButton.defaultLeft] +
   /// [GlobalBackButton.boxSize]）+ [Style.sm] 安全间隙（= 58）。
@@ -136,12 +198,25 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   @override
   void initState() {
     super.initState();
+    _initialUnread = widget.unreadCount;
+    _readFloor = widget.ackSeqno > 0 ? widget.ackSeqno : 0;
+    _readProgress = _readFloor;
+    _sessionMaxSeqno = widget.maxSeqno;
+    _ackedSeqno = _readFloor;
+    _incrementalRead =
+        !Pref.demoMode && _initialUnread > 0 && _readFloor > 0;
     _scrollCtrl.addListener(_onScroll);
     _load(refresh: true);
   }
 
   @override
   void dispose() {
+    _ackDebounce?.cancel();
+    // 退出时补发最后一次已读进度（下次进入/重启后从该位置继续）。
+    // 注意不能用 _incrementalRead 作条件：全部读完时它已被置 false。
+    if (_readProgress > _ackedSeqno) {
+      unawaited(_flushServerAck());
+    }
     _scrollCtrl.dispose();
     _inputCtrl.dispose();
     super.dispose();
@@ -153,6 +228,9 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     if (refresh) {
       _hasMore = true;
       _messages.clear();
+      // 首次加载之后再次刷新（发送消息等）代表用户已回到最新消息处：
+      // 结束增量浏览，避免旧未读上下文继续参与可见性探测。
+      if (_initialLoadHandled) _incrementalRead = false;
       setState(() => _loading = true);
     }
     if (!_hasMore || _loadingMore) return;
@@ -184,10 +262,26 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                 ?.map((e) => (e as Map).cast<String, dynamic>())
                 .toList() ??
             const [];
+        // 翻历史时服务端游标可能重叠：按 msg_seqno 去重，避免重复气泡与
+        // GlobalKey 冲突（对齐 BiliPai `mergeChatMessages` 的去重口径）。
+        final seenSeqnos = refresh
+            ? <int>{}
+            : _messages
+                .map((m) => _readSeqno(m['msg_seqno']) ?? 0)
+                .where((s) => s > 0)
+                .toSet();
         // API 返回 newest-first，反转为 oldest-first 后前置更早的历史。
-        final older = raw.reversed.toList();
+        final older = raw.reversed
+            .where((m) {
+              final seq = _readSeqno(m['msg_seqno']) ?? 0;
+              return seq <= 0 || seenSeqnos.add(seq);
+            })
+            .toList();
         final minSeqno = _readSeqno(response['min_seqno']);
         final maxSeqno = _readSeqno(response['max_seqno']);
+        if (maxSeqno != null && maxSeqno > _sessionMaxSeqno) {
+          _sessionMaxSeqno = maxSeqno;
+        }
         setState(() {
           _loading = false;
           _error = null;
@@ -195,12 +289,18 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           _minSeqno = minSeqno ?? _minSeqno;
           _hasMore = (response['has_more'] == 1) && older.isNotEmpty;
         });
+        if (_incrementalRead) _collectUnreadCandidates(older);
         if (refresh) {
-          _scrollToBottom();
-          final ackSeqno = _resolveReadSeqno(raw, maxSeqno);
-          // 不阻塞消息渲染/发送态复位；失败由 _ackRead 内部留 W 级日志。
-          if (ackSeqno > 0) unawaited(_ackRead(ackSeqno));
+          if (!_initialLoadHandled) {
+            _initialLoadHandled = true;
+            _handleInitialReadPosition();
+          } else {
+            // 发送后刷新等：用户已在最新消息处，整体标记已读。
+            _scrollToBottom();
+            unawaited(_ackRead(_resolveReadSeqno(raw, maxSeqno)));
+          }
         }
+        _scheduleReadSync();
         // 非 refresh 时无需滚动回补：reverse 列表的 pixels 从最新端计量，
         // 旧消息插在远端（maxScrollExtent 增大），视口自然保持在原消息上。
         // 内容不满一屏时继续补旧消息，直到填满视口或到底。
@@ -249,21 +349,27 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     return seqno > 0 ? seqno : (maxSeqno ?? 0);
   }
 
-  /// 上报已读并把结果广播给所有会话列表。
+  /// 上报已读并把结果广播给所有会话列表（整体已读场景）。
   ///
   /// 失败保留未读气泡（下次进入会重试），只留 W 级日志便于线上定位；
   /// 不阻塞/打断聊天界面。
   Future<void> _ackRead(int ackSeqno) async {
+    if (ackSeqno <= 0) return;
     final res = await MsgHttp.ackSessionMsg(
       talkerId: widget.talkerId,
       sessionType: widget.sessionType,
       ackSeqno: ackSeqno,
     );
     if (res.isSuccess) {
+      if (ackSeqno > _ackedSeqno) _ackedSeqno = ackSeqno;
+      if (ackSeqno > _readProgress) _readProgress = ackSeqno;
+      // 整体已读后不再做增量可见性探测。
+      _incrementalRead = false;
       SessionReadState.instance.markRead(
         talkerId: widget.talkerId,
         sessionType: widget.sessionType,
         ackSeqno: ackSeqno,
+        maxSeqno: math.max(_sessionMaxSeqno, ackSeqno),
       );
     } else {
       final reason = res is Error ? (res.errMsg ?? '未知错误') : '未知错误';
@@ -275,8 +381,215 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     }
   }
 
+  /// 首次加载完成后的未读处理入口。
+  void _handleInitialReadPosition() {
+    if (_incrementalRead && _tryLocateFirstUnread()) return;
+    // 无未读 / 无法确定边界（未读多于当前页）：保持原行为，回到底部并整体已读。
+    _scrollToBottom();
+    unawaited(_ackRead(_resolveReadSeqno(_messages, _sessionMaxSeqno)));
+  }
+
+  /// 在已加载消息中定位“首条未读”（= 上次浏览位置的下一条）。
+  ///
+  /// 仅当已读/未读边界确实落在当前页内（页内出现过 seqno <= 已读水位的消息）
+  /// 才成立；否则说明未读消息多于当前页，退回“回到底部整体已读”。
+  bool _tryLocateFirstUnread() {
+    var hasReadBoundary = false;
+    var firstUnread = 0;
+    for (final msg in _messages) {
+      final seq = _readSeqno(msg['msg_seqno']) ?? 0;
+      if (seq <= 0) continue;
+      if (seq <= _readFloor) {
+        hasReadBoundary = true;
+        continue;
+      }
+      if (!hasReadBoundary) return false; // 边界在本页之前
+      if (!_isSystemHint(msg) && !_isMe(msg)) {
+        firstUnread = seq;
+        break;
+      }
+    }
+    if (firstUnread <= 0) return false;
+    _firstUnreadSeqno = firstUnread;
+    setState(() => _positioningUnread = true);
+    _schedulePositionToFirstUnread();
+    return true;
+  }
+
+  /// 收集本次进入时的未读候选（对端、非系统提示），用于计算剩余未读数。
+  void _collectUnreadCandidates(List<Map<String, dynamic>> messages) {
+    for (final msg in messages) {
+      final seq = _readSeqno(msg['msg_seqno']) ?? 0;
+      if (seq <= _readFloor) continue;
+      if (_isSystemHint(msg) || _isMe(msg)) continue;
+      _unreadBySeqno[seq] = msg;
+    }
+  }
+
+  /// 把首条未读滚动到视口顶部附近（reverse 列表 alignment 1.0 = 视觉顶部；
+  /// 0.92 留出约 8% 视口避开浮动顶栏）。
+  void _schedulePositionToFirstUnread() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _firstUnreadSeqno == null) return;
+      final ctx = _firstUnreadKey.currentContext;
+      if (ctx == null) {
+        if (++_positionRetries <= 8) {
+          _schedulePositionToFirstUnread();
+          return;
+        }
+        // 目标项始终未构建：放弃定位，退回原行为。
+        _positioningUnread = false;
+        _firstUnreadSeqno = null;
+        setState(() {});
+        _scrollToBottom();
+        unawaited(_ackRead(_resolveReadSeqno(_messages, _sessionMaxSeqno)));
+        return;
+      }
+      _positionRetries = 0;
+      // 手算目标偏移而不是 Scrollable.ensureVisible：reverse 列表的
+      // alignment 语义容易反向，这里按“目标项当前 y 与期望 y 的差值”
+      // 直接换算 scroll pixels（reverse 列表中 pixels 增大 = 内容下移）。
+      final viewportBox =
+          _listKey.currentContext?.findRenderObject() as RenderBox?;
+      final itemBox = ctx.findRenderObject() as RenderBox?;
+      if (viewportBox == null ||
+          itemBox == null ||
+          !viewportBox.hasSize ||
+          !itemBox.hasSize ||
+          !_scrollCtrl.hasClients) {
+        if (++_positionRetries <= 8) {
+          _schedulePositionToFirstUnread();
+          return;
+        }
+        _positioningUnread = false;
+        _firstUnreadSeqno = null;
+        setState(() {});
+        _scrollToBottom();
+        unawaited(_ackRead(_resolveReadSeqno(_messages, _sessionMaxSeqno)));
+        return;
+      }
+      final itemTop =
+          itemBox.localToGlobal(Offset.zero, ancestor: viewportBox).dy;
+      final targetTop = _headerBottom + Style.sm;
+      final position = _scrollCtrl.position;
+      final target = (position.pixels + targetTop - itemTop).clamp(
+        0.0,
+        position.maxScrollExtent,
+      );
+      _scrollCtrl.jumpTo(target);
+      if (_positioningUnread) setState(() => _positioningUnread = false);
+      // 等定位后的布局真正生效，再开启可见性探测（避免拿定位前的
+      // “最新消息”视口误把最新未读记成已读）。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _readPositionReady = true;
+        _scheduleReadSync();
+      });
+    });
+  }
+
+  /// 下一帧做一次可见性探测（合并同一帧内的多次滚动回调）。
+  void _scheduleReadSync() {
+    if (!_incrementalRead || _readSyncScheduled) return;
+    _readSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _readSyncScheduled = false;
+      _syncReadProgressFromViewport();
+    });
+  }
+
+  /// 按“未读气泡确实进入视口”推进已读进度，并实时广播剩余未读数。
+  void _syncReadProgressFromViewport() {
+    if (!mounted || !_incrementalRead || !_readPositionReady) return;
+    if (_firstUnreadSeqno == null) return;
+    if (_unreadBySeqno.isEmpty) return;
+    final viewportBox =
+        _listKey.currentContext?.findRenderObject() as RenderBox?;
+    if (viewportBox == null || !viewportBox.hasSize) return;
+    final viewportRect =
+        viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+    var maxVisibleSeqno = 0;
+    for (final seqno in _unreadBySeqno.keys) {
+      if (seqno <= _readProgress) continue;
+      final ctx = _unreadKeys[seqno]?.currentContext;
+      if (ctx == null) continue;
+      final box = ctx.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached || !box.hasSize) continue;
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      // 至少露出 12px 才算“浏览到”，避免边缘擦过就计数。
+      if (rect.intersect(viewportRect).height < 12) continue;
+      if (seqno > maxVisibleSeqno) maxVisibleSeqno = seqno;
+    }
+    if (maxVisibleSeqno <= _readProgress) return;
+    _readProgress = maxVisibleSeqno;
+    final remaining = _computeRemainingUnread();
+    if (remaining == 0 && _readProgress < _sessionMaxSeqno) {
+      // 未读已全部浏览（或仅剩自己的消息）：直接推进到会话最新。
+      _readProgress = _sessionMaxSeqno;
+    }
+    SessionReadState.instance.markProgress(
+      talkerId: widget.talkerId,
+      sessionType: widget.sessionType,
+      ackSeqno: _readProgress,
+      maxSeqno: _sessionMaxSeqno,
+      unreadRemaining: remaining,
+    );
+    _scheduleServerAck();
+    if (remaining == 0) {
+      // 未读已全部浏览完：结束增量探测，后续只按整体已读处理。
+      _incrementalRead = false;
+    }
+  }
+
+  /// 剩余未读 = 进入时未读数 − 已浏览过的对端未读条数（按已读水位统计）。
+  int _computeRemainingUnread() {
+    if (_initialUnread <= 0) return 0;
+    if (_sessionMaxSeqno > 0 && _readProgress >= _sessionMaxSeqno) return 0;
+    var seen = 0;
+    for (final seqno in _unreadBySeqno.keys) {
+      if (seqno <= _readProgress) seen++;
+    }
+    return math.max(0, _initialUnread - seen);
+  }
+
+  /// 服务端 ack 防抖：滚动过程中只在停下后提交一次，避免高频请求触发风控。
+  void _scheduleServerAck() {
+    if (_readProgress <= _ackedSeqno) return;
+    _ackDebounce?.cancel();
+    _ackDebounce = Timer(const Duration(milliseconds: 500), () {
+      unawaited(_flushServerAck());
+    });
+  }
+
+  Future<void> _flushServerAck() async {
+    final seqno = _readProgress;
+    if (seqno <= _ackedSeqno) return;
+    final res = await MsgHttp.ackSessionMsg(
+      talkerId: widget.talkerId,
+      sessionType: widget.sessionType,
+      ackSeqno: seqno,
+    );
+    if (res.isSuccess) {
+      if (seqno > _ackedSeqno) _ackedSeqno = seqno;
+    } else {
+      final reason = res is Error ? (res.errMsg ?? '未知错误') : '未知错误';
+      AppLogger.w(
+        'ChatDetailPage',
+        'ack failed talker=${widget.talkerId} '
+            'type=${widget.sessionType} seq=$seqno reason=$reason',
+      );
+    }
+  }
+
+  /// 会话内系统提示（非可确认消息）判定。
+  static bool _isSystemHint(Map<String, dynamic> msg) {
+    return _readSeqno(msg['msg_type']) == 18 &&
+        _readSeqno(msg['msg_source']) == 18;
+  }
+
   /// 滚动接近最旧端（reverse 列表的 maxScrollExtent）时加载更早的历史。
   void _onScroll() {
+    _scheduleReadSync();
     if (!_scrollCtrl.hasClients ||
         !_scrollCtrl.position.hasContentDimensions) {
       return;
@@ -370,10 +683,15 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       );
     }
     return ListView.builder(
+      key: _listKey,
       controller: _scrollCtrl,
-      // reverse：最新在底部（pixels=0），首屏天然定位到最新
-      // 消息，不依赖 post-frame jumpTo 的时序。
+      // reverse：最新在底部（pixels=0）。带未读进入时不做 jumpTo(0)，
+      // 而是定位到首条未读（见 _schedulePositionToFirstUnread）。
       reverse: true,
+      // 定位首条未读时放大 cacheExtent，确保目标项已构建（默认 250 只覆盖
+      // 视口附近，目标可能在中段）；定位完成后恢复默认。
+      scrollCacheExtent:
+          _positioningUnread ? const ScrollCacheExtent.pixels(12000) : null,
       // reverse 列表里 `top` 仍是**视觉顶部**（RenderSliverPadding 把 top
       // 记为 afterPadding）：内容从顶栏后方穿过（毛玻璃因此可见），
       // 滚到最旧端时首条消息停在顶栏下沿。
@@ -403,9 +721,22 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         if (msgIndex < 0 || msgIndex >= _messages.length) {
           return const SizedBox.shrink();
         }
-        return _ChatBubble(
-          msg: _messages[msgIndex],
-          isMe: _isMe(_messages[msgIndex]),
+        final msg = _messages[msgIndex];
+        final seqno = _readSeqno(msg['msg_seqno']) ?? 0;
+        Key? readKey;
+        if (_incrementalRead &&
+            seqno > _readFloor &&
+            !_isSystemHint(msg) &&
+            !_isMe(msg)) {
+          if (seqno == _firstUnreadSeqno) {
+            readKey = _firstUnreadKey;
+          } else {
+            readKey = _unreadKeys.putIfAbsent(seqno, () => GlobalKey());
+          }
+        }
+        return KeyedSubtree(
+          key: readKey,
+          child: _ChatBubble(msg: msg, isMe: _isMe(msg)),
         );
       },
     );
