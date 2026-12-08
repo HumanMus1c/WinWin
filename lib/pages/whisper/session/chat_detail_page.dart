@@ -594,6 +594,10 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 并继续按未读计数启用增量已读（向上滚动可补拉更早未读）。
   void _applyFallbackAnchor() {
     if (_messages.isEmpty) {
+      setState(() {
+        _positioningUnread = false;
+        _readPositionReady = true;
+      });
       _scrollToBottom();
       return;
     }
@@ -630,7 +634,15 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 把“最后可能已读”的锚点滚动到视口顶部附近（浮动顶栏下方）。
   void _schedulePositionToAnchor() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _positionAnchorSeqno == null) return;
+      if (!mounted) return;
+      if (_positionAnchorSeqno == null) {
+        // 无法定位（无可用 seqno）：直接揭示，避免遮罩常驻。
+        setState(() {
+          _positioningUnread = false;
+          _readPositionReady = true;
+        });
+        return;
+      }
       final ctx = _anchorKey.currentContext;
       final viewportBox =
           _listKey.currentContext?.findRenderObject() as RenderBox?;
@@ -676,11 +688,14 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           _schedulePositionToAnchor();
           return;
         }
-        _positioningUnread = false;
-        setState(() {});
-        _readPositionReady = true;
-        _positionedPixels =
+        _positionRetries = 0;
+        final pixels =
             _scrollCtrl.hasClients ? _scrollCtrl.position.pixels : null;
+        setState(() {
+          _positioningUnread = false;
+          _readPositionReady = true;
+          _positionedPixels = pixels;
+        });
         _scheduleReadSync();
         return;
       }
@@ -695,19 +710,16 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         position.maxScrollExtent,
       );
       _jumpTo(target);
-      _positionedPixels = _scrollCtrl.position.pixels;
       AppLogger.w(
         'ChatDetailPage',
         'positioned talker=${widget.talkerId} '
             'anchor=$_positionAnchorSeqno target=${target.toStringAsFixed(1)} '
             'max=${position.maxScrollExtent.toStringAsFixed(1)}',
       );
-      if (_positioningUnread) setState(() => _positioningUnread = false);
-      // 等定位后的布局真正生效，再开启可见性探测（避免拿定位前的
-      // “最新消息”视口误把最新未读记成已读）。
+      // 等定位后的布局真正生效，再缩回默认缓存并一次性揭示列表
+      //（遮罩在 _readPositionReady 之前覆盖消息区）。
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _readPositionReady = true;
         final vpBox =
             _listKey.currentContext?.findRenderObject() as RenderBox?;
         final anchorBox =
@@ -727,6 +739,13 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                 'pixels=${_scrollCtrl.position.pixels.toStringAsFixed(1)}',
           );
         }
+        final pixels =
+            _scrollCtrl.hasClients ? _scrollCtrl.position.pixels : null;
+        setState(() {
+          _positioningUnread = false;
+          _readPositionReady = true;
+          _positionedPixels = pixels;
+        });
         _scheduleReadSync();
       });
     });
@@ -933,7 +952,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           Positioned.fill(
             child: Column(
               children: [
-                Expanded(child: _buildMessages()),
+                Expanded(child: _buildMessages(tokens)),
                 _buildInputBar(tokens),
               ],
             ),
@@ -945,7 +964,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   }
 
   /// 消息区（占满顶栏之后到输入条之前的全部空间）。
-  Widget _buildMessages() {
+  Widget _buildMessages(AppTokens tokens) {
     if (_loading && _messages.isEmpty) {
       return const Center(child: AppProgressIndicator(color: biliPink));
     }
@@ -964,6 +983,31 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         ),
       );
     }
+    final list = _buildMessageList();
+    // 方案 A：带未读进入时，定位完成前用不透明加载层遮住列表。
+    // 列表仍需正常布局（Opacity 0）供测量锚点；定位完成后一次性揭示，
+    // 避免「先按最新渲染 → 再跳到未读位置」的视图抖动。
+    if (_initialUnread <= 0 || _readPositionReady) return list;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(child: Opacity(opacity: 0, child: list)),
+        ),
+        Positioned.fill(
+          child: AbsorbPointer(
+            child: ColoredBox(
+              color: tokens.colors.background,
+              child: const Center(
+                child: AppProgressIndicator(color: biliPink),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMessageList() {
     return ListView.builder(
       key: _listKey,
       controller: _scrollCtrl,
