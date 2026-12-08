@@ -1454,7 +1454,8 @@ class _ChatBubble extends StatelessWidget {
   /// 视频稿件卡片（msg_type=11）：content = {bvid, title, cover, times}。
   ///
   /// 直接复用首页竖卡 [VideoCardV]（shrinkWrap 模式），消息协议缺失的
-  /// UP / 播放 / 弹幕由 [VideoCardMetaService] 按 bvid 补全后显示。
+  /// UP / 播放 / 弹幕由 [VideoCardMetaService] 按 bvid 补全后显示；
+  /// 卡片提供与首页一致的「更多操作」（三点菜单 + 右键菜单）。
   Widget _buildVideoCard(BuildContext context, AppTokens tokens) {
     final json = _contentJson;
     if (json == null) return _fallbackText(tokens);
@@ -1620,8 +1621,6 @@ class _ChatVideoCardState extends State<_ChatVideoCard> {
     return VideoCardV(
       videoItem: _data,
       shrinkWrap: true,
-      showMenu: false,
-      enableContextMenu: false,
       showStat: _data.playCount != null || _data.danmakuCount != null,
       onTap: widget.onTap,
     );
