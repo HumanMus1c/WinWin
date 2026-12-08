@@ -358,28 +358,43 @@ abstract final class MsgHttp {
   }
 
   /// 标记会话消息已读。
+  ///
+  /// [sessionType] 必须与会话所在行的 `session_type` 一致（1=用户会话、
+  /// 2=粉丝团），服务端按 (talker_id, session_type) 定位会话；此前写死 1
+  /// 会导致非用户会话永远无法标记已读。
+  /// 与读接口一致：命中限流错误码（-509/-412）时延迟 2 秒重签重试一次。
   static Future<LoadingState<void>> ackSessionMsg({
     required int talkerId,
+    int sessionType = 1,
     required int ackSeqno,
   }) async {
-    final csrf = Accounts.main.csrf;
-    final params = await WbiSign.makSign({
-      'talker_id': talkerId,
-      'session_type': 1,
-      'ack_seqno': ackSeqno,
-      'build': 0,
-      'mobi_app': 'web',
-      'csrf_token': csrf,
-      'csrf': csrf,
-    });
-    final res = await Request().get(Api.ackSessionMsg, queryParameters: params);
-    if (res.data['code'] == 0) {
-      return const Success(null);
-    } else {
+    for (var attempt = 0; ; attempt++) {
+      final csrf = Accounts.main.csrf;
+      final params = await WbiSign.makSign({
+        'talker_id': talkerId,
+        'session_type': sessionType,
+        'ack_seqno': ackSeqno,
+        'build': 0,
+        'mobi_app': 'web',
+        'csrf_token': csrf,
+        'csrf': csrf,
+      });
+      final res = await Request().get(
+        Api.ackSessionMsg,
+        queryParameters: params,
+      );
+      final data = res.data;
+      if (data is! Map) return const Error('服务器错误');
+      final code = (data['code'] as num?)?.toInt();
+      if (code == 0) return const Success(null);
+      if (attempt == 0 && _rateLimitCodes.contains(code)) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        continue;
+      }
       return Error(
-        'message: ${res.data['message']},'
-        ' msg: ${res.data['msg']},'
-        ' code: ${res.data['code']}',
+        'message: ${data['message']},'
+        ' msg: ${data['msg']},'
+        ' code: $code',
       );
     }
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_miuix/miuix.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable;
@@ -16,6 +17,7 @@ import 'package:winwin/common/widgets/video_card/video_card_v.dart';
 import 'package:winwin/core/account/accounts.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/bootstrap.dart';
+import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/http/msg.dart';
@@ -23,6 +25,7 @@ import 'package:winwin/pages/video/detail_page.dart';
 import 'package:winwin/pages/whisper/msg_feed/msg_feed_page.dart' show MsgFeedAvatar;
 import 'package:winwin/pages/whisper/session/message_preview_parser.dart';
 import 'package:winwin/pages/whisper/session/session_account_resolver.dart';
+import 'package:winwin/pages/whisper/session/session_read_state.dart';
 import 'package:winwin/services/video_card_meta_service.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
@@ -45,7 +48,9 @@ import 'package:winwin/ui/components/app_selectable_text.dart';
 /// 蓝本：BiliPai `ChatScreen` + `ChatViewModel`。
 /// sessionMsg 历史（API 返回 newest-first，reversed 为 oldest-first 存储）；
 /// ListView reverse:true 渲染，首屏天然停在最新消息，向最旧端滚动分页补历史；
-/// 进入即用 max_seqno 调 ackSessionMsg 标记已读；sendTextMsg 发送后刷新。
+/// 进入后按实际消息的最大 seqno 调 ackSessionMsg 标记已读（排除新会话系统
+/// 提示），成功后广播 [SessionReadState]，会话列表据此同步消除未读气泡；
+/// sendTextMsg 发送后刷新。
 void showChatDetailPage(
   BuildContext context, {
   required int talkerId,
@@ -181,19 +186,20 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
             const [];
         // API 返回 newest-first，反转为 oldest-first 后前置更早的历史。
         final older = raw.reversed.toList();
+        final minSeqno = _readSeqno(response['min_seqno']);
+        final maxSeqno = _readSeqno(response['max_seqno']);
         setState(() {
           _loading = false;
           _error = null;
           _messages.insertAll(0, older);
-          _minSeqno = (response['min_seqno'] as num?)?.toInt() ?? _minSeqno;
-          final max = (response['max_seqno'] as num?)?.toInt();
-          if (max != null && max > 0) {
-            if (refresh) MsgHttp.ackSessionMsg(talkerId: widget.talkerId, ackSeqno: max);
-          }
+          _minSeqno = minSeqno ?? _minSeqno;
           _hasMore = (response['has_more'] == 1) && older.isNotEmpty;
         });
         if (refresh) {
           _scrollToBottom();
+          final ackSeqno = _resolveReadSeqno(raw, maxSeqno);
+          // 不阻塞消息渲染/发送态复位；失败由 _ackRead 内部留 W 级日志。
+          if (ackSeqno > 0) unawaited(_ackRead(ackSeqno));
         }
         // 非 refresh 时无需滚动回补：reverse 列表的 pixels 从最新端计量，
         // 旧消息插在远端（maxScrollExtent 增大），视口自然保持在原消息上。
@@ -213,6 +219,59 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         });
       case Loading():
         break;
+    }
+  }
+
+  /// 读取 seqno 字段（服务端通常为 num；个别网关会序列化成 str）。
+  static int? _readSeqno(Object? value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
+
+  /// 已读进度 = **实际消息**的最大 seqno。
+  ///
+  /// 排除新会话系统提示（msg_type=18 且 msg_source=18，如「对方主动回复或
+  /// 关注你前，最多发送 1 条消息」）——它不是可确认的消息，用它 ack 会被
+  /// 服务端拒绝或把后续真实未读一并清掉（对齐 BiliPai
+  /// `resolveChatReadSeqno`）。消息为空时回退接口 max_seqno。
+  int _resolveReadSeqno(
+    List<Map<String, dynamic>> messages,
+    int? maxSeqno,
+  ) {
+    var seqno = 0;
+    for (final msg in messages) {
+      final type = _readSeqno(msg['msg_type']);
+      final source = _readSeqno(msg['msg_source']);
+      if (type == 18 && source == 18) continue;
+      final seq = _readSeqno(msg['msg_seqno']) ?? 0;
+      if (seq > seqno) seqno = seq;
+    }
+    return seqno > 0 ? seqno : (maxSeqno ?? 0);
+  }
+
+  /// 上报已读并把结果广播给所有会话列表。
+  ///
+  /// 失败保留未读气泡（下次进入会重试），只留 W 级日志便于线上定位；
+  /// 不阻塞/打断聊天界面。
+  Future<void> _ackRead(int ackSeqno) async {
+    final res = await MsgHttp.ackSessionMsg(
+      talkerId: widget.talkerId,
+      sessionType: widget.sessionType,
+      ackSeqno: ackSeqno,
+    );
+    if (res.isSuccess) {
+      SessionReadState.instance.markRead(
+        talkerId: widget.talkerId,
+        sessionType: widget.sessionType,
+        ackSeqno: ackSeqno,
+      );
+    } else {
+      final reason = res is Error ? (res.errMsg ?? '未知错误') : '未知错误';
+      AppLogger.w(
+        'ChatDetailPage',
+        'ack failed talker=${widget.talkerId} '
+            'type=${widget.sessionType} seq=$ackSeqno reason=$reason',
+      );
     }
   }
 

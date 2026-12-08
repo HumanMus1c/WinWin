@@ -27,6 +27,7 @@ import 'package:winwin/pages/whisper/session/message_preview_parser.dart';
 import 'package:winwin/pages/whisper/session/session_account_resolver.dart';
 import 'package:winwin/pages/whisper/session/session_more_menu_button.dart';
 import 'package:winwin/pages/whisper/session/session_pagination_policy.dart';
+import 'package:winwin/pages/whisper/session/session_read_state.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/load_more_gate.dart';
@@ -118,6 +119,7 @@ class SessionListSectionState extends State<SessionListSection> {
     super.initState();
     AccountService().addListener(_onAccountChanged);
     Pref.demoModeNotifier.addListener(_onDemoChanged);
+    SessionReadState.instance.addListener(_onSessionRead);
     _scrollCtrl.addListener(_onDemoScroll);
     _scrollCtrl.addListener(_onScrollLoad);
     _load();
@@ -157,12 +159,40 @@ class SessionListSectionState extends State<SessionListSection> {
 
   @override
   void dispose() {
+    SessionReadState.instance.removeListener(_onSessionRead);
     _scrollCtrl.removeListener(_onScrollLoad);
     _scrollCtrl.removeListener(_onDemoScroll);
     _scrollCtrl.dispose();
     Pref.demoModeNotifier.removeListener(_onDemoChanged);
     AccountService().removeListener(_onAccountChanged);
     super.dispose();
+  }
+
+  /// 聊天页 ack 成功后，同步清除各保活分类列表里该会话的未读气泡。
+  void _onSessionRead() {
+    if (!mounted) return;
+    var changed = false;
+    for (final session in _mergedAll) {
+      if (_applyReadState(session)) changed = true;
+    }
+    // 普通分类的 _sessions 与 _mergedAll 共享 Map 引用，此处兜底遍历，
+    // 防后续实现改成深拷贝后漏清。
+    for (final session in _sessions) {
+      if (_applyReadState(session)) changed = true;
+    }
+    if (changed) setState(() {});
+  }
+
+  /// 会话被最近一次已读事件覆盖时清零未读并推进 ack_seqno。
+  bool _applyReadState(Map<String, dynamic> session) {
+    final read = SessionReadState.instance;
+    if (!read.covers(session)) return false;
+    final unread = (session['unread_count'] as num?)?.toInt() ?? 0;
+    final ack = (session['ack_seqno'] as num?)?.toInt() ?? 0;
+    if (unread == 0 && ack >= read.ackSeqno) return false;
+    session['unread_count'] = 0;
+    session['ack_seqno'] = read.ackSeqno;
+    return true;
   }
 
   void _onDemoChanged() {
@@ -296,6 +326,11 @@ class SessionListSectionState extends State<SessionListSection> {
             requestedEndTs: requestedEndTs,
             canRetryDuplicatePage: dupRetry < 3,
           );
+          // 与已读回执并发时服务端可能仍返回旧未读：以最近一次已读事件为准，
+          // 避免刚清掉的气泡被在途刷新结果覆盖回来。
+          for (final session in merged.sessions) {
+            _applyReadState(session);
+          }
           setState(() {
             _loading = false;
             _error = null;
