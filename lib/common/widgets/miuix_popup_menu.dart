@@ -138,6 +138,124 @@ class _MiuixPopupMenuState extends State<MiuixPopupMenu>
   }
 }
 
+/// 以指定锚点矩形弹出一次 Miuix 下拉菜单（无需包裹触发器）。
+///
+/// 与 [MiuixPopupMenu] 共用同一弹层壳（[_PopupOverlay]：毛玻璃材质、
+/// fade + 上浮动效、点击外部 / Esc 收起、视窗内自适应定位），区别只在
+/// **触发方式**：由调用方在自己的点击回调里调用，不会吞掉触发控件自身的
+/// 按压 / hover 反馈，因此可按状态决定是否弹出（如「已关注点一次 →
+/// 在按钮下方弹出取消确认 droplist」）。
+void showMiuixPopupMenuAt({
+  required BuildContext context,
+  required Rect anchorRect,
+  required List<MiuixDropdownEntry> entries,
+  String? title,
+  double maxHeight = 420,
+  TextStyle? itemTextStyle,
+}) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+
+  late OverlayEntry entry;
+  var removed = false;
+  void remove() {
+    if (removed) return;
+    removed = true;
+    entry.remove();
+  }
+
+  entry = OverlayEntry(
+    builder: (_) => _StandalonePopupOverlay(
+      triggerRect: anchorRect,
+      entries: entries,
+      title: title,
+      maxHeight: maxHeight,
+      itemTextStyle: itemTextStyle,
+      onDismiss: remove,
+    ),
+  );
+  overlay.insert(entry);
+}
+
+/// [showMiuixPopupMenuAt] 的弹层宿主：托管动画与焦点，渲染体复用
+/// [_PopupOverlay]（与包裹式 [MiuixPopupMenu] 视觉/交互完全同源）。
+class _StandalonePopupOverlay extends StatefulWidget {
+  const _StandalonePopupOverlay({
+    required this.triggerRect,
+    required this.entries,
+    required this.title,
+    required this.maxHeight,
+    required this.itemTextStyle,
+    required this.onDismiss,
+  });
+
+  final Rect triggerRect;
+  final List<MiuixDropdownEntry> entries;
+  final String? title;
+  final double maxHeight;
+  final TextStyle? itemTextStyle;
+  final VoidCallback onDismiss;
+
+  @override
+  State<_StandalonePopupOverlay> createState() =>
+      _StandalonePopupOverlayState();
+}
+
+class _StandalonePopupOverlayState extends State<_StandalonePopupOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    reverseDuration: const Duration(milliseconds: 140),
+  );
+  final FocusNode _focusNode = FocusNode(debugLabel: 'MiuixPopupMenuAt');
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim.forward(from: 0);
+    _focusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _anim.dispose();
+    super.dispose();
+  }
+
+  void _dismiss() {
+    if (_closing) return;
+    _closing = true;
+    _anim.reverse().whenComplete(widget.onDismiss);
+  }
+
+  void _handleSelect(int entryIdx, int itemIdx) {
+    final entry = widget.entries.elementAtOrNull(entryIdx);
+    final item = entry?.items.elementAtOrNull(itemIdx);
+    if (item == null) return;
+    item.onClick?.call();
+    // 与包裹式弹层同口径：先给 130ms 行按压反馈，再收起。
+    Future.delayed(const Duration(milliseconds: 130), _dismiss);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _PopupOverlay(
+      triggerRect: widget.triggerRect,
+      maxHeight: widget.maxHeight,
+      entries: widget.entries,
+      title: widget.title,
+      itemTextStyle: widget.itemTextStyle,
+      animation: _anim,
+      focusNode: _focusNode,
+      onDismiss: _dismiss,
+      onSelect: _handleSelect,
+    );
+  }
+}
+
 class _PopupOverlay extends StatelessWidget {
   const _PopupOverlay({
     required this.triggerRect,

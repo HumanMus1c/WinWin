@@ -30,6 +30,7 @@ import 'package:winwin/core/log/sync_trace.dart';
 import 'package:winwin/common/widgets/demo_editable.dart';
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/demo_player_chrome.dart';
+import 'package:winwin/common/widgets/follow_cancel_menu.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/http/follow.dart';
@@ -2067,7 +2068,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             onTriple: _actionTriple,
             onCoin: _actionCoin,
             onDislike: _actionDislike,
-            onFav: _actionFav,
+            onFav: (_) => _actionFav(),
             onShare: _actionShare,
             onWatchLater: _actionWatchLater,
           ),
@@ -3095,7 +3096,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             onTriple: () {},
             onCoin: (_) {},
             onDislike: () {},
-            onFav: () {},
+            onFav: (_) {},
             onShare: () {},
             onWatchLater: () {},
           ),
@@ -3196,7 +3197,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             onTriple: () {},
             onCoin: (_) {},
             onDislike: () {},
-            onFav: () {},
+            onFav: (_) {},
             onShare: () {},
             onWatchLater: () {},
           ),
@@ -3398,7 +3399,9 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
       onExit: (_) => setState(() => _isHovered = false),
       child: AppTooltip(
         message: widget.isFollowed ? '点击取消关注' : '点击关注',
-        child: MiuixButton(onPressed: widget.isLoading ? null : widget.onPressed, child: Row(mainAxisSize: MainAxisSize.min, children: [widget.isLoading
+        child: MiuixButton(
+          onPressed: widget.isLoading ? null : _handleTap,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [widget.isLoading
               ? SizedBox(
                   width: 14,
                   height: 14,
@@ -3416,9 +3419,23 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
                   ? FontWeight.w600
                   : FontWeight.normal,
             ),
-          )])),
+          )]),
+        ),
       ),
     );
+  }
+
+  /// 点击入口：未关注直接关注；已关注先弹取消确认 droplist（防误触）。
+  void _handleTap() {
+    if (widget.isFollowed) {
+      showFollowCancelMenu(
+        triggerContext: context,
+        cancelLabel: '取消关注',
+        onConfirm: widget.onPressed,
+      );
+    } else {
+      widget.onPressed();
+    }
   }
 }
 

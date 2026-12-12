@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 
-import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
@@ -17,6 +16,7 @@ import 'package:winwin/common/widgets/comment/reply_content_view.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/demo_player_chrome.dart';
+import 'package:winwin/common/widgets/follow_cancel_menu.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/sliver/video_header.dart';
@@ -55,7 +55,6 @@ import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
@@ -2105,23 +2104,52 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     );
   }
 
-  Future<void> _toggleFollow() async {
+  /// 追番按钮 / 收藏按钮点击入口。
+  ///
+  /// - 未追番：直接追番，不弹确认；
+  /// - 已追番：在触发按钮下方弹出取消确认 droplist，防止误触取关。
+  Future<void> _toggleFollow(BuildContext triggerContext) async {
     if (!await LoginGuard.requireLogin(context)) return;
+    if (!mounted || !triggerContext.mounted) return;
     if (_isFollowed) {
-      _showFollowStatusDialog();
+      showFollowCancelMenu(
+        triggerContext: triggerContext,
+        cancelLabel: '取消追番',
+        onConfirm: _unfollowBangumi,
+      );
     } else {
-      final res = await PgcHttp.followBangumi(seasonId: widget.detail.seasonId);
-      if (!mounted) return;
-      if (res case Success()) {
-        setState(() {
-          _isFollowed = true;
-          _hasFav = true;
-          _followStatus = 2;
-        });
-        showToast(context, '已追番');
-      } else if (res case Error(:final errMsg)) {
-        showToast(context, errMsg ?? '追番失败');
-      }
+      await _followBangumi();
+    }
+  }
+
+  Future<void> _followBangumi() async {
+    final res = await PgcHttp.followBangumi(seasonId: widget.detail.seasonId);
+    if (!mounted) return;
+    if (res case Success()) {
+      setState(() {
+        _isFollowed = true;
+        _hasFav = true;
+        _followStatus = 2;
+      });
+      showToast(context, '已追番');
+    } else if (res case Error(:final errMsg)) {
+      showToast(context, errMsg ?? '追番失败');
+    }
+  }
+
+  Future<void> _unfollowBangumi() async {
+    final res =
+        await PgcHttp.unfollowBangumi(seasonId: widget.detail.seasonId);
+    if (!mounted) return;
+    if (res case Success()) {
+      setState(() {
+        _isFollowed = false;
+        _followStatus = 0;
+        _hasFav = false;
+      });
+      showToast(context, '已取消追番');
+    } else if (res case Error(:final errMsg)) {
+      showToast(context, errMsg ?? '取消追番失败');
     }
   }
 
@@ -2136,9 +2164,11 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   Widget _buildFollowButton(AppPalette cs) {
-    return GestureDetector(
-      onSecondaryTap: _isFollowed ? _showFollowStatusDialog : null,
-      child: MiuixButton(onPressed: _toggleFollow, child: Row(
+    // Builder 取按钮自身 context：取消追番确认 droplist 锚定到按钮下方。
+    return Builder(
+      builder: (btnContext) => MiuixButton(
+        onPressed: () => _toggleFollow(btnContext),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             AppIcon(
@@ -2149,7 +2179,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             const SizedBox(width: 4),
             Text(_followStatusLabel),
           ],
-        )),
+        ),
+      ),
     );
   }
 
@@ -2294,7 +2325,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             onTriple: _actionTriple,
             onCoin: _actionCoin,
             onDislike: () {},
-            onFav: _actionFav,
+            onFav: _toggleFollow,
             onShare: _actionShare,
             onWatchLater: _actionWatchLater,
           ),
@@ -2443,11 +2474,6 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     }
   }
 
-  Future<void> _actionFav() async {
-    if (!await LoginGuard.requireLogin(context)) return;
-    _showFollowStatusDialog();
-  }
-
   void _actionShare() {
     final epId = _currentEpisode.id;
     final url = 'https://www.bilibili.com/bangumi/play/ep$epId';
@@ -2470,74 +2496,6 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     } else if (res case Error(:final errMsg)) {
       showToast(context, errMsg ?? '操作失败');
     }
-  }
-
-  void _showFollowStatusDialog() {
-    showAppDialog(
-      context: context,
-      builder: (ctx) => AppSimpleDialog(
-        title: const Text('追番状态设置'),
-        children: [
-          AppSimpleDialogOption(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await PgcHttp.updateFollowStatus(seasonId: widget.detail.seasonId, status: 1);
-              if (mounted) {
-                setState(() {
-                  _isFollowed = true;
-                  _followStatus = 1;
-                  _hasFav = true;
-                });
-              }
-            },
-            child: const Text('想看'),
-          ),
-          AppSimpleDialogOption(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await PgcHttp.updateFollowStatus(seasonId: widget.detail.seasonId, status: 2);
-              if (mounted) {
-                setState(() {
-                  _isFollowed = true;
-                  _followStatus = 2;
-                  _hasFav = true;
-                });
-              }
-            },
-            child: const Text('在看'),
-          ),
-          AppSimpleDialogOption(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await PgcHttp.updateFollowStatus(seasonId: widget.detail.seasonId, status: 3);
-              if (mounted) {
-                setState(() {
-                  _isFollowed = true;
-                  _followStatus = 3;
-                  _hasFav = true;
-                });
-              }
-            },
-            child: const Text('看过'),
-          ),
-          const SizedBox(height: 16, child: Center(child: MiuixHorizontalDivider())),
-          AppSimpleDialogOption(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await PgcHttp.unfollowBangumi(seasonId: widget.detail.seasonId);
-              if (mounted) {
-                setState(() {
-                  _isFollowed = false;
-                  _followStatus = 0;
-                  _hasFav = false;
-                });
-              }
-            },
-            child: const Text('取消追番', style: TextStyle(color: AppColors.red)),
-          ),
-        ],
-      ),
-    );
   }
 }
 

@@ -418,8 +418,6 @@ abstract final class Api {
   // 取消追番
   static const String pgcDel = '/pgc/web/follow/del';
 
-  static const String pgcUpdate = '/pgc/web/follow/status/update';
-
   // 我的追番/追剧 ?type=1&pn=1&ps=15
   static const String favPgc = '/x/space/bangumi/follow/list';
 

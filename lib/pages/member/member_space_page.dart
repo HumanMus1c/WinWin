@@ -31,6 +31,7 @@ import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
 import 'package:winwin/common/widgets/video_card/video_card_v.dart';
 import 'package:winwin/common/widgets/demo_editable.dart';
+import 'package:winwin/common/widgets/follow_cancel_menu.dart';
 import 'package:winwin/core/account/accounts.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
@@ -1303,6 +1304,32 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     }
   }
 
+  /// 当前关系是否属于「已关注」类状态（含悄悄关注 / 互关 / 特关）。
+  bool get _isFollowingNow =>
+      _relationStatus == 1 ||
+      _relationStatus == 2 ||
+      _relationStatus == 4 ||
+      _relationStatus == 6 ||
+      _relationStatus == -10;
+
+  /// 关注按钮点击入口：未关注直接关注；已关注先在按钮下方弹出取消确认。
+  Future<void> _handleFollowTap(BuildContext triggerContext) async {
+    if (!Accounts.main.isLogin) {
+      showToast(context, '请先登录');
+      return;
+    }
+    if (_isFollowingUpdating) return;
+    if (_isFollowingNow) {
+      showFollowCancelMenu(
+        triggerContext: triggerContext,
+        cancelLabel: '取消关注',
+        onConfirm: _toggleFollow,
+      );
+    } else {
+      await _toggleFollow();
+    }
+  }
+
   Future<void> _toggleFollow() async {
     if (!Accounts.main.isLogin) {
       showToast(context, '请先登录');
@@ -1310,11 +1337,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     }
     if (_isFollowingUpdating) return;
 
-    final isCurrentlyFollowed = _relationStatus == 1 ||
-        _relationStatus == 2 ||
-        _relationStatus == 4 ||
-        _relationStatus == 6 ||
-        _relationStatus == -10;
+    final isCurrentlyFollowed = _isFollowingNow;
 
     final act = isCurrentlyFollowed ? 2 : 1; // 1: 关注, 2: 取消关注
     setState(() => _isFollowingUpdating = true);
@@ -2690,49 +2713,55 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         ),
         const SizedBox(width: Style.sm),
         frost(
-          MiuixButton(
-            onPressed: _isFollowingUpdating ? null : _toggleFollow,
-            minWidth: 0,
-            minHeight: height,
-            cornerRadius: radius,
-            insideMargin: const EdgeInsets.symmetric(horizontal: 16),
-            // 玻璃胶囊自成底：按钮本体透明，内容统一用官方主题粉。
-            colors: const MiuixButtonColors(
-              color: AppColors.transparent,
-              disabledColor: AppColors.transparent,
-              contentColor: biliPink,
-              disabledContentColor: AppColors.grey,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_isFollowingUpdating)
-                  const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: AppProgressIndicator(strokeWidth: 2),
-                  )
-                else ...[
-                  AppIcon(
-                    _relationStatus != 0 ? AppIcons.check() : AppIcons.add(),
-                    size: fontSize,
-                    color: biliPink,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    switch (_relationStatus) {
-                      0 => '关注',
-                      1 => '悄悄关注',
-                      2 => '已关注',
-                      4 || 6 => '已互关',
-                      128 => '移除黑名单',
-                      -10 => '特别关注',
-                      _ => '已关注',
-                    },
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
+          // Builder 取关注按钮自身 context：取消关注确认 droplist 锚定到
+          // 按钮下方展示。
+          Builder(
+            builder: (btnContext) => MiuixButton(
+              onPressed: _isFollowingUpdating
+                  ? null
+                  : () => _handleFollowTap(btnContext),
+              minWidth: 0,
+              minHeight: height,
+              cornerRadius: radius,
+              insideMargin: const EdgeInsets.symmetric(horizontal: 16),
+              // 玻璃胶囊自成底：按钮本体透明，内容统一用官方主题粉。
+              colors: const MiuixButtonColors(
+                color: AppColors.transparent,
+                disabledColor: AppColors.transparent,
+                contentColor: biliPink,
+                disabledContentColor: AppColors.grey,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_isFollowingUpdating)
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: AppProgressIndicator(strokeWidth: 2),
+                    )
+                  else ...[
+                    AppIcon(
+                      _relationStatus != 0 ? AppIcons.check() : AppIcons.add(),
+                      size: fontSize,
+                      color: biliPink,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      switch (_relationStatus) {
+                        0 => '关注',
+                        1 => '悄悄关注',
+                        2 => '已关注',
+                        4 || 6 => '已互关',
+                        128 => '移除黑名单',
+                        -10 => '特别关注',
+                        _ => '已关注',
+                      },
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

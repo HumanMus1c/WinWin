@@ -64,7 +64,10 @@ class VideoActionRow extends StatefulWidget {
   /// 投币入口；入参为投币按钮自身 context（投币浮层据此锚定到按钮上方）。
   final void Function(BuildContext anchorContext) onCoin;
   final VoidCallback onDislike;
-  final VoidCallback onFav;
+
+  /// 收藏入口；入参为收藏按钮自身 context（番剧播放页据此把取消追番确认
+  /// droplist 锚定到按钮下方）。
+  final void Function(BuildContext anchorContext) onFav;
   final VoidCallback onShare;
   final VoidCallback onWatchLater;
 
@@ -178,19 +181,22 @@ class _VideoActionRowState extends State<VideoActionRow>
         ),
         // 收藏
         Expanded(
-          child: _ActionButton(
-            icon: AppIcon(
-              AppIcons.favorite(active: widget.hasFav),
-              size: 24,
-              color: widget.hasFav
-                  ? biliPink
-                  : AppThemeHost.of(context).colors.onSurfaceVariant,
+          // Builder 取收藏按钮自身 context，供取消追番确认 droplist 锚定。
+          child: Builder(
+            builder: (anchorContext) => _ActionButton(
+              icon: AppIcon(
+                AppIcons.favorite(active: widget.hasFav),
+                size: 24,
+                color: widget.hasFav
+                    ? biliPink
+                    : AppThemeHost.of(context).colors.onSurfaceVariant,
+              ),
+              text: NumUtils.formatNum(stat?.favorite),
+              textWidget: _demoCountWidget('video.fav.count', widget.hasFav),
+              isActive: widget.hasFav,
+              tooltip: '收藏',
+              onTap: demo ? () {} : () => widget.onFav(anchorContext),
             ),
-            text: NumUtils.formatNum(stat?.favorite),
-            textWidget: _demoCountWidget('video.fav.count', widget.hasFav),
-            isActive: widget.hasFav,
-            tooltip: '收藏',
-            onTap: demo ? () {} : widget.onFav,
           ),
         ),
         // 点踩

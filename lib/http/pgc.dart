@@ -520,28 +520,6 @@ abstract final class PgcHttp {
     }
   }
 
-  /// 更新追番状态 (POST /pgc/web/follow/status/update)。
-  /// [status]: 1=想看, 2=在看, 3=看过。
-  static Future<LoadingState<void>> updateFollowStatus({
-    required int seasonId,
-    required int status,
-  }) async {
-    final res = await Request().post(
-      Api.pgcUpdate,
-      data: {
-        'season_id': seasonId,
-        'status': status,
-        'csrf': Accounts.main.csrf,
-      },
-      options: Options(contentType: Headers.formUrlEncodedContentType),
-    );
-    if (res.data['code'] == 0) {
-      return const Success(null);
-    } else {
-      return Error(res.data['message']?.toString() ?? '更新追番状态失败');
-    }
-  }
-
   /// 查询单集社区互动状态（点赞/投币/收藏）。
   static Future<LoadingState<Map<String, dynamic>>> pgcLikeCoinFav({
     required int epId,
