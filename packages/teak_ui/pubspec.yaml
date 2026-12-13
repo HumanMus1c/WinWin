@@ -1,0 +1,15 @@
+name: teak_ui
+description: TeakUI 设计适配层（bdFun / AdaptiveTeakUI 的 Flutter 移植，基于 flutter_miuix）。
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_miuix: ^1.4.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

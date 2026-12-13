@@ -383,10 +383,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_miuix
-      sha256: "79557980f191131888dd6b164d460d03a70e9cae1cbce9799046942ef4719513"
+      sha256: "52647c4e4d2a3f03f3dafa48a0409cf5caf64d8107139d0e9fe8a097c17d085d"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "1.3.0"
+    version: "1.4.0"
   flutter_staggered_grid_view:
     dependency: "direct main"
     description:
@@ -850,6 +850,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.4.1"
+  teak_ui:
+    dependency: "direct main"
+    description:
+      path: "packages/teak_ui"
+      relative: true
+    source: path
+    version: "0.1.0"
   term_glyph:
     dependency: transitive
     description:

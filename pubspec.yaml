@@ -57,9 +57,15 @@ dependencies:
   flutter_staggered_grid_view: ^0.7.0
   # Miuix 风格运行时实现：ChuxinNeko/flutter_miuix（miuix 的 Flutter 1:1 移植，
   # 45+ 组件 / squircle 圆角 / folme 弹簧 / 玻璃材质，支持 Windows）。
-  # 社区年轻库：精确锁定 1.3.0，仅 miuix 渲染路径引用，可整体回退；
-  # 阶段1 复盘见 docs/flutter_miuix阶段1-桥接与试点复盘-2026-10-02.md。
-  flutter_miuix: 1.3.0
+  # 1.4.0 对齐上游 feat/miuix-glass（玻璃底部抽屉/对话框/下拉、顶栏渐进模糊、
+  # 导航栏 trailingAction），是 HyperOS 4 设计语言迁移的目标版本。
+  # 过渡期与 teak_ui 并存；前端全量重构完成后再收缩为单一 UI 依赖。
+  flutter_miuix: 1.4.0
+  # TeakUI 设计适配层（bdFun / AdaptiveTeakUI 的 Flutter 移植）：
+  # 阶段0 先引入设计 Token 与风格契约（调色板/TeakStyle/TeakDesign/TeakLayout），
+  # 组件随 HyperOS 迁移阶段补齐；与 flutter_miuix 共存，不改变现有界面。
+  teak_ui:
+    path: packages/teak_ui
 
   # 应用元信息：关于页读取真实构建版本号（Windows 取自 exe 版本资源，
   # 该资源由 pubspec 的 version 派生；显示形态遵循《版本号管理规范》§4：name (code)）。

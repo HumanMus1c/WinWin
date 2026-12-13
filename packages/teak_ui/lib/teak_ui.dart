@@ -1,0 +1,8 @@
+/// TeakUI：bdFun / AdaptiveTeakUI 设计适配层的 Flutter 移植。
+///
+/// 阶段0 仅提供设计 Token 与风格契约，组件随 HyperOS 迁移阶段逐步补齐；
+/// 与 flutter_miuix 并存，待前端重构完成后再移除过渡依赖。
+library;
+
+export 'src/theme/teak_palette.dart';
+export 'src/theme/teak_style.dart';
