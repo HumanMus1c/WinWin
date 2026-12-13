@@ -56,8 +56,10 @@ import 'package:winwin/ui/components/hover_container.dart';
 /// 未读浏览（2026-12-08）：
 /// - 进入带未读的会话时，以会话的 `ack_seqno` 为已读水位，定位到**首条未读**
 ///   消息（即“上次浏览位置”），而不是直接跳最新；
-/// - 用户滚动浏览未读消息时，按实际进入视口的未读条数实时推进已读进度，
-///   经 [SessionReadState] 广播给会话列表，气泡按“剩余未读数”实时递减；
+/// - 消息卡片**完整进入可读视口**（顶部避开浮动顶栏、底部避开列表内距）即
+///   视为已读：首屏默认展示的整卡同样计入，不必等用户先滚动；只露出上/下
+///   一角的卡片不计，避免“边缘擦过”消耗未读；
+/// - 已读进度经 [SessionReadState] 广播给会话列表，气泡按“剩余未读数”实时递减；
 /// - 服务端 ack 做 500ms 防抖，退出页面时补发，保证下次进入（含重启后
 ///   get_sessions 返回的 ack_seqno）能继续从上次位置浏览。
 /// sendTextMsg 发送后刷新并整体标记已读。
@@ -171,17 +173,6 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 的“最新消息”视口会先把最新未读记成已读。
   bool _readPositionReady = false;
 
-  /// 是否已开始按用户滚动计读。进入后的首屏只是“展示上次位置”，
-  /// 不能把可见未读直接标已读；只有用户实际滚动后才开始推进。
-  bool _readTrackingArmed = false;
-
-  /// 程序化跳转（定位/粗跳/回底）期间置位，避免误判为用户滚动。
-  bool _programmaticScroll = false;
-
-  /// 定位完成时的滚动像素；与当前像素出现明显差值才认为用户真的滚动了
-  /// （防止布局/缓存范围变化触发的 notifyListeners 被误判）。
-  double? _positionedPixels;
-
   /// 已加载的未读候选（seqno → 消息；仅对端、非系统提示，用于计算剩余未读）。
   final Map<int, Map<String, dynamic>> _unreadBySeqno = {};
 
@@ -202,6 +193,20 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 顶部避让基准（顶栏高度恒为 [GlobalBackButton.boxSize]，无需实测）。
   static const double _headerBottom =
       GlobalBackButton.defaultTop + GlobalBackButton.boxSize;
+
+  /// 已读判定的顶部阈值：可读视口从浮动顶栏下沿 + 列表内距开始。
+  ///
+  /// 消息卡片从顶栏**后方**穿过时会被毛玻璃遮住，被遮住的部分不算“看到”；
+  /// 卡片顶边必须完整越过该阈值才计入已读。
+  static const double _readableTopInset = _headerBottom + Style.sm;
+
+  /// 已读判定的底部阈值：可读视口在列表底部内距之上结束。
+  ///
+  /// 卡片底边必须完整落在输入条之上（不被视口下沿裁切）才计入已读。
+  static const double _readableBottomInset = Style.sm;
+
+  /// 已读边距判定的像素取整容差。
+  static const double _readEdgeTolerance = 1;
 
   /// 顶栏兜底解析用的最小会话 Map（命中 [SessionAccountResolver] 进程内缓存）。
   Map<String, dynamic> get _peerSession => {
@@ -687,7 +692,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
               position.hasContentDimensions) {
             final listIndex = lastIndex - anchorIndex;
             final ratio = listIndex / lastIndex;
-            _jumpTo(
+            _scrollCtrl.jumpTo(
               (position.maxScrollExtent * ratio).clamp(
                 0.0,
                 position.maxScrollExtent,
@@ -701,17 +706,14 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         if (!_oldestJumpTried && _scrollCtrl.hasClients) {
           _oldestJumpTried = true;
           _positionRetries = 0;
-          _jumpTo(_scrollCtrl.position.maxScrollExtent);
+          _scrollCtrl.jumpTo(_scrollCtrl.position.maxScrollExtent);
           _schedulePositionToAnchor();
           return;
         }
         _positionRetries = 0;
-        final pixels =
-            _scrollCtrl.hasClients ? _scrollCtrl.position.pixels : null;
         setState(() {
           _positioningUnread = false;
           _readPositionReady = true;
-          _positionedPixels = pixels;
         });
         _scheduleReadSync();
         return;
@@ -726,7 +728,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         0.0,
         position.maxScrollExtent,
       );
-      _jumpTo(target);
+      _scrollCtrl.jumpTo(target);
       AppLogger.w(
         'ChatDetailPage',
         'positioned talker=${widget.talkerId} '
@@ -756,12 +758,9 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                 'pixels=${_scrollCtrl.position.pixels.toStringAsFixed(1)}',
           );
         }
-        final pixels =
-            _scrollCtrl.hasClients ? _scrollCtrl.position.pixels : null;
         setState(() {
           _positioningUnread = false;
           _readPositionReady = true;
-          _positionedPixels = pixels;
         });
         _scheduleReadSync();
       });
@@ -778,12 +777,12 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     });
   }
 
-  /// 按“未读气泡确实进入视口”推进已读进度，并实时广播剩余未读数。
+  /// 按“消息卡片完整进入可读视口”推进已读进度，并实时广播剩余未读数。
+  ///
+  /// 首屏（定位完成后的默认视口）同样参与判定：默认就完整展示的卡片
+  /// 直接计入已读，不再要求用户先滚动一次。
   void _syncReadProgressFromViewport() {
-    if (!mounted ||
-        !_incrementalRead ||
-        !_readPositionReady ||
-        !_readTrackingArmed) {
+    if (!mounted || !_incrementalRead || !_readPositionReady) {
       return;
     }
     if (_firstUnreadSeqno == null) return;
@@ -793,6 +792,14 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     if (viewportBox == null || !viewportBox.hasSize) return;
     final viewportRect =
         viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+    // 可读视口：顶部扣掉浮动顶栏（内容从其后方穿过、被毛玻璃遮住），
+    // 底部扣掉列表内距；卡片必须整体落入该区域才算“看到”。
+    final readableRect = Rect.fromLTRB(
+      viewportRect.left,
+      viewportRect.top + _readableTopInset,
+      viewportRect.right,
+      viewportRect.bottom - _readableBottomInset,
+    );
     var maxVisibleSeqno = 0;
     for (final seqno in _unreadBySeqno.keys) {
       if (seqno <= _readProgress) continue;
@@ -801,8 +808,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       final box = ctx.findRenderObject() as RenderBox?;
       if (box == null || !box.attached || !box.hasSize) continue;
       final rect = box.localToGlobal(Offset.zero) & box.size;
-      // 至少露出 12px 才算“浏览到”，避免边缘擦过就计数。
-      if (rect.intersect(viewportRect).height < 12) continue;
+      if (!_isCardRead(rect, readableRect)) continue;
       if (seqno > maxVisibleSeqno) maxVisibleSeqno = seqno;
     }
     if (maxVisibleSeqno <= _readProgress) return;
@@ -825,7 +831,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       AppLogger.w(
         'ChatDetailPage',
         'read start talker=${widget.talkerId} '
-            'progress=$_readProgress remaining=$remaining',
+            'progress=$_readProgress remaining=$remaining '
+            'viewportH=${readableRect.height.toStringAsFixed(1)}',
       );
     }
     _scheduleServerAck();
@@ -833,6 +840,24 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       // 未读已全部浏览完：结束增量探测，后续只按整体已读处理。
       _incrementalRead = false;
     }
+  }
+
+  /// 卡片是否完整进入可读视口（计入已读）。
+  ///
+  /// 阈值口径：
+  /// - 顶部：卡片顶边必须完整越过浮动顶栏下沿（不被顶栏/视口上沿裁切）；
+  /// - 底部：卡片底边必须完整落在视口下沿之上（不被底部裁切）；
+  /// - 卡片高度超过可读视口时无法上下同时纳入：底边进入可读视口
+  ///   （说明已从头滚到尾）即视为已读。
+  static bool _isCardRead(Rect card, Rect readable) {
+    if (card.height <= 0 || readable.height <= 0) return false;
+    if (card.intersect(readable).isEmpty) return false;
+    final topInside = card.top >= readable.top - _readEdgeTolerance;
+    final bottomInside = card.bottom <= readable.bottom + _readEdgeTolerance;
+    if (topInside && bottomInside) return true;
+    final tallerThanReadable =
+        card.height > readable.height + _readEdgeTolerance * 2;
+    return tallerThanReadable && bottomInside;
   }
 
   /// 剩余未读 = 进入时未读数 − 已浏览过的对端未读条数（按已读水位统计）。
@@ -884,18 +909,6 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   /// 滚动接近最旧端（reverse 列表的 maxScrollExtent）时加载更早的历史。
   void _onScroll() {
-    // 用户实际滚动后才开始计读；进入时的首屏展示不算浏览。
-    if (!_readTrackingArmed &&
-        !_programmaticScroll &&
-        _readPositionReady &&
-        _incrementalRead &&
-        _scrollCtrl.hasClients) {
-      final anchorPixels = _positionedPixels;
-      final pixels = _scrollCtrl.position.pixels;
-      if (anchorPixels == null || (pixels - anchorPixels).abs() > 8) {
-        _readTrackingArmed = true;
-      }
-    }
     _scheduleReadSync();
     if (_resolvingInitialPosition) return;
     if (!_scrollCtrl.hasClients ||
@@ -938,18 +951,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         _scrollToBottom();
         return;
       }
-      _jumpTo(0);
+      _scrollCtrl.jumpTo(0);
     });
-  }
-
-  /// 程序化跳转：置位期间不把滚动回调误判成“用户浏览”。
-  void _jumpTo(double offset) {
-    _programmaticScroll = true;
-    try {
-      _scrollCtrl.jumpTo(offset);
-    } finally {
-      _programmaticScroll = false;
-    }
   }
 
   bool _isMe(Map<String, dynamic> msg) {
@@ -969,7 +972,17 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           Positioned.fill(
             child: Column(
               children: [
-                Expanded(child: _buildMessages(tokens)),
+                Expanded(
+                  // 视频卡封面/UP 统计等元数据异步补全后卡片高度会变化；
+                  // 滚动指标每次变化都重算一次可见性，避免首屏整卡漏计。
+                  child: NotificationListener<ScrollMetricsNotification>(
+                    onNotification: (_) {
+                      _scheduleReadSync();
+                      return false;
+                    },
+                    child: _buildMessages(tokens),
+                  ),
+                ),
                 _buildInputBar(tokens),
               ],
             ),
