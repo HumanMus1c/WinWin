@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/common/widgets/app_scroll_bar.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/input/app_escape_scope.dart';
+import 'package:winwin/core/input/app_search_scope.dart';
 import 'package:winwin/plugin/builtin/eye_protection/eye_protection_overlay.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
@@ -146,10 +147,13 @@ class AppShell extends StatelessWidget {
       ],
       home: home,
       builder: (BuildContext context, Widget? child) {
-        final Widget routed = AppEscapeScope(
+        final Widget routed = AppSearchShortcutScope(
           navigatorKey: navigatorKey,
-          observer: escapeObserver,
-          child: child ?? const SizedBox.shrink(),
+          child: AppEscapeScope(
+            navigatorKey: navigatorKey,
+            observer: escapeObserver,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
         return MiuixThemeScope(
           isDark: isDark,

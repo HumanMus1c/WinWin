@@ -15,7 +15,7 @@ import 'package:winwin/pages/hot/view.dart';
 import 'package:winwin/pages/live/view.dart';
 import 'package:winwin/pages/pgc/view.dart';
 import 'package:winwin/pages/rcmd/view.dart';
-import 'package:winwin/pages/search/search_page.dart';
+import 'package:winwin/core/input/app_search_scope.dart';
 import 'package:winwin/pages/search/search_result_page.dart';
 import 'package:winwin/pages/search/services/search_history_service.dart';
 import 'package:winwin/pages/search/services/search_trending_cache.dart';
@@ -215,7 +215,7 @@ class _HomePageState extends State<HomePage> {
   /// 「完整榜单 ›」入口：打开独立搜索页（含完整热搜网格）。
   void _openFullRank() {
     _exitSearch();
-    Navigator.push(context, AppRoute(builder: (_) => const SearchPage()));
+    openSearchPage(context);
   }
 
   @override
@@ -319,7 +319,7 @@ class _HomePageState extends State<HomePage> {
 
 /// 首页共享顶栏容器 — 搜索框 + 一级分类 Tabs / 搜索态就地扩充块。
 ///
-/// 头像已迁移至导航栏「我的」TAB。搜索框样式与 [SearchPage] 统一，
+/// 头像已迁移至导航栏「我的」TAB。搜索框样式与搜索页统一，
 /// 整体包裹于同一个毛玻璃材质容器中（[AppTopBarSurface] 单一来源）。
 class _HomeHeader extends StatefulWidget {
   const _HomeHeader({

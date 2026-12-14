@@ -7,8 +7,7 @@ import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/services/msg_unread_service.dart';
 
-import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/pages/search/search_page.dart';
+import 'package:winwin/core/input/app_search_scope.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
@@ -185,7 +184,7 @@ class FrostedBottomBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   void _openSearch(BuildContext context) {
-    Navigator.of(context).push(AppRoute(builder: (_) => const SearchPage()));
+    openSearchPage(context);
   }
 
   @override

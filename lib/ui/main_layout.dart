@@ -7,9 +7,8 @@ import 'package:flutter_miuix/miuix.dart'
         MiuixPressFeedbackType;
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/core/shell/app_routes.dart';
+import 'package:winwin/core/input/app_search_scope.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
-import 'package:winwin/pages/search/search_page.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -163,7 +162,7 @@ class AppNavRail extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   void _openSearch(BuildContext context) {
-    Navigator.of(context).push(AppRoute(builder: (_) => const SearchPage()));
+    openSearchPage(context);
   }
 
   @override
