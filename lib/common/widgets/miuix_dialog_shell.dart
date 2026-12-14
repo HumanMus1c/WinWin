@@ -8,9 +8,12 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 三处对话框共用外壳（SelectDialog / 弹幕设置 / 字幕设置）。
 ///
-/// - MD3：`surfaceContainerHigh` + 24 圆角（对齐原各文件内联实现）；
-/// - Miuix：[MiuixSurface] squircle 16 圆角 + surface α0.96 + outlineVariant
-///   0.5px 描边 + 柔和阴影（阶段3a 起替换原 `Dialog` 直角近似外壳）。
+/// - Miuix：[MiuixSurface] squircle 16 圆角 + **卡片面** `surfaceContainer`
+///   （浅色白卡 / 深色 `#242424`）+ outlineVariant 0.5px 描边 + 柔和阴影。
+///
+/// 阶段3F 语义统一后 `cs.surface` = 页面底色；若对话框继续取 `surface`，
+/// 深色主题下会与 42% 黑遮罩糊成一片（字体选择弹窗「看不见卡片」的根因），
+/// 故此处固定取 `surfaceContainer`（与 bdFun 卡片面同义）。
 ///
 /// 语义保持：仍是 `Dialog` 路由（遮罩、`barrierDismissible` 与全局
 /// AppEscapeScope 的 Esc 弹层路由检测均不变）。
@@ -46,12 +49,13 @@ class MiuixDialogShell extends StatelessWidget {
       ),
       child: MiuixSurface(
         cornerRadius: 16,
-        color: cs.surface.withValues(alpha: 0.96),
+        // 卡片面（非页面底色）：深色 #242424 / 浅色 #FFFFFF，与压暗遮罩分层。
+        color: cs.surfaceContainer,
         border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.25),
+          color: cs.outlineVariant.withValues(alpha: 0.6),
           width: 0.5,
         ),
-        shadowElevation: 8,
+        shadowElevation: 12,
         child: content,
       ),
     );
