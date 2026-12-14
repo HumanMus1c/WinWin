@@ -1,6 +1,7 @@
 import 'package:flutter_miuix/miuix.dart'
     show
         MiuixCard,
+        MiuixCardColors,
         MiuixCardDefaults,
         MiuixPressFeedbackType,
         MiuixPressable,
@@ -626,6 +627,7 @@ class _SessionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
+    final cs = tokens.colors;
     final unread = (session['unread_count'] as num?)?.toInt() ?? 0;
     final isPinned = _isPinned;
     final isDnd = _isDnd;
@@ -673,6 +675,11 @@ class _SessionTile extends StatelessWidget {
             cornerRadius: MiuixCardDefaults.cornerRadius,
           ),
           child: MiuixCard(
+            // HyperOS 白卡：显式取页面 `surface`，不依赖库默认容器色。
+            colors: MiuixCardColors(
+              color: cs.surface,
+              contentColor: cs.onSurface,
+            ),
             insideMargin: const EdgeInsets.symmetric(
               horizontal: Style.md,
               vertical: Style.sm,
@@ -764,7 +771,7 @@ class _SessionTile extends StatelessWidget {
                       Text(
                         msgFeedTime(ts),
                         style: tokens.text.bodySmall?.copyWith(
-                          color: tokens.colors.outline,
+                          color: tokens.colors.onSurfaceVariant,
                         ),
                       ),
                     SessionMoreMenuButton(

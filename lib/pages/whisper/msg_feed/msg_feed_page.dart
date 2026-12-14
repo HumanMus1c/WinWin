@@ -257,7 +257,7 @@ class MsgFeedAvatar extends StatelessWidget {
         height: size,
         color: cs.surfaceContainerHighest,
         alignment: Alignment.center,
-        child: AppIcon(AppIcons.profile(), color: cs.outline, size: size * 0.5),
+        child: AppIcon(AppIcons.profile(), color: cs.onSurfaceVariant, size: size * 0.5),
       );
 }
 

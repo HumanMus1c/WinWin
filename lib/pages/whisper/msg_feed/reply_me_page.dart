@@ -102,7 +102,7 @@ class _ReplyTile extends StatelessWidget {
           Text(
             msgFeedTime(item['reply_time'] as int?),
             style: tokens.text.bodySmall
-                ?.copyWith(color: tokens.colors.outline),
+                ?.copyWith(color: tokens.colors.onSurfaceVariant),
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class _ReplyTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: tokens.text.labelSmall
-              ?.copyWith(color: tokens.colors.outline, height: 1.5),
+              ?.copyWith(color: tokens.colors.onSurfaceVariant, height: 1.5),
         ),
       );
 

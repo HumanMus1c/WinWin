@@ -1455,7 +1455,7 @@ class _ChatBubble extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tokens.text.bodySmall
-                    ?.copyWith(color: tokens.colors.outline),
+                    ?.copyWith(color: tokens.colors.onSurfaceVariant),
               ),
             ],
           ),

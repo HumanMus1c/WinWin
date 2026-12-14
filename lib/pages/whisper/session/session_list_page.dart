@@ -466,7 +466,7 @@ class _SessionTile extends StatelessWidget {
               Text(
                 msgFeedTime(ts),
                 style: tokens.text.bodySmall?.copyWith(
-                  color: tokens.colors.outline,
+                  color: tokens.colors.onSurfaceVariant,
                 ),
               ),
             SessionMoreMenuButton(

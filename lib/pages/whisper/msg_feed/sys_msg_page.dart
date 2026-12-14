@@ -193,7 +193,7 @@ class _SysMsgTile extends StatelessWidget {
               child: Text(
                 timeAt,
                 style: tokens.text.bodySmall
-                    ?.copyWith(color: tokens.colors.outline),
+                    ?.copyWith(color: tokens.colors.onSurfaceVariant),
               ),
             ),
         ],

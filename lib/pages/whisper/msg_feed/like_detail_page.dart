@@ -164,7 +164,7 @@ class _LikeUserTile extends StatelessWidget {
         Text(
           msgFeedTime(item['like_time'] as int?),
           style: tokens.text.bodySmall
-              ?.copyWith(color: tokens.colors.outline),
+              ?.copyWith(color: tokens.colors.onSurfaceVariant),
         ),
       ],
       onClick: () {

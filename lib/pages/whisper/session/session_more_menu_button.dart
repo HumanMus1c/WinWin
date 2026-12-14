@@ -176,7 +176,7 @@ class SessionMoreMenuButton extends StatelessWidget {
               child: AppIcon(
                 AppIcons.moreOptions(),
                 size: 20,
-                color: tokens.colors.outline,
+                color: tokens.colors.onSurfaceVariant,
               ),
             ),
           ),
