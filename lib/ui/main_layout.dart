@@ -259,17 +259,24 @@ class AppNavRail extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  d.label,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontSize: 11,
-                                    // 固定行高：中文字体默认行高较大（≈2.0×），
-                                    // 会使 56px 导航项底部溢出 2px。
-                                    height: 1.25,
-                                    fontWeight: selected
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
+                                // 导航标签是壳层 chrome：150% 文本缩放会撑破 56dp
+                                // 导航项（实测底部溢出 1px），按 1.2× 封顶并省略。
+                                MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: 1.2,
+                                  child: Text(
+                                    d.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: color,
+                                      fontSize: 11,
+                                      // 固定行高：中文字体默认行高较大（≈2.0×），
+                                      // 会使 56px 导航项底部溢出 2px。
+                                      height: 1.25,
+                                      fontWeight: selected
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                    ),
                                   ),
                                 ),
                               ],

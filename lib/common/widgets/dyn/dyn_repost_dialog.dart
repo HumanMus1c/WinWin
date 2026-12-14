@@ -115,7 +115,7 @@ class _DynRepostDialogState extends State<DynRepostDialog> {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.text.bodySmall?.copyWith(
-                        color: cs.outline,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                   ],

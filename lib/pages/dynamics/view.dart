@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixCardDefaults, MiuixHorizontalDivider, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
+import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -46,6 +46,10 @@ void showDynamicsPage(BuildContext context) {
     AppRoute<void>(builder: (_) => const DynamicsPage()),
   );
 }
+
+/// 动态图片统一圆角：HyperOS 媒体圆角 12dp（`shapes.small`）。
+BorderRadius _mediaRadius(BuildContext context) =>
+    BorderRadius.circular(AppThemeHost.of(context).shapes.small.x);
 
 /// 动态页（对齐 PiliPlus 与 BiliPai 响应式排版）。
 ///
@@ -593,7 +597,7 @@ class _DemoDynCard extends StatelessWidget {
                             AppIcon(
                               AppIcons.profile(),
                               size: 13,
-                              color: cs.outline,
+                              color: cs.onSurfaceVariant,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -623,7 +627,7 @@ class _DemoDynCard extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: skeletonBlockColor(context),
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: _mediaRadius(context),
                   ),
                 ),
               ),
@@ -653,9 +657,9 @@ class _DemoDynActionBarState extends State<_DemoDynActionBar> {
 
   @override
   Widget build(BuildContext context) {
-    final outline = AppThemeHost.of(context).colors.outline;
+    final muted = AppThemeHost.of(context).colors.onSurfaceVariant;
     Widget item(Widget icon, String key, {bool active = false}) {
-      final color = active ? biliPink : outline;
+      final color = active ? biliPink : muted;
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -677,11 +681,11 @@ class _DemoDynActionBarState extends State<_DemoDynActionBar> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         item(
-          AppIcon(AppIcons.repost(), size: 15, color: outline),
+          AppIcon(AppIcons.repost(), size: 15, color: muted),
           'demo.dyn.${widget.seed}.repost',
         ),
         item(
-          AppIcon(AppIcons.comment(), size: 15, color: outline),
+          AppIcon(AppIcons.comment(), size: 15, color: muted),
           'demo.dyn.${widget.seed}.comment',
         ),
         MiuixPressable(
@@ -693,7 +697,7 @@ class _DemoDynActionBarState extends State<_DemoDynActionBar> {
             AppIcon(
               AppIcons.like(active: _liked),
               size: 15,
-              color: _liked ? biliPink : outline,
+              color: _liked ? biliPink : muted,
             ),
             'demo.dyn.${widget.seed}.like',
             active: _liked,
@@ -750,7 +754,7 @@ class _DynCardSkeleton extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: _mediaRadius(context),
                   ),
                 ),
               ),
@@ -868,7 +872,7 @@ class _DynVideoCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
-                            color: tokens.colors.outline,
+                            color: tokens.colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -878,25 +882,25 @@ class _DynVideoCard extends StatelessWidget {
                       children: [
                         AppIcon(AppIcons.viewCount(),
                           size: 13,
-                          color: tokens.colors.outline.withValues(alpha: 0.8),
+                          color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                         ),
                         Text(
                           NumUtils.formatNum(play),
                           style: TextStyle(
                             fontSize: 12,
-                            color: tokens.colors.outline.withValues(alpha: 0.8),
+                            color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
                         const SizedBox(width: 4),
                         AppIcon(AppIcons.danmakuCount(),
                           size: 13,
-                          color: tokens.colors.outline.withValues(alpha: 0.8),
+                          color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                         ),
                         Text(
                           NumUtils.formatNum(danmaku),
                           style: TextStyle(
                             fontSize: 12,
-                            color: tokens.colors.outline.withValues(alpha: 0.8),
+                            color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
                       ],
@@ -1007,7 +1011,7 @@ class _DynPgcCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
-                            color: tokens.colors.outline,
+                            color: tokens.colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -1017,26 +1021,26 @@ class _DynPgcCard extends StatelessWidget {
                       children: [
                         AppIcon(AppIcons.viewCount(),
                           size: 13,
-                          color: tokens.colors.outline.withValues(alpha: 0.8),
+                          color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                         ),
                         Text(
                           NumUtils.formatNum(play),
                           style: TextStyle(
                             fontSize: 12,
-                            color: tokens.colors.outline.withValues(alpha: 0.8),
+                            color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
                         if (danmaku != null) ...[
                           const SizedBox(width: 4),
                           AppIcon(AppIcons.danmakuCount(),
                             size: 13,
-                            color: tokens.colors.outline.withValues(alpha: 0.8),
+                            color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                           Text(
                             NumUtils.formatNum(danmaku),
                             style: TextStyle(
                               fontSize: 12,
-                              color: tokens.colors.outline.withValues(alpha: 0.8),
+                              color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                             ),
                           ),
                         ],
@@ -1189,7 +1193,7 @@ class _DynCard extends StatelessWidget {
                                 Text(
                                   author.pubAction!,
                                   style: tokens.text.labelSmall?.copyWith(
-                                    color: cs.outline,
+                                    color: cs.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -1199,7 +1203,7 @@ class _DynCard extends StatelessWidget {
                             Text(
                               _formatTime(item.pubTs!),
                               style: tokens.text.labelSmall?.copyWith(
-                                color: cs.outline,
+                                color: cs.onSurfaceVariant,
                               ),
                             ),
                         ],
@@ -1262,8 +1266,6 @@ class _DynCard extends StatelessWidget {
               // 底部互动行
               if (item.stat != null) ...[
                 const SizedBox(height: Style.sm),
-                const MiuixHorizontalDivider(thickness: 0.5),
-                const SizedBox(height: Style.xs),
                 DynActionBar(
                   item: item,
                   liked: liked,
@@ -1392,12 +1394,12 @@ class _DynCard extends StatelessWidget {
           _handleJumpUrl(context, pgc.jumpUrl!);
         }
       },
-      borderRadius: BorderRadius.circular(Style.radiusSm),
+      borderRadius: _mediaRadius(context),
       child: Container(
         padding: const EdgeInsets.all(Style.sm),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: _mediaRadius(context),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
         child: Row(
@@ -1443,20 +1445,20 @@ class _DynCard extends StatelessWidget {
                     Row(
                       children: [
                         if (pgc.play != null) ...[
-                          AppIcon(AppIcons.viewCount(), size: 12, color: cs.outline),
+                          AppIcon(AppIcons.viewCount(), size: 12, color: cs.onSurfaceVariant),
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(pgc.play),
-                            style: TextStyle(fontSize: 11, color: cs.outline),
+                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                           ),
                         ],
                         if (pgc.danmaku != null) ...[
                           const SizedBox(width: 6),
-                          AppIcon(AppIcons.danmakuCount(), size: 12, color: cs.outline),
+                          AppIcon(AppIcons.danmakuCount(), size: 12, color: cs.onSurfaceVariant),
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(pgc.danmaku),
-                            style: TextStyle(fontSize: 11, color: cs.outline),
+                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                           ),
                         ],
                       ],
@@ -1500,12 +1502,12 @@ class _DynCard extends StatelessWidget {
               }
             },
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(Style.radiusSm),
+              borderRadius: _mediaRadius(context),
               child: NetworkImgLayer(
                 src: item.src,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: _mediaRadius(context),
               ),
             ),
           ),
@@ -1544,12 +1546,12 @@ class _DynCard extends StatelessWidget {
                 width: itemWidth,
                 height: itemWidth,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: _mediaRadius(context),
                   child: NetworkImgLayer(
                     src: pic.src,
                     width: double.infinity,
                     height: double.infinity,
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: _mediaRadius(context),
                   ),
                 ),
               ),
@@ -1639,7 +1641,7 @@ class _DynCard extends StatelessWidget {
             children: [
               if (cover != null && cover.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: _mediaRadius(context),
                   child: SizedBox(
                     width: 110,
                     height: 75,
@@ -1647,7 +1649,7 @@ class _DynCard extends StatelessWidget {
                       src: cover,
                       width: 110,
                       height: 75,
-                      borderRadius: BorderRadius.circular(Style.radiusSm),
+                      borderRadius: _mediaRadius(context),
                     ),
                   ),
                 ),
@@ -1677,7 +1679,7 @@ class _DynCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.text.bodySmall?.copyWith(
-                          color: cs.outline,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1740,7 +1742,7 @@ class _DynCard extends StatelessWidget {
             children: [
               if (live.cover != null && live.cover!.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: _mediaRadius(context),
                   child: Stack(
                     children: [
                       SizedBox(
@@ -1750,7 +1752,7 @@ class _DynCard extends StatelessWidget {
                           src: live.cover,
                           width: 120,
                           height: 75,
-                          borderRadius: BorderRadius.circular(Style.radiusSm),
+                          borderRadius: _mediaRadius(context),
                         ),
                       ),
                       Positioned(
@@ -1804,33 +1806,41 @@ class _DynCard extends StatelessWidget {
                     Row(
                       children: [
                         if (live.descFirst != null && live.descFirst!.isNotEmpty)
-                          Container(
-                            margin: const EdgeInsets.only(right: 6),
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: cs.secondaryContainer,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                            child: Text(
-                              live.descFirst!,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: cs.onSecondaryContainer,
+                          Flexible(
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: cs.secondaryContainer,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              child: Text(
+                                live.descFirst!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: cs.onSecondaryContainer,
+                                ),
                               ),
                             ),
                           )
                         else if (live.uname != null && live.uname!.isNotEmpty)
-                          Text(
-                            live.uname!,
-                            style: tokens.text.labelSmall?.copyWith(color: cs.outline),
+                          Flexible(
+                            child: Text(
+                              live.uname!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.text.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                            ),
                           ),
                         if (live.watchedShow != null && live.watchedShow!.isNotEmpty) ...[
                           const Spacer(),
-                          AppIcon(AppIcons.eye(), size: 12, color: cs.outline),
+                          AppIcon(AppIcons.eye(), size: 12, color: cs.onSurfaceVariant),
                           const SizedBox(width: 3),
                           Text(
                             live.watchedShow!,
-                            style: tokens.text.labelSmall?.copyWith(color: cs.outline),
+                            style: tokens.text.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                           ),
                         ],
                       ],
@@ -1854,16 +1864,16 @@ class _DynCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: _mediaRadius(context),
       ),
       child: Row(
         spacing: 6,
         children: [
-          AppIcon(AppIcons.info(), size: 16, color: cs.outline),
+          AppIcon(AppIcons.info(), size: 16, color: cs.onSurfaceVariant),
           Expanded(
             child: Text(
               none.tips ?? '动态内容已失效',
-              style: TextStyle(fontSize: 12, color: cs.outline),
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
             ),
           ),
         ],
@@ -1886,12 +1896,12 @@ class _DynCard extends StatelessWidget {
           _handleJumpUrl(context, item.jumpUrl!);
         }
       },
-      borderRadius: BorderRadius.circular(Style.radiusSm),
+      borderRadius: _mediaRadius(context),
       child: Container(
         padding: const EdgeInsets.all(Style.sm),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: _mediaRadius(context),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
         child: Row(
@@ -1950,7 +1960,7 @@ class _DynCard extends StatelessWidget {
         );
       },
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: _mediaRadius(context),
         child: Stack(
           children: [
             AspectRatio(
@@ -1959,7 +1969,7 @@ class _DynCard extends StatelessWidget {
                 src: archive.cover,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: _mediaRadius(context),
               ),
             ),
             if (archive.badge != null && archive.badge!.isNotEmpty)

@@ -389,7 +389,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                   Text(
                                     author.pubAction!,
                                     style: tokens.text.labelSmall?.copyWith(
-                                      color: cs.outline,
+                                      color: cs.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -399,7 +399,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                               Text(
                                 _formatTime(item.pubTs!),
                                 style: tokens.text.labelSmall?.copyWith(
-                                  color: cs.outline,
+                                  color: cs.onSurfaceVariant,
                                 ),
                               ),
                           ],
@@ -626,7 +626,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                       member?.uname ?? 'B站用户',
                                       style: tokens.text.bodySmall?.copyWith(
                                         fontWeight: FontWeight.w600,
-                                        color: cs.outline,
+                                        color: cs.onSurfaceVariant,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -644,7 +644,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                             _formatTime(reply.ctime!),
                                             style: TextStyle(
                                               fontSize: 11,
-                                              color: cs.outline
+                                              color: cs.onSurfaceVariant
                                                   .withValues(alpha: 0.7),
                                             ),
                                           ),
@@ -654,14 +654,14 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                           AppIcon(
                                             AppIcons.like(),
                                             size: 12,
-                                            color: cs.outline,
+                                            color: cs.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 3),
                                           Text(
                                             NumUtils.formatNum(reply.like),
                                             style: TextStyle(
                                               fontSize: 11,
-                                              color: cs.outline,
+                                              color: cs.onSurfaceVariant,
                                             ),
                                           ),
                                         ],
@@ -1040,7 +1040,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.text.bodySmall?.copyWith(
-                          color: cs.outline,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1131,7 +1131,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                       isLiving ? '● 正在直播中' : '已结束',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isLiving ? AppColors.redAccent : cs.outline,
+                        color: isLiving ? AppColors.redAccent : cs.onSurfaceVariant,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
