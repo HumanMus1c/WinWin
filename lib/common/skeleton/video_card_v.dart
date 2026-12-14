@@ -16,7 +16,7 @@ class VideoCardVSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final shapes = tokens.shapes;
-    final radius = shapes.medium;
+    final radius = shapes.large;
     final blockColor = skeletonBlockColor(context);
 
     return RepaintBoundary(

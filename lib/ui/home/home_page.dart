@@ -421,7 +421,9 @@ class _HomeHeaderState extends State<_HomeHeader> {
     );
     final barContentColor = barContrast.contentColor;
 
-    final searchBg = cs.surfaceContainer.withValues(alpha: 0.5);
+    // HyperOS 搜索框：在玻璃合并栏上使用 surfaceContainerHighest 填充，保证
+    // 浅色下白卡/白栏环境中仍有可见的框体（surfaceContainer 为纯白会融进栏体）。
+    final searchBg = cs.surfaceContainerHighest.withValues(alpha: 0.8);
     final searchFg = barContentColor;
 
     final headerContent = Padding(

@@ -72,7 +72,8 @@ class VideoCardV extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = VideoCardData.from(videoItem);
     final shapes = AppThemeHost.of(context).shapes;
-    final radius = shapes.medium;
+    // 与 MiuixCard 默认圆角（16）对齐，避免封面顶角与卡片轮廓错位。
+    final radius = shapes.large;
 
     // 演示模式：卡片保留完整交互（左键进入详情 / 右键菜单），
     // 文本与封面角标换为静态占位（无云端数据）。
@@ -245,7 +246,7 @@ class VideoCardV extends StatelessWidget {
             AppIcon(
               AppIcons.profile(),
               size: appRowIconSizeInherited(context),
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
             const SizedBox(width: 3),
             Flexible(
@@ -254,7 +255,7 @@ class VideoCardV extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tokens.text.labelSmall?.copyWith(
-                  color: tokens.colors.outline,
+                  color: tokens.colors.onSurfaceVariant,
                 ),
               ),
             ),
@@ -292,7 +293,7 @@ class VideoCardV extends StatelessWidget {
                     AppIcon(
                       AppIcons.profile(),
                       size: appRowIconSizeInherited(context),
-                      color: tokens.colors.outline,
+                      color: tokens.colors.onSurfaceVariant,
                     ),
                     const SizedBox(width: 3),
                     Flexible(
@@ -302,7 +303,7 @@ class VideoCardV extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         semanticsLabel: 'UP：$ownerName',
                         style: tokens.text.labelSmall?.copyWith(
-                          color: tokens.colors.outline,
+                          color: tokens.colors.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -324,14 +325,14 @@ class VideoCardV extends StatelessWidget {
                 AppIcon(
                   AppIcons.calendar(),
                   size: 11,
-                  color: tokens.colors.outline,
+                  color: tokens.colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: 2),
                 Text(
                   publishedText,
                   maxLines: 1,
                   style: tokens.text.labelSmall?.copyWith(
-                    color: tokens.colors.outline,
+                    color: tokens.colors.onSurfaceVariant,
                     fontSize: 11,
                     height: 1.2,
                   ),

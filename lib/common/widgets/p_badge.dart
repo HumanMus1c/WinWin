@@ -250,8 +250,8 @@ class _ThemedBadge extends StatelessWidget {
         fgColor = AppColors.white;
         break;
       case PBadgeType.followed:
-        bgColor = isDark ? const Color(0xFF5D3F3F) : const Color(0xFFFFDADA);
-        fgColor = isDark ? const Color(0xFFFFDADA) : const Color(0xFF5F1212);
+        bgColor = cs.primaryContainer;
+        fgColor = cs.onPrimaryContainer;
         break;
       case PBadgeType.status:
         bgColor = cs.secondaryContainer.withValues(alpha: isDark ? 0.55 : 0.45);
@@ -262,8 +262,8 @@ class _ThemedBadge extends StatelessWidget {
         fgColor = cs.onPrimary;
         break;
       case PBadgeType.vip:
-        bgColor = const Color(0xFFFB7299);
-        fgColor = AppColors.white;
+        bgColor = cs.primary;
+        fgColor = cs.onPrimary;
         break;
       case PBadgeType.linePrimary:
         bgColor = AppColors.transparent;
@@ -272,7 +272,7 @@ class _ThemedBadge extends StatelessWidget {
         break;
       case PBadgeType.lineSecondary:
         bgColor = AppColors.transparent;
-        fgColor = cs.outline;
+        fgColor = cs.onSurfaceVariant;
         border = cs.outlineVariant;
         break;
       case PBadgeType.error:

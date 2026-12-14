@@ -150,7 +150,7 @@ class VideoCardInfoColumn extends StatelessWidget {
                             AppIcon(
                               AppIcons.profile(),
                               size: _metaIconSize,
-                              color: cs.outline,
+                              color: cs.onSurfaceVariant,
                             ),
                             const SizedBox(width: 2),
                             Flexible(
@@ -209,7 +209,7 @@ class VideoCardInfoColumn extends StatelessWidget {
 
   static TextStyle? _metaTextStyle(AppTokens tokens, AppPalette cs) =>
       tokens.text.labelSmall?.copyWith(
-        color: cs.outline,
+        color: cs.onSurfaceVariant,
         fontSize: 11,
         height: 1.2,
       );

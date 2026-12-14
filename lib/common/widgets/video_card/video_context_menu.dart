@@ -294,7 +294,7 @@ class VideoPopupMenu extends StatelessWidget {
           child: AppIcon(
             AppIcons.more(),
             size: iconSize,
-            color: cs.outline.withValues(alpha: 0.8),
+            color: cs.onSurfaceVariant.withValues(alpha: 0.8),
           ),
         ),
         onPressed: () {
