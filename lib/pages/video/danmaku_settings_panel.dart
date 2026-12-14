@@ -449,7 +449,7 @@ class _SliderRow extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.refresh(),
                       size: 15,
-                      color: AppThemeHost.of(context).colors.outline,
+                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
                     ),
                   ),
                 ),

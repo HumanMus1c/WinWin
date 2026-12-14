@@ -1998,13 +1998,12 @@ class _PlayerPanelState extends State<PlayerPanel> {
                           topLeft: Radius.circular(Style.radiusMd),
                           bottomLeft: Radius.circular(Style.radiusMd),
                         ),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                          child: Container(
+                        child: Container(
                             decoration: BoxDecoration(
-                              // 2026-11-02 反馈：背景不透明度降到 0.6（原 0xF2≈0.95），
-                              // 让底层画面经毛玻璃更自然透出。
-                              color: const Color(0x99141414),
+                              // 阶段3E：播放器覆盖层不再做毛玻璃——大面积高斯模糊会
+                              // 持续采样 D3D 视频纹理（额外 GPU 负载与掉帧风险）；
+                              // 改为高不透明度实色，0.88 保证叠在亮画面上仍可读。
+                              color: AppColors.black.withValues(alpha: 0.88),
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(Style.radiusMd),
                                 bottomLeft: Radius.circular(Style.radiusMd),
@@ -2314,7 +2313,6 @@ class _PlayerPanelState extends State<PlayerPanel> {
                               ],
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ),

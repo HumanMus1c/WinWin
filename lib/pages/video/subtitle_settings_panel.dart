@@ -142,7 +142,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
                 child: Text(
                   '当前视频暂无可用字幕',
                   style: tokens.text.bodySmall?.copyWith(
-                    color: AppThemeHost.of(context).colors.outline,
+                    color: AppThemeHost.of(context).colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -429,7 +429,7 @@ class _SliderRow extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.refresh(),
                       size: 15,
-                      color: AppThemeHost.of(context).colors.outline,
+                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
                     ),
                   ),
                 ),

@@ -1879,7 +1879,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                                       ? cs.onPrimaryContainer.withValues(
                                           alpha: 0.7,
                                         )
-                                      : cs.outline,
+                                      : cs.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -2705,7 +2705,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         child: Center(
           child: Text(
             '没有更多评论',
-            style: TextStyle(fontSize: 12, color: tokens.colors.outline),
+            style: TextStyle(fontSize: 12, color: tokens.colors.onSurfaceVariant),
           ),
         ),
       );
@@ -3058,7 +3058,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     AppIcon(
                       AppIcons.profile(),
                       size: appRowIconSize(context, 13),
-                      color: AppThemeHost.of(context).colors.outline,
+                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -3390,7 +3390,7 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
       } else {
         label = '已关注';
         icon = AppIcons.check();
-        color = cs.outline;
+        color = cs.onSurfaceVariant;
       }
     }
 
@@ -3656,7 +3656,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                             ? cs.onPrimaryContainer.withValues(
                                                 alpha: 0.7,
                                               )
-                                            : cs.outline,
+                                            : cs.onSurfaceVariant,
                                       ),
                                     ),
                                   ],

@@ -353,7 +353,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                       child: Text(
                         _enabled ? '当前视频暂无社区片段' : '开启空降助手后加载社区片段',
                         style: tokens.text.bodySmall?.copyWith(
-                          color: tokens.colors.outline,
+                          color: tokens.colors.onSurfaceVariant,
                         ),
                       ),
                     )
@@ -375,7 +375,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                   Text(
                     '片段数据来自 bsbsb.top。上报默认关闭，且每次提交都需要在此面板确认。',
                     style: tokens.text.bodySmall?.copyWith(
-                      color: tokens.colors.outline,
+                      color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -396,7 +396,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
             child: Text(
               text,
               style: tokens.text.labelMedium?.copyWith(
-                color: tokens.colors.outline,
+                color: tokens.colors.onSurfaceVariant,
               ),
             ),
           ),
@@ -525,7 +525,7 @@ class _SegmentRow extends StatelessWidget {
                       ? '社区片段'
                       : 'ID ${segment.uuid.substring(0, 8)}…',
                   style: tokens.text.labelSmall?.copyWith(
-                    color: tokens.colors.outline,
+                    color: tokens.colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -566,7 +566,7 @@ class _SwitchRow extends StatelessWidget {
               Text(
                 subtitle,
                 style: tokens.text.bodySmall?.copyWith(
-                  color: tokens.colors.outline,
+                  color: tokens.colors.onSurfaceVariant,
                 ),
               ),
             ],
