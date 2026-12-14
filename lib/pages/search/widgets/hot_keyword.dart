@@ -183,7 +183,7 @@ class _HotKeywordCell extends StatelessWidget {
             reason,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 14, height: 1.2, color: cs.outline),
+            style: TextStyle(fontSize: 14, height: 1.2, color: cs.onSurfaceVariant),
           ),
         ),
       );

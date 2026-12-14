@@ -330,7 +330,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
         ),
         GestureDetector(
           onTap: _clearHistory,
-          child: AppIcon(AppIcons.delete(), size: 18, color: tokens.colors.outline),
+          child: AppIcon(AppIcons.delete(), size: 18, color: tokens.colors.onSurfaceVariant),
         ),
       ],
     );

@@ -236,7 +236,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
     return Container(
       constraints: const BoxConstraints(maxWidth: 560),
       decoration: BoxDecoration(
-        color: tokens.colors.surface,
+        color: tokens.colors.surfaceContainer,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(Style.radiusMd),
         ),

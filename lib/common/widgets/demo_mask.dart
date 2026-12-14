@@ -283,7 +283,7 @@ class DemoVideoCard extends StatelessWidget {
                                     AppIcon(
                                       AppIcons.profile(),
                                       size: 12,
-                                      color: cs.outline,
+                                      color: cs.onSurfaceVariant,
                                     ),
                                     const SizedBox(width: 3),
                                     Text(
@@ -294,7 +294,7 @@ class DemoVideoCard extends StatelessWidget {
                                         height: 1.5,
                                         fontSize:
                                             tokens.text.labelMedium?.fontSize,
-                                        color: cs.outline,
+                                        color: cs.onSurfaceVariant,
                                       ),
                                     ),
                                   ],
@@ -405,7 +405,7 @@ class DemoVideoCardH extends StatelessWidget {
                           AppIcon(
                             AppIcons.profile(),
                             size: 12,
-                            color: cs.outline,
+                            color: cs.onSurfaceVariant,
                           ),
                           const SizedBox(width: 3),
                           Expanded(
@@ -416,7 +416,7 @@ class DemoVideoCardH extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: tokens.text.labelSmall
-                                    ?.copyWith(color: cs.outline, fontSize: 11),
+                                    ?.copyWith(color: cs.onSurfaceVariant, fontSize: 11),
                               ),
                             ),
                           ),

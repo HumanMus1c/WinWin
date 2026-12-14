@@ -40,7 +40,7 @@ class ListLoadFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = textColor ?? AppThemeHost.of(context).colors.outline;
+    final color = textColor ?? AppThemeHost.of(context).colors.onSurfaceVariant;
     Widget child;
     if (loading) {
       child = const SizedBox(

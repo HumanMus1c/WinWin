@@ -796,7 +796,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                 const SizedBox(height: 4),
                 Text(
                   detail.seasonTitle ?? detail.subtitle ?? '',
-                  style: TextStyle(fontSize: 12, color: cs.outline),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
               ],
               const SizedBox(height: 8),
@@ -817,7 +817,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                     const SizedBox(width: 6),
                     Text(
                       '(${NumUtils.formatNum(detail.rating!.count)}人评分)',
-                      style: TextStyle(fontSize: 11, color: cs.outline),
+                      style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -831,7 +831,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                 const SizedBox(height: 4),
                 Text(
                   '${NumUtils.formatNum(detail.stat!.danmakus)} 弹幕  ·  ${NumUtils.formatNum(detail.stat!.coins)} 投币',
-                  style: TextStyle(fontSize: 11, color: cs.outline),
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                 ),
               ],
             ],
@@ -933,7 +933,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           width: 42,
           child: Text(
             label,
-            style: TextStyle(fontSize: 11.5, color: cs.outline),
+            style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
           ),
         ),
         Expanded(
@@ -1114,7 +1114,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('暂无剧集数据', style: TextStyle(color: cs.outline)),
+              child: Text('暂无剧集数据', style: TextStyle(color: cs.onSurfaceVariant)),
             ),
           ),
         ),
@@ -1398,7 +1398,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                       _episodesDescending ? '倒序' : '正序',
                       style: TextStyle(
                         fontSize: 10.5,
-                        color: cs.outline,
+                        color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

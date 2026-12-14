@@ -264,7 +264,7 @@ class _DemoBangumiCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.text.labelSmall?.copyWith(
-                          color: cs.outline,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -831,7 +831,7 @@ class _MyBangumiCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.text.labelSmall?.copyWith(
-                          color: cs.outline,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1013,7 +1013,7 @@ class _PgcCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tokens.text.labelSmall?.copyWith(
-                          color: cs.outline,
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
                     ],

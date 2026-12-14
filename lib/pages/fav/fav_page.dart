@@ -376,7 +376,7 @@ class _FavFolderCard extends StatelessWidget {
                         Text(
                           '${folder.mediaCount} 个内容',
                           style: tokens.text.labelSmall?.copyWith(
-                            color: cs.outline,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -693,7 +693,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
                     Text(
                       '共 ${folder.mediaCount} 条视频 · ${folder.isPublic ? "公开" : "私密"}',
                       style: tokens.text.labelSmall?.copyWith(
-                        color: cs.outline,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -808,7 +808,7 @@ class _FavVideoCard extends StatelessWidget {
                 child: VideoCardInfoColumn(
                   title: item.title ?? '',
                   ownerName: upper?.name ?? '',
-                  titleColor: isInvalid ? cs.outline : null,
+                  titleColor: isInvalid ? cs.onSurfaceVariant : null,
                   timeText: VideoCardInfoText.publishedAt(item.pubtime),
                   onOwnerTap: (upper?.mid != null && upper!.mid! > 0)
                       ? () {

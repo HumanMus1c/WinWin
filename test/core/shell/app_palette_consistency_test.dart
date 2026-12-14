@@ -18,7 +18,9 @@ void main() {
     expect(p.secondaryContainer, miuixLightSecondaryContainer);
     expect(p.tertiary, miuixLightTertiary);
     expect(p.tertiaryContainer, miuixLightTertiaryContainer);
-    expect(p.surface, miuixLightSurface);
+    // 阶段3F：`surface` 与背景同义（页面底色），卡片面走 `surfaceContainer`。
+    expect(p.surface, miuixLightBackground);
+    expect(p.surface, p.background);
     expect(p.surfaceContainer, miuixLightSurfaceContainer);
     expect(p.surfaceContainerHighest, miuixLightSurfaceContainerHighest);
     expect(p.onSurface, miuixLightOnSurface);
@@ -39,7 +41,9 @@ void main() {
     expect(p.secondaryContainer, miuixDarkSecondaryContainer);
     expect(p.tertiary, miuixDarkTertiary);
     expect(p.tertiaryContainer, miuixDarkTertiaryContainer);
-    expect(p.surface, miuixDarkSurface);
+    // 阶段3F：深色 `surface` 与背景同义（纯黑）。
+    expect(p.surface, miuixDarkBackground);
+    expect(p.surface, p.background);
     expect(p.surfaceContainer, miuixDarkSurfaceContainer);
     expect(p.surfaceContainerHighest, miuixDarkSurfaceContainerHighest);
     expect(p.onSurface, miuixDarkOnSurface);

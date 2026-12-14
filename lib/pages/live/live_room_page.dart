@@ -1773,7 +1773,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                     Text(
                       roomIdText,
                       style:
-                          tokens.text.bodySmall?.copyWith(color: cs.outline),
+                          tokens.text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     if (areaName != null && areaName.isNotEmpty) ...[
                       const SizedBox(width: 8),
@@ -1892,7 +1892,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 const SizedBox(width: 5),
                 Text(
                   _isLiving ? '连接就绪' : '未连接',
-                  style: TextStyle(fontSize: 11, color: cs.outline),
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -1910,7 +1910,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                   ? Center(
                       child: Text(
                         _isLiving ? '弹幕加载中，等待新发言...' : '直播未开启，暂无弹幕',
-                        style: TextStyle(color: cs.outline, fontSize: 12),
+                        style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
                       ),
                     )
                   : ListView.builder(
@@ -2072,7 +2072,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 shape: BoxShape.circle,
                 color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
               ),
-              child: AppIcon(AppIcons.profile(), size: 14, color: cs.outline),
+              child: AppIcon(AppIcons.profile(), size: 14, color: cs.onSurfaceVariant),
             ),
           const SizedBox(width: 8),
           Expanded(

@@ -174,7 +174,7 @@ class CommentInputBar extends StatelessWidget {
         Style.xs,
       ),
       decoration: BoxDecoration(
-        color: tokens.colors.surface,
+        color: tokens.colors.surfaceContainer,
         borderRadius: borderRadius,
         border: borderRadius == null
             ? Border(

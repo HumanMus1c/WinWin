@@ -141,7 +141,7 @@ class _DemoReplyTileState extends State<_DemoReplyTile> {
       margin: const EdgeInsets.only(top: Style.sm),
       padding: const EdgeInsets.all(Style.md),
       decoration: BoxDecoration(
-        color: tokens.colors.surface,
+        color: tokens.colors.surfaceContainer,
         borderRadius: BorderRadius.circular(Style.mdRadius),
       ),
       child: Row(
@@ -3332,7 +3332,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppThemeHost.of(context).colors.surface,
+        color: AppThemeHost.of(context).colors.surfaceContainer,
         borderRadius: BorderRadius.circular(Style.mdRadius),
       ),
       child: child,

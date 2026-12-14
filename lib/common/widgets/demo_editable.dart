@@ -425,7 +425,7 @@ class _DemoChoiceDialog extends StatelessWidget {
                 AppIcon(
                   AppIcons.singleChoice(selected: value == current),
                   size: 18,
-                  color: value == current ? cs.primary : cs.outline,
+                  color: value == current ? cs.primary : cs.onSurfaceVariant,
                 ),
                 const SizedBox(width: 10),
                 Text(label),

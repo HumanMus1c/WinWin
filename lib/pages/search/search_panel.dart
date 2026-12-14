@@ -373,7 +373,7 @@ class _SearchPanelState extends State<SearchPanel>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 11, color: tokens.colors.outline),
+                          fontSize: 11, color: tokens.colors.onSurfaceVariant),
                     ),
                     if (item.verifyInfo != null &&
                         item.verifyInfo!.isNotEmpty)
@@ -382,7 +382,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.outline),
+                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
                       ),
                   ],
                 ),
@@ -503,7 +503,7 @@ class _SearchPanelState extends State<SearchPanel>
                     Row(
                       children: [
                         AppIcon(AppIcons.profile(),
-                            size: 13, color: tokens.colors.outline),
+                            size: 13, color: tokens.colors.onSurfaceVariant),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
@@ -511,7 +511,7 @@ class _SearchPanelState extends State<SearchPanel>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 12, color: tokens.colors.outline),
+                                fontSize: 12, color: tokens.colors.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -523,7 +523,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.outline),
+                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                   ],
@@ -602,7 +602,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.outline),
+                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -614,7 +614,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.outline),
+                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
                       ),
                     const Spacer(),
                     if (item.indexShow != null)
@@ -713,14 +713,14 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.outline),
+                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                     const Spacer(),
                     Text(
                       '${NumUtils.formatNum(item.view)}阅读 · ${NumUtils.formatNum(item.like)}喜欢',
                       style: TextStyle(
-                          fontSize: 11, color: tokens.colors.outline),
+                          fontSize: 11, color: tokens.colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -765,11 +765,11 @@ class _SearchPanelState extends State<SearchPanel>
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIcon(AppIcons.searchEmpty(),
-              size: 48, color: AppThemeHost.of(context).colors.outline),
+              size: 48, color: AppThemeHost.of(context).colors.onSurfaceVariant),
           const SizedBox(height: Style.sm),
           Text(
             '没有找到相关内容',
-            style: TextStyle(color: AppThemeHost.of(context).colors.outline),
+            style: TextStyle(color: AppThemeHost.of(context).colors.onSurfaceVariant),
           ),
         ],
       ),

@@ -214,12 +214,12 @@ class _MemberRelationPageState extends State<MemberRelationPage> {
         children: [
           AppIcon(AppIcons.people(),
             size: 48,
-            color: tokens.colors.outline,
+            color: tokens.colors.onSurfaceVariant,
           ),
           const SizedBox(height: Style.sm),
           Text(
             widget.type == RelationType.followings ? '暂无关注' : '暂无粉丝',
-            style: TextStyle(color: tokens.colors.outline),
+            style: TextStyle(color: tokens.colors.onSurfaceVariant),
           ),
           const SizedBox(height: Style.md),
           MiuixButton(onPressed: () => _load(refresh: true), child: const Text('刷新')),
@@ -302,7 +302,7 @@ class _RelationCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.text.bodySmall?.copyWith(
-                        color: tokens.colors.outline,
+                        color: tokens.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -310,7 +310,7 @@ class _RelationCard extends StatelessWidget {
               ),
               AppIcon(AppIcons.chevronForward(),
                 size: 18,
-                color: tokens.colors.outline.withValues(alpha: 0.6),
+                color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             ],
           ),

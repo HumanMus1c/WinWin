@@ -122,7 +122,7 @@ class _UserAgreementPageState extends State<UserAgreementPage> {
                     '未勾选全部条款时无法继续；选择「我不同意」将退出应用。',
                     textAlign: TextAlign.center,
                     style: tokens.text.labelSmall?.copyWith(
-                      color: cs.outline,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
                 ],

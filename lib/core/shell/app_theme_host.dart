@@ -169,7 +169,9 @@ class AppPalette {
     onSecondaryContainer: Color(0xFF191919),
     tertiary: miuixLightTertiary,
     tertiaryContainer: miuixLightTertiaryContainer,
-    surface: miuixLightSurface,
+    // 阶段3F 语义统一：`surface` = **页面底色**（与 MiuixColors.surface 同义）；
+    // 卡片/面板白面一律用 `surfaceContainer`。
+    surface: miuixLightBackground,
     // HyperOS 派生：页底与白卡之间的低层级容器
     surfaceContainerLow: Color(0xFFF8F8F8),
     surfaceContainer: miuixLightSurfaceContainer,
@@ -201,7 +203,8 @@ class AppPalette {
     onSecondaryContainer: Color(0xFFF2F2F2),
     tertiary: miuixDarkTertiary,
     tertiaryContainer: miuixDarkTertiaryContainer,
-    surface: miuixDarkSurface,
+    // 阶段3F 语义统一：`surface` = 页面底色（深色为纯黑），卡片用 surfaceContainer。
+    surface: miuixDarkBackground,
     // HyperOS 派生：纯黑页底与 #242424 卡片之间的低层级容器
     surfaceContainerLow: Color(0xFF121212),
     surfaceContainer: miuixDarkSurfaceContainer,

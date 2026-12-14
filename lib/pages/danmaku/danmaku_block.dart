@@ -309,7 +309,7 @@ class _RuleListSection extends StatelessWidget {
               ? Center(
                   child: Text(
                     '暂无${DmBlockType.values[type].label}规则',
-                    style: TextStyle(color: tokens.colors.outline),
+                    style: TextStyle(color: tokens.colors.onSurfaceVariant),
                   ),
                 )
               : ListView.builder(
@@ -335,7 +335,7 @@ class _RuleListSection extends StatelessWidget {
                           if (type == DmBlockType.uid.serverType)
                             Text('midHash', style: TextStyle(
                               fontSize: 11,
-                              color: tokens.colors.outline,
+                              color: tokens.colors.onSurfaceVariant,
                             )),
                         ],
                       ),

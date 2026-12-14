@@ -65,7 +65,7 @@ class AppEmptyState extends StatelessWidget {
                 Text(
                   subtitle!,
                   textAlign: TextAlign.center,
-                  style: tokens.text.bodySmall?.copyWith(color: cs.outline),
+                  style: tokens.text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
               if (action != null) ...[

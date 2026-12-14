@@ -1461,7 +1461,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       ),
                       sliver: DecoratedSliver(
                         decoration: BoxDecoration(
-                          color: AppThemeHost.of(context).colors.surface,
+                          color: AppThemeHost.of(context).colors.surfaceContainer,
                           borderRadius: BorderRadius.circular(_cardRadius),
                           border: Border.all(
                             color: AppThemeHost.of(context)
@@ -2517,7 +2517,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   title: 'UID',
                   builder: (context, v) => Text(
                     'UID: ${v?.round() ?? widget.mid}',
-                    style: TextStyle(fontSize: 12, color: cs.outline),
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
                 )
               else
@@ -2525,14 +2525,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   onTap: () => _copyToClipboard(widget.mid.toString(), 'UID 已复制'),
                   child: Text(
                     'UID: ${widget.mid}',
-                    style: TextStyle(fontSize: 12, color: cs.outline),
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
                 ),
               if (card?.spaceTags.isNotEmpty ?? false)
                 for (final tag in card!.spaceTags)
                   Text(
                     tag.title ?? '',
-                    style: TextStyle(fontSize: 12, color: cs.outline),
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
             ],
           ),
@@ -2570,7 +2570,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                       ),
                     ),
-                    AppIcon(AppIcons.chevronForward(), size: 16, color: cs.outline),
+                    AppIcon(AppIcons.chevronForward(), size: 16, color: cs.onSurfaceVariant),
                   ],
                 ),
               ),
@@ -2963,7 +2963,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           : '共 -- 支视频'),
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppThemeHost.of(context).colors.outline,
+                    color: AppThemeHost.of(context).colors.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),
@@ -3224,7 +3224,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     if (meta.ptime != null)
                       Text(
                         '更新于 ${DateFormatUtils.dateFormat(meta.ptime!)}',
-                        style: TextStyle(fontSize: 11, color: cs.outline),
+                        style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                       ),
                     if (meta.description?.isNotEmpty ?? false) ...[
                       const SizedBox(height: 4),
@@ -3422,7 +3422,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                               const SizedBox(width: 4),
                               Text(
                                 author!.pubAction!,
-                                style: TextStyle(fontSize: 11, color: cs.outline),
+                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                               ),
                             ],
                           ],
@@ -3430,7 +3430,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         if (item.pubTs != null)
                           Text(
                             DateFormatUtils.dateFormat(item.pubTs!),
-                            style: TextStyle(fontSize: 11, color: cs.outline),
+                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                           ),
                       ],
                     ),
@@ -3935,7 +3935,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     if (live.watchedShow?.isNotEmpty ?? false)
                       Text(
                         live.watchedShow!,
-                        style: TextStyle(fontSize: 11, color: cs.outline),
+                        style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                       ),
                   ],
                 ),
@@ -4242,7 +4242,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: tokens.colors.outline,
+                      color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -4421,7 +4421,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: tokens.colors.outline,
+                      color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -4508,7 +4508,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               ),
               child: AppIcon(AppIcons.lockOutline(),
                 size: 48,
-                color: cs.outline,
+                color: cs.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: Style.md),
@@ -4524,7 +4524,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             Text(
               '因用户隐私设置，该内容仅空间主人可见',
               style: tokens.text.bodySmall?.copyWith(
-                color: cs.outline,
+                color: cs.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),

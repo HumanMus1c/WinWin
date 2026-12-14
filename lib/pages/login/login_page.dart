@@ -859,7 +859,7 @@ class _QRLoginTabState extends State<_QRLoginTab> {
                 child: Text(
                   '剩余 ${_leftTime}s',
                   style: TextStyle(
-                    color: cs.outline,
+                    color: cs.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),

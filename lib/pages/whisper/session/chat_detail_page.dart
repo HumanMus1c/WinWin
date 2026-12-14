@@ -1131,7 +1131,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
             boxShadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
           ),
           child: MiuixFrostedSurface(
-            color: AppTopBarSurface.barColor(tokens.colors.surface),
+            color: AppTopBarSurface.barColor(tokens.colors.surfaceContainer),
             blurSigma: AppTopBarSurface.blurSigma,
             borderRadius: radius,
             outline: false,

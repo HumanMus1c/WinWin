@@ -329,7 +329,7 @@ class _ArticlePageState extends State<ArticlePage> {
                               Text(
                                 _formatTime(article.pubTime!),
                                 style: tokens.text.labelSmall?.copyWith(
-                                  color: cs.outline,
+                                  color: cs.onSurfaceVariant,
                                 ),
                               ),
                           ],
@@ -337,20 +337,20 @@ class _ArticlePageState extends State<ArticlePage> {
                       ),
                       // 阅读量与点赞数
                       if (article.viewCount != null) ...[
-                        AppIcon(AppIcons.eye(), size: 14, color: cs.outline),
+                        AppIcon(AppIcons.eye(), size: 14, color: cs.onSurfaceVariant),
                         const SizedBox(width: 3),
                         Text(
                           NumUtils.formatNum(article.viewCount),
-                          style: TextStyle(fontSize: 12, color: cs.outline),
+                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                         ),
                         const SizedBox(width: 12),
                       ],
                       if (article.likeCount != null) ...[
-                        AppIcon(AppIcons.like(), size: 14, color: cs.outline),
+                        AppIcon(AppIcons.like(), size: 14, color: cs.onSurfaceVariant),
                         const SizedBox(width: 3),
                         Text(
                           NumUtils.formatNum(article.likeCount),
-                          style: TextStyle(fontSize: 12, color: cs.outline),
+                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                         ),
                       ],
                     ],
@@ -480,7 +480,7 @@ class _ArticlePageState extends State<ArticlePage> {
                     padding: EdgeInsets.all(Style.xl),
                     child: Center(
                       child: Text('暂无评论，来发表第一条评论吧~',
-                          style: TextStyle(color: cs.outline)),
+                          style: TextStyle(color: cs.onSurfaceVariant)),
                     ),
                   ),
                 )
@@ -524,7 +524,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                     member?.uname ?? 'B站用户',
                                     style: tokens.text.bodySmall?.copyWith(
                                       fontWeight: FontWeight.w600,
-                                      color: cs.outline,
+                                      color: cs.onSurfaceVariant,
                                     ),
                                   ),
                                   const SizedBox(height: 3),
@@ -542,21 +542,21 @@ class _ArticlePageState extends State<ArticlePage> {
                                           _formatTime(reply.ctime!),
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: cs.outline.withValues(alpha: 0.7),
+                                            color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                                           ),
                                         ),
                                       const Spacer(),
                                       if (reply.like != null && reply.like! > 0) ...[
                                         AppIcon(AppIcons.like(),
                                           size: 12,
-                                          color: cs.outline,
+                                          color: cs.onSurfaceVariant,
                                         ),
                                         const SizedBox(width: 3),
                                         Text(
                                           NumUtils.formatNum(reply.like),
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: cs.outline,
+                                            color: cs.onSurfaceVariant,
                                           ),
                                         ),
                                       ],

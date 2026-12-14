@@ -912,7 +912,7 @@ class _HistoryCardState extends State<_HistoryCard> {
                       title: effectiveTitle,
                       ownerName: authorName,
                       demo: Pref.demoMode,
-                      titleColor: unavailable ? cs.outline : null,
+                      titleColor: unavailable ? cs.onSurfaceVariant : null,
                       titleDecoration: unavailable && recoveredTitle != null
                           ? TextDecoration.lineThrough
                           : null,
@@ -946,7 +946,7 @@ class _HistoryCardState extends State<_HistoryCard> {
                             child: AppIcon(
                               AppIcons.clear(),
                               size: 14,
-                              color: cs.outline,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ),

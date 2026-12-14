@@ -197,7 +197,7 @@ class _SponsorBlockSettingsState extends State<_SponsorBlockSettings> {
           child: Text(
             '自动跳过的段落类型',
             style: tokens.text.labelMedium?.copyWith(
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -239,7 +239,7 @@ class _SponsorBlockSettingsState extends State<_SponsorBlockSettings> {
           child: Text(
             '社区上报',
             style: tokens.text.labelMedium?.copyWith(
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -282,7 +282,7 @@ class _SponsorBlockSettingsState extends State<_SponsorBlockSettings> {
           child: Text(
             '段落数据来自 bsbsb.top 镜像。无段落数据或网络失败时不会影响正常播放。',
             style: tokens.text.bodySmall?.copyWith(
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
           ),
         ),

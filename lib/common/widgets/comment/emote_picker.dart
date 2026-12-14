@@ -252,8 +252,8 @@ class _OfficialEmotePickerButtonState extends State<OfficialEmotePickerButton>
             child: AppIcon(
               AppIcons.emoteEntry(),
               color: widget.enabled
-                  ? cs.outline
-                  : cs.outline.withValues(alpha: 0.4),
+                  ? cs.onSurfaceVariant
+                  : cs.onSurfaceVariant.withValues(alpha: 0.4),
               size: 20,
             ),
           ),

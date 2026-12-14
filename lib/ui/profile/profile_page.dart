@@ -281,7 +281,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
         : (displayCurExp != null && displayCurExp > 0 ? 1.0 : null);
 
     final coinLabelStyle = tokens.text.labelMedium?.copyWith(
-      color: cs.outline,
+      color: cs.onSurfaceVariant,
     );
     final coinValStyle = tokens.text.labelMedium?.copyWith(
       fontWeight: typo.titleWeight,
@@ -475,7 +475,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
               if (isLogin) ...[
                 const SizedBox(width: 8),
                 AppIcon(AppIcons.chevronForward(),
-                  color: cs.outline.withValues(alpha: 0.5),
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.5),
                   size: 22,
                 ),
               ],
@@ -619,7 +619,7 @@ class _SettingsGroup extends StatelessWidget {
     // NormalItem.getTrailing 的签名已随 B2-t 迁移为 AppTokens。
     Widget trailingChevron(AppTokens tokens) => AppIcon(AppIcons.chevronForward(),
           size: 14,
-          color: tokens.colors.outline,
+          color: tokens.colors.onSurfaceVariant,
         );
 
     return Column(

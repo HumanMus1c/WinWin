@@ -782,7 +782,7 @@ class _LiveCard extends StatelessWidget {
                         children: [
                           AppIcon(AppIcons.profile(),
                             size: 12,
-                            color: cs.outline,
+                            color: cs.onSurfaceVariant,
                           ),
                           const SizedBox(width: 2),
                           Expanded(
@@ -791,7 +791,7 @@ class _LiveCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: tokens.text.labelSmall?.copyWith(
-                                color: cs.outline,
+                                color: cs.onSurfaceVariant,
                               ),
                             ),
                           ),

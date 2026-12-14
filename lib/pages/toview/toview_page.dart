@@ -710,7 +710,7 @@ class _ToviewCard extends StatelessWidget {
                                 child: AppIcon(
                                   AppIcons.clear(),
                                   size: 14,
-                                  color: cs.outline,
+                                  color: cs.onSurfaceVariant,
                                 ),
                               ),
                             ),

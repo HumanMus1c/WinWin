@@ -185,7 +185,7 @@ class _DownloadPageState extends State<DownloadPage> {
                         AppSelectableText(
                           '存放路径：$_cachePath',
                           style: tokens.text.bodySmall?.copyWith(
-                            color: cs.outline,
+                            color: cs.onSurfaceVariant,
                           ),
                           maxLines: 2,
                         ),

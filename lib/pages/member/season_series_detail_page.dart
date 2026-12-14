@@ -198,7 +198,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                                 widget.description!,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11, color: cs.outline),
+                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                               ),
                             ],
                           ],
@@ -357,17 +357,17 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                       ),
                       Row(
                         children: [
-                          AppIcon(AppIcons.viewCount(), size: 12, color: cs.outline),
+                          AppIcon(AppIcons.viewCount(), size: 12, color: cs.onSurfaceVariant),
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(item.play),
-                            style: TextStyle(fontSize: 11, color: cs.outline),
+                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                           ),
                           if (item.pubdate != null) ...[
                             const Spacer(),
                             Text(
                               DateFormatUtils.dateFormat(item.pubdate!),
-                              style: TextStyle(fontSize: 10, color: cs.outline),
+                              style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
                             ),
                           ],
                         ],

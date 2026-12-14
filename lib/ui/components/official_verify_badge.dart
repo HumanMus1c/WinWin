@@ -190,7 +190,7 @@ class OfficialVerifyAvatarBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: tokens.colors.surface,
+          color: tokens.colors.surfaceContainer,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,

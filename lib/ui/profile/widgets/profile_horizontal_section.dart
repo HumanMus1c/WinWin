@@ -68,7 +68,7 @@ class ProfileSectionHeader extends StatelessWidget {
                     const SizedBox(width: 4),
                     AppIcon(AppIcons.chevronForward(),
                       size: 14,
-                      color: cs.outline,
+                      color: cs.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -269,7 +269,7 @@ class ProfileEmptyCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconTheme(
-                  data: IconThemeData(size: 28, color: cs.outline),
+                  data: IconThemeData(size: 28, color: cs.onSurfaceVariant),
                   child: icon,
                 ),
                 const SizedBox(width: 12),
@@ -388,7 +388,7 @@ class ProfileFavFolderCard extends StatelessWidget {
             Text(
               '共$count条视频 · ${isPublic ? '公开' : '私密'}',
               style: tokens.text.labelSmall?.copyWith(
-                color: cs.outline,
+                color: cs.onSurfaceVariant,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -497,7 +497,7 @@ class ProfileVideoCard extends StatelessWidget {
             Text(
               subtitle ?? author ?? '',
               style: tokens.text.labelSmall?.copyWith(
-                color: cs.outline,
+                color: cs.onSurfaceVariant,
                 fontSize: 10.5,
               ),
               maxLines: 1,

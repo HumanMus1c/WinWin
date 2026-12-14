@@ -1471,7 +1471,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                 const SizedBox(height: 2),
                                 Text(
                                   ep.formattedDuration,
-                                  style: TextStyle(fontSize: 10.5, color: cs.outline),
+                                  style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
                                 ),
                               ],
                             ],
@@ -2041,7 +2041,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             '没有更多评论',
             style: TextStyle(
               fontSize: 12,
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -2082,7 +2082,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppThemeHost.of(context).colors.surface,
+        color: AppThemeHost.of(context).colors.surfaceContainer,
         borderRadius: BorderRadius.circular(Style.mdRadius),
         border: Border.all(
           color: AppThemeHost.of(context).colors.outlineVariant.withValues(alpha: 0.2),
@@ -2279,7 +2279,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                             ),
                           ),
                           const SizedBox(width: 4),
-                          AppIcon(AppIcons.chevronForward(), size: 16, color: cs.outline),
+                          AppIcon(AppIcons.chevronForward(), size: 16, color: cs.onSurfaceVariant),
                         ],
                       ),
                       const SizedBox(height: 2),
