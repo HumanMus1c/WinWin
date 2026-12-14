@@ -18,42 +18,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart' show MiuixGlassRendering;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:winwin/core/bootstrap.dart';
-import 'package:winwin/core/storage/storage_pref.dart';
-import 'package:winwin/main.dart' show WinWinApp;
 import 'package:winwin/pages/search/search_page.dart';
-import 'package:winwin/pages/setting/appearance_notifier.dart';
-import 'package:winwin/pages/setting/theme_notifier.dart';
-import 'package:winwin/theme/app_font_notifier.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 import 'package:winwin/ui/home/home_page.dart';
 import 'package:winwin/ui/main_layout.dart';
 
-/// 轮询直到 [condition] 成立；超时不抛异常，由调用方断言实际值。
-Future<bool> _pumpUntil(
-  WidgetTester tester,
-  bool Function() condition, {
-  Duration timeout = const Duration(seconds: 60),
-}) async {
-  final deadline = DateTime.now().add(timeout);
-  while (DateTime.now().isBefore(deadline)) {
-    if (condition()) return true;
-    await tester.pump(const Duration(milliseconds: 50));
-  }
-  return condition();
-}
-
-/// 真实启动链（bootstrap + 根组件），跳过窗口/托盘/诊断计时器。
-Future<void> _bootRealApp() async {
-  await ensureBootstrap();
-  ThemeNotifier.instance.refresh();
-  AppFontNotifier.instance.refresh();
-  AppearanceNotifier.refresh();
-  AppMaterialNotifier.refresh();
-  Pref.refreshDemoMode();
-  runApp(const WinWinApp());
-}
+import '../support/real_app.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -61,9 +32,9 @@ void main() {
   testWidgets('阶段3A：壳层/玻璃/首页 + Ctrl+K 搜索往返', (tester) async {
     final stopwatch = Stopwatch()..start();
 
-    await _bootRealApp();
+    await bootRealApp(advancedMaterial: true);
 
-    final shellReady = await _pumpUntil(
+    final shellReady = await pumpUntil(
       tester,
       () => find.byType(MainLayout).evaluate().isNotEmpty,
       timeout: const Duration(seconds: 90),
@@ -77,7 +48,7 @@ void main() {
         'nav=${find.byType(AppNavRail).evaluate().isNotEmpty ? 'rail' : 'capsule'}');
 
     // 玻璃着色器：Windows 端必须 6/6 且无加载错误（真实 GPU 路径）。
-    final glassReady = await _pumpUntil(
+    final glassReady = await pumpUntil(
       tester,
       () => MiuixGlassRendering.loadedPrograms.length == 6,
       timeout: const Duration(seconds: 30),
@@ -97,7 +68,7 @@ void main() {
         'advancedMaterial=${AppMaterialNotifier.advanced.value}');
 
     // 首页挂载（网络内容不参与断言，避免用例受服务端波动影响）。
-    final homeReady = await _pumpUntil(
+    final homeReady = await pumpUntil(
       tester,
       () => find.byType(HomePage).evaluate().isNotEmpty,
       timeout: const Duration(seconds: 30),
@@ -110,7 +81,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.keyK);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
 
-    final searchOpened = await _pumpUntil(
+    final searchOpened = await pumpUntil(
       tester,
       () => find.byType(SearchPage).evaluate().isNotEmpty,
       timeout: const Duration(seconds: 15),
@@ -128,7 +99,7 @@ void main() {
     );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    final searchClosed = await _pumpUntil(
+    final searchClosed = await pumpUntil(
       tester,
       () => find.byType(SearchPage).evaluate().isEmpty,
       timeout: const Duration(seconds: 15),

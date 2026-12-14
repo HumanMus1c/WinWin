@@ -10,9 +10,11 @@
 # 用法：
 #   pwsh -File tool/acceptance.ps1 -Stage 3a
 #   pwsh -File tool/acceptance.ps1 -Stage 3a -SkipIntegration
+#   pwsh -File tool/acceptance.ps1 -Stage 0 -SkipHeadless   # 补测历史阶段（仅有实机用例）
 param(
     [Parameter(Mandatory = $true)][string]$Stage,
-    [switch]$SkipIntegration
+    [switch]$SkipIntegration,
+    [switch]$SkipHeadless
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,11 +30,15 @@ dart analyze
 if ($LASTEXITCODE -ne 0) { throw 'dart analyze 失败' }
 
 # ② 无头验收 -------------------------------------------------------------
-$headless = @(Get-ChildItem "test/acceptance/stage$Stage*_test.dart" -ErrorAction SilentlyContinue)
-if ($headless.Count -eq 0) { throw "缺少无头验收用例：test/acceptance/stage$Stage*_test.dart" }
-Write-Host "-- ② 无头验收：$($headless.Count) 个文件 --" -ForegroundColor Yellow
-flutter test @($headless | ForEach-Object { $_.FullName })
-if ($LASTEXITCODE -ne 0) { throw '无头验收失败' }
+if ($SkipHeadless) {
+    Write-Host '-- ② 无头验收：按参数跳过（补测阶段） --' -ForegroundColor DarkYellow
+} else {
+    $headless = @(Get-ChildItem "test/acceptance/stage$Stage*_test.dart" -ErrorAction SilentlyContinue)
+    if ($headless.Count -eq 0) { throw "缺少无头验收用例：test/acceptance/stage$Stage*_test.dart" }
+    Write-Host "-- ② 无头验收：$($headless.Count) 个文件 --" -ForegroundColor Yellow
+    flutter test @($headless | ForEach-Object { $_.FullName })
+    if ($LASTEXITCODE -ne 0) { throw '无头验收失败' }
+}
 
 # ③ 实机验收 -------------------------------------------------------------
 if (-not $SkipIntegration) {
