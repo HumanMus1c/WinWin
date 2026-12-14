@@ -37,7 +37,7 @@ class SelectDialog<T> extends StatelessWidget {
     final cs = tokens.colors;
     final titleMedium = tokens.text.titleMedium;
     final subtitleStyle = tokens.text.labelSmall?.copyWith(
-      color: cs.outline,
+      color: cs.onSurfaceVariant,
     );
 
     return MiuixDialogShell(

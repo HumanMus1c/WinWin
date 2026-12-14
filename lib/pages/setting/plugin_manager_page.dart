@@ -235,7 +235,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                   '插件用于扩展应用能力：自动跳过赞助段落、过滤推荐内容、净化弹幕等。'
                   '规则插件只包含声明式 JSON，不执行外部代码；安装后可在列表中随时停用或删除。',
                   style: AppThemeHost.of(context).text.bodySmall?.copyWith(
-                        color: AppThemeHost.of(context).colors.outline,
+                        color: AppThemeHost.of(context).colors.onSurfaceVariant,
                       ),
                 ),
               ),
@@ -421,7 +421,9 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
               Text(
                 '规则插件只包含声明式 JSON，不执行外部代码。',
                 style: AppThemeHost.of(dialogContext).text.bodySmall?.copyWith(
-                      color: AppThemeHost.of(dialogContext).colors.outline,
+                      color: AppThemeHost.of(dialogContext)
+                          .colors
+                          .onSurfaceVariant,
                     ),
               ),
             ],
@@ -460,7 +462,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: tokens.text.labelMedium?.copyWith(
-          color: tokens.colors.outline,
+          color: tokens.colors.onSurfaceVariant,
         ),
       ),
     );

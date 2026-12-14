@@ -61,7 +61,7 @@ class _NormalItemState extends State<NormalItem> {
         ? MiuixBasicComponentDefaults.titleColor(context)
         : MiuixBasicComponentColors(
             color: customTitleColor,
-            disabledColor: tokens.colors.outline,
+            disabledColor: tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
           );
 
     return MiuixBasicComponent(
@@ -80,7 +80,7 @@ class _NormalItemState extends State<NormalItem> {
               data: IconThemeData(
                 color: widget.enabled
                     ? tokens.colors.primary
-                    : tokens.colors.outline,
+                    : tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
                 // 与行标题同口径：MiuixBasicComponent 标题字号（headline1）。
                 size: appRowIconSize(context),
               ),

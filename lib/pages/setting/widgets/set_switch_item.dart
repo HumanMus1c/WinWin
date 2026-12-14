@@ -84,7 +84,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final subTitleStyle = tokens.text.labelMedium?.copyWith(
-      color: tokens.colors.outline,
+      color: tokens.colors.onSurfaceVariant,
     );
 
     final miuixSwitchBtn = AppSwitch(
@@ -122,7 +122,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
                         style: widget.titleStyle ??
                             tokens.text.bodyLarge?.copyWith(
                               color: widget.onTap != null && !val
-                                  ? tokens.colors.outline
+                                  ? tokens.colors.onSurfaceVariant
                                   : null,
                             ),
                       ),
@@ -164,7 +164,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
                   height: 25,
                   child: MiuixVerticalDivider(
                     thickness: 1,
-                    color: tokens.colors.outline.withValues(alpha: 0.3),
+                    color: tokens.colors.outlineVariant.withValues(alpha: 0.6),
                   ),
                 ),
                 Padding(
@@ -186,7 +186,8 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
               ? null
               : MiuixBasicComponentColors(
                   color: customTitleColor,
-                  disabledColor: tokens.colors.outline,
+                  disabledColor:
+                      tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
                 ),
           startAction: widget.leading == null
               ? null

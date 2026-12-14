@@ -412,7 +412,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
           Text(
             subtitle,
             style: AppThemeHost.of(context).text.labelSmall?.copyWith(
-                  color: AppThemeHost.of(context).colors.outline,
+                  color: AppThemeHost.of(context).colors.onSurfaceVariant,
                 ),
           ),
         ],

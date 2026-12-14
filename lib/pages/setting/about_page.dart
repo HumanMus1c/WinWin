@@ -74,7 +74,7 @@ class AboutPage extends StatelessWidget {
           AppSelectableText(
             'PiliPlus + BiliPai',
             style: tokens.text.bodySmall?.copyWith(
-              color: tokens.colors.outline,
+              color: tokens.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: Style.sm),
@@ -83,7 +83,7 @@ class AboutPage extends StatelessWidget {
             builder: (context, snapshot) => AppSelectableText(
               _formatVersion(snapshot.data),
               style: tokens.text.bodySmall?.copyWith(
-                color: tokens.colors.outline,
+                color: tokens.colors.onSurfaceVariant,
               ),
             ),
           ),

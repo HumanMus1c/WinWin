@@ -236,7 +236,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: tokens.text.labelMedium?.copyWith(
-          color: tokens.colors.outline,
+          color: tokens.colors.onSurfaceVariant,
         ),
       ),
     );
