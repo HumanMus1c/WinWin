@@ -498,7 +498,7 @@ class ProfileVideoCard extends StatelessWidget {
               subtitle ?? author ?? '',
               style: tokens.text.labelSmall?.copyWith(
                 color: cs.onSurfaceVariant,
-                fontSize: 10.5,
+                fontSize: 11,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

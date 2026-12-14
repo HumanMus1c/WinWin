@@ -1874,7 +1874,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                               Text(
                                 DurationUtils.formatDuration(page.duration),
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   color: selected
                                       ? cs.onPrimaryContainer.withValues(
                                           alpha: 0.7,
@@ -2035,7 +2035,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.text.titleSmall?.copyWith(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2280,7 +2280,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     ReplyContentView(
                       content: reply.content,
                       textStyle: tokens.text.bodyMedium?.copyWith(
-                        fontSize: 14.5,
+                        fontSize: 15,
                         height: 1.55,
                         color: tokens.colors.onSurface,
                       ),
@@ -2494,7 +2494,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                         child: const Text(
                           'UP',
                           style: TextStyle(
-                            fontSize: 8.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.w600,
                             color: biliPink,
                             height: 1.1,
@@ -2515,7 +2515,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                         child: Text(
                           'LV$lvl',
                           style: TextStyle(
-                            fontSize: 8.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.bold,
                             color: tokens.colors.onSurfaceVariant,
                             height: 1.1,
@@ -2540,7 +2540,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             child: ReplyContentView(
               content: sub.content,
               textStyle: tokens.text.bodyMedium?.copyWith(
-                fontSize: 13.5,
+                fontSize: 14,
                 height: 1.5,
                 color: tokens.colors.onSurface,
               ),
@@ -2586,7 +2586,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     child: const Text(
                       'UP主觉得很赞',
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 10,
                         color: biliPink,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
@@ -3071,12 +3071,12 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                   ],
                 ),
               ),
-              MiuixButton(onPressed: () {}, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 12.5)), const SizedBox(width: 6), Text(
+              MiuixButton(onPressed: () {}, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 13)), const SizedBox(width: 6), Text(
                   DemoOverrides.count('demo.followbtn.$bvid', min: 0, max: 1) ==
                           1
                       ? '已关注'
                       : '关注',
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: 13),
                 )])),
             ],
           ),
@@ -3179,7 +3179,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
               const Expanded(
                 child: Skeleton(child: SkeletonLine(width: 100, height: 14)),
               ),
-              MiuixButton(onPressed: null, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 12.5)), const SizedBox(width: 6), const Text('关注', style: TextStyle(fontSize: 12.5))])),
+              MiuixButton(onPressed: null, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 13)), const SizedBox(width: 6), const Text('关注', style: TextStyle(fontSize: 13))])),
             ],
           ),
           const SizedBox(
@@ -3410,10 +3410,10 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
                     color: color ?? cs.primary,
                   ),
                 )
-              : AppIcon(icon, size: appRowIconSize(context, 12.5), color: color), const SizedBox(width: 6), Text(
+              : AppIcon(icon, size: appRowIconSize(context, 13), color: color), const SizedBox(width: 6), Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 13,
               color: color,
               fontWeight: widget.isFollowed
                   ? FontWeight.w600
@@ -3635,7 +3635,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 12.5,
+                                          fontSize: 13,
                                           fontWeight: selected
                                               ? FontWeight.w600
                                               : FontWeight.normal,
@@ -3651,7 +3651,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                         page.duration,
                                       ),
                                       style: TextStyle(
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         color: selected
                                             ? cs.onPrimaryContainer.withValues(
                                                 alpha: 0.7,

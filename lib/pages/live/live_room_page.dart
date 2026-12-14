@@ -1972,7 +1972,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             child: Text(
               '$medalName ${item.medalLevel ?? 1}',
               style: TextStyle(
-                fontSize: 9.5,
+                fontSize: 10,
                 color: medalColor,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
@@ -2002,7 +2002,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             child: Text(
               'UL $userLevel',
               style: TextStyle(
-                fontSize: 9.5,
+                fontSize: 10,
                 color: cs.onSecondaryContainer,
                 fontWeight: FontWeight.w600,
                 height: 1.1,

@@ -933,14 +933,14 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           width: 42,
           child: Text(
             label,
-            style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
           ),
         ),
         Expanded(
           child: AppSelectableText(
             value,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 12,
               color: cs.onSurfaceVariant,
               height: 1.35,
             ),
@@ -966,7 +966,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           detail.evaluate,
           maxLines: _descExpanded ? null : 4,
           style: TextStyle(
-            fontSize: 12.5,
+            fontSize: 13,
             color: cs.onSurfaceVariant,
             height: 1.5,
           ),
@@ -981,7 +981,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
               child: Text(
                 _descExpanded ? '收起简介' : '展开全部简介',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: cs.primary,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1397,7 +1397,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                     child: Text(
                       _episodesDescending ? '倒序' : '正序',
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1494,7 +1494,7 @@ class _FollowButtonState extends State<_FollowButton> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   color: color,
                   fontWeight:
                       widget.isFollowed ? FontWeight.w600 : FontWeight.normal,

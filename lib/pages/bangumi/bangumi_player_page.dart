@@ -1462,7 +1462,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
                                   color: isCurrent ? cs.primary : cs.onSurface,
                                 ),
@@ -1471,7 +1471,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                 const SizedBox(height: 2),
                                 Text(
                                   ep.formattedDuration,
-                                  style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
+                                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                                 ),
                               ],
                             ],
@@ -1683,7 +1683,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                     ReplyContentView(
                       content: reply.content,
                       textStyle: tokens.text.bodyMedium?.copyWith(
-                        fontSize: 14.5,
+                        fontSize: 15,
                         height: 1.55,
                         color: tokens.colors.onSurface,
                       ),
@@ -1887,7 +1887,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                         child: Text(
                           'LV$lvl',
                           style: TextStyle(
-                            fontSize: 8.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.bold,
                             color: tokens.colors.onSurfaceVariant,
                             height: 1.1,
@@ -1912,7 +1912,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             child: ReplyContentView(
               content: sub.content,
               textStyle: tokens.text.bodyMedium?.copyWith(
-                fontSize: 13.5,
+                fontSize: 14,
                 height: 1.5,
                 color: tokens.colors.onSurface,
               ),
@@ -1958,7 +1958,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                     child: const Text(
                       'UP主觉得很赞',
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 10,
                         color: biliPink,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
@@ -2273,7 +2273,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: tokens.text.titleSmall?.copyWith(
-                                fontSize: 14.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -2374,7 +2374,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
           if (_descExpanded && (hasActors || hasStaff)) ...[
             const SizedBox(height: Style.lg, child: Center(child: MiuixHorizontalDivider())),
             if (hasActors) ...[
-              const Text('声优 / 演员', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+              const Text('声优 / 演员', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               AppSelectableText(
                 widget.detail.actors,
@@ -2383,7 +2383,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
               const SizedBox(height: Style.sm),
             ],
             if (hasStaff) ...[
-              const Text('制作人员', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+              const Text('制作人员', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               AppSelectableText(
                 widget.detail.staff,
@@ -2413,7 +2413,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             ),
             child: Text(
               tag,
-              style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
             ),
           );
         }).toList(),

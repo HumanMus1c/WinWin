@@ -9,13 +9,17 @@ class Style {
   static const double xl = 24;
   static const double xxl = 32;
 
-  // Radius
-  static const double radiusXs = 4;
+  // Radius —— 阶段4C 起与 AppShapes.miuix 同一阶梯（6/12/14/16/23/32）：
+  //   radiusXs → tiny(6)      radiusSm → tiny(6)
+  //   radiusMd → small(12)    radiusLg → medium(14)
+  //   radiusXl → extraLarge(23)   radiusFloating → floating(32)
+  // 验收 `stage4c_os4_test.dart` 锁定两侧数值一致，防新代码引入阶梯外圆角。
+  static const double radiusXs = 6;
   static const double radiusSm = 6;
   static const double radiusMd = 12;
   static const double radiusLg = 14;
-  static const double radiusXl = 20;
-  static const double radiusFloating = 28;
+  static const double radiusXl = 23;
+  static const double radiusFloating = 32;
   static const double radiusFull = 100;
 
   // Card aspect ratio (BiliPai default: 4:3)

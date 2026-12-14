@@ -65,7 +65,7 @@ const Duration _kDrawerReverseDuration = Duration(milliseconds: 50);
 /// 按钮内部文字下半截发虚/发白）。改由字体自然行高排版即消除；芯片几何
 /// 用的最小高度另见 [_kLabelHeightFactor]。
 const TextStyle _kLabelLargeM3 = TextStyle(
-  fontSize: 14.0,
+  fontSize: 14,
   fontWeight: FontWeight.w500,
   letterSpacing: 0.1,
   decoration: TextDecoration.none,

@@ -154,7 +154,7 @@ class OfficialVerifyBadge extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 10.0,
+            fontSize: 10,
             height: 1.2,
             fontWeight: FontWeight.w600,
             color: contentColor,
