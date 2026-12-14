@@ -149,6 +149,7 @@ class AppShell extends StatelessWidget {
       builder: (BuildContext context, Widget? child) {
         final Widget routed = AppSearchShortcutScope(
           navigatorKey: navigatorKey,
+          observer: escapeObserver,
           child: AppEscapeScope(
             navigatorKey: navigatorKey,
             observer: escapeObserver,

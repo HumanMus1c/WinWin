@@ -3,7 +3,8 @@ import 'dart:async' show unawaited;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/input/app_escape_scope.dart' show isTextInputFocused;
+import 'package:winwin/core/input/app_escape_scope.dart'
+    show AppEscapeNavigatorObserver, isTextInputFocused;
 import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/pages/search/search_page.dart';
@@ -42,10 +43,15 @@ class AppSearchShortcutScope extends StatefulWidget {
   const AppSearchShortcutScope({
     super.key,
     required this.navigatorKey,
+    required this.observer,
     required this.child,
   });
 
   final GlobalKey<NavigatorState> navigatorKey;
+
+  /// 路由栈观察器：弹层（对话框/菜单等）在最上层时让出 Ctrl+K。
+  final AppEscapeNavigatorObserver observer;
+
   final Widget child;
 
   @override
@@ -71,6 +77,7 @@ class _AppSearchShortcutScopeState extends State<AppSearchShortcutScope> {
     if (event.logicalKey != LogicalKeyboardKey.keyK) return false;
     if (!HardwareKeyboard.instance.isControlPressed) return false;
     if (isTextInputFocused()) return false;
+    if (widget.observer.hasPopupOnTop) return false;
     final navigator = widget.navigatorKey.currentState;
     if (navigator == null) return false;
     AppLogger.w('Coverage', 'Ctrl+K open search');
