@@ -30,7 +30,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 
 /// 个人页 — 布局参照 PiliPlus `MinePage`，控件美术单轨 Miuix（阶段5d-L4-2）。

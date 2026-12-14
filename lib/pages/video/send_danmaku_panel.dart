@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';

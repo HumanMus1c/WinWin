@@ -12,7 +12,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/common/widgets/miuix_context_menu.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 

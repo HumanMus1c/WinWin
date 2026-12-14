@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixCard;
+import 'package:teak_ui/teak_ui.dart' show MiuixCard;
 import 'package:flutter/widgets.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/theme/app_shapes.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/list_load_footer.dart';

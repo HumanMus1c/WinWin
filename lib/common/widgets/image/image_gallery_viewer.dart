@@ -9,7 +9,7 @@ import 'package:flutter/gestures.dart'
         PointerDeviceKind,
         PointerScrollEvent,
         PointerSignalEvent;
-import 'package:flutter_miuix/miuix.dart' show MiuixBasicComponent, MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixIconButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';

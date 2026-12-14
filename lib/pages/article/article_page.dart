@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixButton;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show cupertinoDesktopTextSelectionHandleControls;
 import 'package:flutter/widgets.dart';

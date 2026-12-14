@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show MiuixButtonDefaults, MiuixTextButton;
 
 import 'package:winwin/core/app_messenger.dart';

@@ -1,5 +1,5 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';

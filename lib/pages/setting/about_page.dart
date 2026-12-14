@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixHorizontalDivider, MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton;
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 

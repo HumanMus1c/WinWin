@@ -1,6 +1,6 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show MiuixPressable, MiuixPressFeedbackType;
 
 import 'package:winwin/common/skeleton/skeleton.dart';

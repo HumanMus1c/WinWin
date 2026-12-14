@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show
         MiuixBasicComponent,
         MiuixIconButton,

@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixBasicComponent, MiuixHorizontalDivider, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixHorizontalDivider, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_chip.dart';

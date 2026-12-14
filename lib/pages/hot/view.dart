@@ -17,7 +17,7 @@ import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// 热门视频页（移植自 PiliPlus `HotPage`）。
 ///

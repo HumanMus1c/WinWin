@@ -1,6 +1,6 @@
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/theme/app_typography.dart';
 

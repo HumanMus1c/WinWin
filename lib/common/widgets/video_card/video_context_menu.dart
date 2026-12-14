@@ -2,7 +2,7 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixTextButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixTextButton, MiuixButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_chip.dart';

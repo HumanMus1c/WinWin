@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/common/widgets/app_chip.dart';
 import 'package:winwin/common/widgets/miuix_dialog_shell.dart';

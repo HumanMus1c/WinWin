@@ -7,10 +7,9 @@
 //
 // 运行：flutter test integration_test/acceptance/stage0_backfill_test.dart -d windows
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixGlassRendering;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:teak_ui/teak_ui.dart';
+import 'package:teak_ui/teak_ui.dart' show MiuixGlassRendering, TeakPalette;
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/main_layout.dart';
 

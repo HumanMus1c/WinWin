@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
 
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';

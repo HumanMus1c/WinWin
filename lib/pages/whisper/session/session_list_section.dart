@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show
         MiuixCard,
         MiuixCardColors,

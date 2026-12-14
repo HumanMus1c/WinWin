@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixMotion, MiuixScaffold;
+import 'package:teak_ui/teak_ui.dart' show MiuixMotion, MiuixScaffold;
 // 过渡期依赖（B7 摘除 material_ui 时替换为 miuix 表面容器）：
 // 骨架必须提供 Material 祖先，见下方 [_AppScaffoldState] 注释。
 

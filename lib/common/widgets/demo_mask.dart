@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/skeleton/skeleton.dart';

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 下拉刷新（B7-c5 刷新体系批）：零 `material_ui` 依赖的**自绘紧凑指示环**。

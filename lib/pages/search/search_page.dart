@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
 
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';

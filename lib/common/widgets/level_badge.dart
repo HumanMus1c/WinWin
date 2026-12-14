@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/level_icon.dart';

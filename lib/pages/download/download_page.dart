@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixIconButton, MiuixTextButton, MiuixButton, MiuixButtonColors;
+import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixIconButton, MiuixTextButton, MiuixButton, MiuixButtonColors;
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 

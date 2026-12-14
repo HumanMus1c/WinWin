@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// 桌面悬停提示（Miuix 视觉；浮层生命周期由框架托管）。
 ///

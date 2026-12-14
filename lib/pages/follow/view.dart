@@ -20,7 +20,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// 关注动态视频流页（移植自 PiliPlus 关注动态流）。
 ///

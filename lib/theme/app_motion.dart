@@ -1,5 +1,5 @@
 import 'package:flutter/animation.dart';
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show MiuixSpringDefaults, MiuixSpringEngine;
 
 /// 全局动效 Token（HyperOS 迁移阶段 1 收口）。

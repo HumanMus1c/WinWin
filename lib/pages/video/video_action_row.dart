@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_colors.dart';

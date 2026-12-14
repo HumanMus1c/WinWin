@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';

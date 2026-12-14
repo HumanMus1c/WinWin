@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixFloatingActionButton, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixFloatingActionButton, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter_miuix/miuix.dart' show MiuixBasicComponent, MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/ui/components/app_tab_view.dart';

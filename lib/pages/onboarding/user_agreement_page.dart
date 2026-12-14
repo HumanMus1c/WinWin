@@ -1,6 +1,6 @@
 import 'dart:io' show exit;
 
-import 'package:flutter_miuix/miuix.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixButton, MiuixCheckbox;
+import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixButton, MiuixCheckbox;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/ui/components/app_components.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixMotion;
+import 'package:teak_ui/teak_ui.dart' show MiuixMotion;
 
 import 'package:winwin/core/perf/transition_probe.dart';
 import 'package:winwin/theme/app_motion.dart';

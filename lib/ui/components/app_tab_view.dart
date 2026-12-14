@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart'
     show GestureBinding, PointerSignalEvent, PointerScrollEvent;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart'
+import 'package:teak_ui/teak_ui.dart'
     show MiuixTabRow, MiuixTabRowColors, MiuixTabRowDefaults, MiuixTheme;
 
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
