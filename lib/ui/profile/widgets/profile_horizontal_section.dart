@@ -175,6 +175,11 @@ class ProfileCardSkeleton extends StatelessWidget {
     final cs = tokens.colors;
     final shapes = tokens.shapes;
     final radius = shapes.medium;
+    // 阶段4D：骨架内容高度随宿主高度收缩（120/165/180 三种调用）。
+    // 垂直可用 = height − ListView 上下内距 12；文字占位固定 40，
+    // 封面取剩余空间但不超过 16:9 的 90dp，避免紧凑高度下溢出。
+    final coverHeight = (height - 52).clamp(48.0, 90.0);
+    final coverWidth = coverHeight * 16 / 9;
 
     return SizedBox(
       height: height,
@@ -193,8 +198,8 @@ class ProfileCardSkeleton extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.all(radius),
                   child: Container(
-                    width: 160,
-                    height: 160 * 9 / 16,
+                    width: coverWidth,
+                    height: coverHeight,
                     color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
                   ),
                 ),
