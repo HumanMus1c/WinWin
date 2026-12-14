@@ -2,7 +2,7 @@
 //
 // 断言口径（D2-A 语义不变量）：
 //   ① 动态页/动态组件范围内禁止把 `outline` 当文本/图标色；
-//   ② 动态卡片通栏不使用分割线（`MiuixHorizontalDivider`）；
+//   ② 动态范围（列表与详情）不使用分割线（`MiuixHorizontalDivider`）；
 //   ③ 动态图片圆角统一取 `shapes.small`（12），不再散落 `Style.radiusSm`；
 //   ④ 互动条（转发/评论/点赞）未激活态颜色 == `onSurfaceVariant`。
 import 'dart:io';
@@ -52,12 +52,20 @@ void main() {
       );
     });
 
-    test('动态卡片通栏不使用分割线', () {
-      final source = File('lib/pages/dynamics/view.dart').readAsStringSync();
+    test('动态范围（列表与详情）不使用分割线', () {
+      final offenders = <String>[];
+      for (final dir in _stageScope) {
+        for (final entity in Directory(dir).listSync(recursive: true)) {
+          if (entity is! File || !entity.path.endsWith('.dart')) continue;
+          if (entity.readAsStringSync().contains('MiuixHorizontalDivider(')) {
+            offenders.add(_rel(entity));
+          }
+        }
+      }
       expect(
-        source.contains('MiuixHorizontalDivider('),
-        isFalse,
-        reason: 'HyperOS 动态卡片以间距分组，不使用通栏分割线',
+        offenders,
+        isEmpty,
+        reason: 'HyperOS 动态页以间距分组，不使用通栏分割线：$offenders',
       );
     });
 

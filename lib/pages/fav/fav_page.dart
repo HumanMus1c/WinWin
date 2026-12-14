@@ -5,6 +5,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/list_load_footer.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
@@ -648,7 +649,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
             children: [
               if (folder.cover.isNotEmpty)
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: NetworkImgLayer(
                     src: folder.cover,
                     width: 110,

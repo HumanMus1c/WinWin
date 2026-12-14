@@ -1,6 +1,8 @@
 import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_shapes.dart';
+
 import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
 import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
@@ -345,7 +347,7 @@ class _SubtitleOptionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
               color: biliPink.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(Style.radiusXs),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
             ),
             child: Text(
               badge!,

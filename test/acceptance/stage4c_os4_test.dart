@@ -10,7 +10,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/theme/style.dart';
 
 void main() {
   group('阶段4C·图标语义层', () {
@@ -63,13 +62,17 @@ void main() {
       expect(AppShapes.miuix.floating.x, 32);
     });
 
-    test('旧 Style.radius* 与 AppShapes 同阶梯', () {
-      expect(Style.radiusXs, AppShapes.miuix.tiny.x);
-      expect(Style.radiusSm, AppShapes.miuix.tiny.x);
-      expect(Style.radiusMd, AppShapes.miuix.small.x);
-      expect(Style.radiusLg, AppShapes.miuix.medium.x);
-      expect(Style.radiusXl, AppShapes.miuix.extraLarge.x);
-      expect(Style.radiusFloating, AppShapes.miuix.floating.x);
+    test('旧 Style.radius* 副本已退役（零残留）', () {
+      // 阶段4D：旧常量已删除，新代码一律取 AppShapes.miuix。
+      final offenders = <String>[];
+      for (final entity in Directory('lib').listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final text = entity.readAsStringSync();
+        if (RegExp(r'Style\.radius\w+').hasMatch(text)) {
+          offenders.add(entity.path.replaceAll('\\', '/'));
+        }
+      }
+      expect(offenders, isEmpty, reason: '仍引用旧圆角常量：$offenders');
     });
   });
 }

@@ -7,6 +7,7 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:fvp/mdk.dart' as mdk;
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
@@ -1041,7 +1042,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       return AspectRatio(
         aspectRatio: 16 / 9,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           child: DemoPlayerChrome(seed: widget.roomId),
         ),
       );
@@ -1051,7 +1052,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.black,
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           boxShadow: [
             BoxShadow(
               color: AppColors.black.withValues(alpha: 0.35),
@@ -1731,7 +1732,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cs.surface.withValues(alpha: 0.50),
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.2),
           width: 0.5,
@@ -1857,7 +1858,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface.withValues(alpha: 0.50),
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: 0.2),
           width: 0.5,

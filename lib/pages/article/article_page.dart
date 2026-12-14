@@ -2,6 +2,8 @@ import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButt
 import 'package:cupertino_ui/cupertino_ui.dart'
     show cupertinoDesktopTextSelectionHandleControls;
 import 'package:flutter/widgets.dart';
+
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:flutter/services.dart';
 
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
@@ -265,7 +267,7 @@ class _ArticlePageState extends State<ArticlePage> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: Style.lg),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Style.radiusMd),
+                      borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
                       child: AspectRatio(
                         aspectRatio: 16 / 9,
                         child: NetworkImgLayer(
@@ -404,7 +406,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                 cursor: SystemMouseCursors.click,
                                 child: ClipRRect(
                                   borderRadius:
-                                      BorderRadius.circular(Style.radiusSm),
+                                      BorderRadius.circular(AppShapes.miuix.tiny.x),
                                   child: ConstrainedBox(
                                     constraints: const BoxConstraints(
                                       maxHeight: 520,

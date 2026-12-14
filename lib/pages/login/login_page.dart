@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/core/account/account.dart';
 import 'package:winwin/core/account/account_service.dart';
@@ -829,7 +830,7 @@ class _QRLoginTabState extends State<_QRLoginTab> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(Style.radiusMd),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
                 ),
                 child: Image.network(
                   'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${Uri.encodeComponent(_qrUrl!)}',

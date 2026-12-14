@@ -5,6 +5,7 @@ import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
@@ -150,7 +151,7 @@ class _CoinPopup extends StatelessWidget {
     return MiuixPressable(
       feedbackType: MiuixPressFeedbackType.sink,
       sinkAmount: 0.96,
-      borderRadius: BorderRadius.circular(Style.radiusMd),
+      borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       onPressed: () => onPick(count),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: Style.md),
@@ -158,7 +159,7 @@ class _CoinPopup extends StatelessWidget {
           color: selected
               ? biliPink.withValues(alpha: 0.12)
               : AppColors.transparent,
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           border: Border.all(
             color: selected ? biliPink : cs.outlineVariant,
             width: selected ? 1.5 : 1,

@@ -9,18 +9,9 @@ class Style {
   static const double xl = 24;
   static const double xxl = 32;
 
-  // Radius —— 阶段4C 起与 AppShapes.miuix 同一阶梯（6/12/14/16/23/32）：
-  //   radiusXs → tiny(6)      radiusSm → tiny(6)
-  //   radiusMd → small(12)    radiusLg → medium(14)
-  //   radiusXl → extraLarge(23)   radiusFloating → floating(32)
-  // 验收 `stage4c_os4_test.dart` 锁定两侧数值一致，防新代码引入阶梯外圆角。
-  static const double radiusXs = 6;
-  static const double radiusSm = 6;
-  static const double radiusMd = 12;
-  static const double radiusLg = 14;
-  static const double radiusXl = 23;
-  static const double radiusFloating = 32;
-  static const double radiusFull = 100;
+  // Radius —— 阶段4D 起统一由 `AppShapes.miuix`（6/12/14/16/23/32）提供：
+  // 旧圆角常量（Xs/Sm/Md/Lg/Xl/Floating/Full）已全部迁移到
+  // `AppShapes.miuix.*.x`，此处不再保留副本，避免双源漂移。
 
   // Card aspect ratio (BiliPai default: 4:3)
   static const double cardAspectRatio = 4 / 3;
@@ -34,11 +25,9 @@ class Style {
 
   // Bottom bar
   static const double bottomBarHeight = 60;
-  static const double bottomBarRadius = 28;
 
   // Layout tokens (PiliPlus-compatible)
   static const double safeSpace = 12;
   static const double cardSpace = 8;
-  static const double mdRadius = 12;
   static const double aspectRatio = 16 / 10;
 }

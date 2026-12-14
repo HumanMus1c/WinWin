@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:get/get.dart';
 import 'package:winwin/common/widgets/app_scroll_bar.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
@@ -199,7 +201,7 @@ class _RcmdPageState extends State<RcmdPage>
               padding: const EdgeInsets.all(Style.md),
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(Style.radiusLg),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.medium.x),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

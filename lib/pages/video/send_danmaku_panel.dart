@@ -3,6 +3,7 @@ import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/core/account/accounts.dart';
@@ -237,8 +238,8 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
       constraints: const BoxConstraints(maxWidth: 560),
       decoration: BoxDecoration(
         color: tokens.colors.surfaceContainer,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppShapes.miuix.small.x),
         ),
       ),
       child: Padding(
@@ -272,7 +273,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
               decoration: BoxDecoration(
                 color: tokens.colors.surfaceContainerHighest
                     .withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
               alignment: Alignment.centerLeft,
               child: AppCapsuleTextField(

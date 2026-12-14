@@ -3,6 +3,7 @@ import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressabl
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
@@ -140,7 +141,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                   padding: const EdgeInsets.all(Style.md),
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(Style.radiusMd),
+                    borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
                     border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
                   ),
                   child: Row(
@@ -148,7 +149,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                     children: [
                       if (widget.cover?.isNotEmpty ?? false) ...[
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(Style.radiusSm),
+                          borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                           child: CachedNetworkImage(
                             imageUrl: ImageUtils.thumbnailUrl(widget.cover,
                                 width: 110, height: 70),
@@ -277,7 +278,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2)),
         ),
       ),
@@ -292,7 +293,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                     builder: (_) => VideoDetailPage(bvid: bvid, cover: item.pic),
                   ),
                 ),
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
         child: Padding(
           padding: const EdgeInsets.all(Style.sm),
           child: Row(
@@ -315,7 +316,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
               const SizedBox(width: 4),
               // 封面
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusXs),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: Stack(
                   children: [
                     SizedBox(
@@ -325,7 +326,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                         src: item.pic,
                         width: 110,
                         height: 68,
-                        borderRadius: BorderRadius.circular(Style.radiusXs),
+                        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                       ),
                     ),
                     if ((item.duration ?? 0) > 0)

@@ -9,6 +9,7 @@ import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/core/demo/demo_player_presets.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
@@ -993,18 +994,18 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () {}, // 吸收点击，防止触发外部遮罩 dismiss。
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(Style.radiusMd),
-                    bottomLeft: Radius.circular(Style.radiusMd),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(AppShapes.miuix.small.x),
+                    bottomLeft: Radius.circular(AppShapes.miuix.small.x),
                   ),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                     child: Container(
                       decoration: BoxDecoration(
                         color: const Color(0xF2141414),
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(Style.radiusMd),
-                          bottomLeft: Radius.circular(Style.radiusMd),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(AppShapes.miuix.small.x),
+                          bottomLeft: Radius.circular(AppShapes.miuix.small.x),
                         ),
                         border: Border(
                           left: BorderSide(
@@ -1093,7 +1094,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                                       _pos = chapter.start;
                                       _chapterPanelOpen = false;
                                     }),
-                                    borderRadius: Style.radiusSm,
+                                    borderRadius: AppShapes.miuix.tiny.x,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: Style.sm,
                                       vertical: Style.sm,
@@ -1186,14 +1187,14 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
   }) {
     return GlassCapsule(
       key: key,
-      borderRadius: Style.radiusFull,
+      borderRadius: AppShapes.miuix.pill.x,
       blur: 8,
       padding: EdgeInsets.zero,
       backgroundColor: background,
       borderColor: borderColor,
       child: HoverContainer(
         onTap: onTap ?? () {},
-        borderRadius: Style.radiusFull,
+        borderRadius: AppShapes.miuix.pill.x,
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         hoverColor: AppColors.white.withValues(alpha: 0.12),
         child: child,

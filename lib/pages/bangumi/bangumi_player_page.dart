@@ -10,6 +10,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/comment/comment_action_pill.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/comment/reply_content_view.dart';
@@ -1387,7 +1388,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                 decoration: ShapeDecoration(
                   color: isCurrent ? cs.primaryContainer.withValues(alpha: 0.5) : cs.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                     side: BorderSide(
                       color: isCurrent ? cs.primary : cs.outlineVariant.withValues(alpha: 0.4),
                       width: isCurrent ? 1.5 : 1,
@@ -1397,7 +1398,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                 child: MiuixPressable(
                   feedbackType: MiuixPressFeedbackType.sink,
                   sinkAmount: 0.98,
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   onPressed: () => _switchEpisode(ep),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
@@ -1773,7 +1774,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
               decoration: BoxDecoration(
                 color: tokens.colors.surfaceContainerHighest
                     .withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(Style.radiusMd),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2083,7 +2084,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
       padding: padding,
       decoration: BoxDecoration(
         color: AppThemeHost.of(context).colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(Style.mdRadius),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         border: Border.all(
           color: AppThemeHost.of(context).colors.outlineVariant.withValues(alpha: 0.2),
         ),
@@ -2249,7 +2250,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
               GestureDetector(
                 onTap: _goToDetailPage,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: NetworkImgLayer(
                     src: widget.detail.cover,
                     width: 44,
@@ -2350,7 +2351,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             feedbackType: MiuixPressFeedbackType.sink,
             sinkAmount: 0.98,
             onPressed: desc.isEmpty ? null : () => setState(() => _descExpanded = !_descExpanded),
-            borderRadius: BorderRadius.circular(Style.radiusSm),
+            borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
             child: Text(
               desc.isEmpty ? '暂无简介' : desc,
               maxLines: _descExpanded ? null : 3,
@@ -2409,7 +2410,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(Style.radiusLg),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.medium.x),
             ),
             child: Text(
               tag,

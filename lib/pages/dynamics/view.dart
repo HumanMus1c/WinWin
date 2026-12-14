@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/skeleton/video_card_v.dart';
 import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
@@ -1309,13 +1310,13 @@ class _DynCard extends StatelessWidget {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(Style.radiusMd),
+      borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(Style.md),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
         child: Column(
@@ -1406,7 +1407,7 @@ class _DynCard extends StatelessWidget {
           children: [
             if (cover != null && cover.isNotEmpty) ...[
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusXs),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: SizedBox(
                   width: 90,
                   height: 60,
@@ -1416,7 +1417,7 @@ class _DynCard extends StatelessWidget {
                         src: cover,
                         width: 90,
                         height: 60,
-                        borderRadius: BorderRadius.circular(Style.radiusXs),
+                        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                       ),
                       if (pgc.badge != null && pgc.badge!.isNotEmpty)
                         Positioned(
@@ -1609,7 +1610,7 @@ class _DynCard extends StatelessWidget {
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -1704,7 +1705,7 @@ class _DynCard extends StatelessWidget {
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -1734,7 +1735,7 @@ class _DynCard extends StatelessWidget {
             _handleJumpUrl(context, live.jumpUrl!);
           }
         },
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         child: Padding(
           padding: const EdgeInsets.all(Style.md),
           child: Row(
@@ -1908,12 +1909,12 @@ class _DynCard extends StatelessWidget {
           children: [
             if (item.cover != null && item.cover!.isNotEmpty)
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusXs),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: NetworkImgLayer(
                   src: item.cover,
                   width: 36,
                   height: 36,
-                  borderRadius: BorderRadius.circular(Style.radiusXs),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 ),
               ),
             const SizedBox(width: Style.sm),

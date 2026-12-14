@@ -6,6 +6,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/list_load_footer.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/video_card/video_card_h.dart';
 import 'package:winwin/core/app_messenger.dart';
@@ -444,7 +445,7 @@ class _SearchPanelState extends State<SearchPanel>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: SizedBox(
                   width: 144,
                   height: 144 * 9 / 16,
@@ -561,7 +562,7 @@ class _SearchPanelState extends State<SearchPanel>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: SizedBox(
                   width: 80,
                   height: 114,
@@ -675,7 +676,7 @@ class _SearchPanelState extends State<SearchPanel>
             children: [
               if (hasImg) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: SizedBox(
                     width: 120,
                     height: 94,

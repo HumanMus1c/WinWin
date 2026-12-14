@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
@@ -710,7 +711,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   vertical: Style.md,
                 ),
                 backgroundColor: AppColors.black.withValues(alpha: 0.55),
-                borderRadius: Style.radiusSm,
+                borderRadius: AppShapes.miuix.tiny.x,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -758,7 +759,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   vertical: Style.md,
                 ),
                 backgroundColor: AppColors.black.withValues(alpha: 0.55),
-                borderRadius: Style.radiusSm,
+                borderRadius: AppShapes.miuix.tiny.x,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -805,7 +806,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   vertical: Style.md,
                 ),
                 backgroundColor: AppColors.black.withValues(alpha: 0.55),
-                borderRadius: Style.radiusSm,
+                borderRadius: AppShapes.miuix.tiny.x,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1558,7 +1559,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
   Widget _buildDanmakuChip() {
     final enabled = Pref.enableShowDanmaku;
     return GlassCapsule(
-      borderRadius: Style.radiusFull,
+      borderRadius: AppShapes.miuix.pill.x,
       blur: 8,
       padding: EdgeInsets.zero,
       backgroundColor: enabled
@@ -1569,7 +1570,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
           : AppColors.white.withValues(alpha: 0.15),
       child: HoverContainer(
         onTap: _toggleDanmaku,
-        borderRadius: Style.radiusFull,
+        borderRadius: AppShapes.miuix.pill.x,
         padding: const EdgeInsets.symmetric(
           horizontal: 9,
           vertical: 5,
@@ -1612,7 +1613,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
       builder: (context, _) {
         final isActive = c.subtitle.current != null;
         return GlassCapsule(
-          borderRadius: Style.radiusFull,
+          borderRadius: AppShapes.miuix.pill.x,
           blur: 8,
           padding: EdgeInsets.zero,
           backgroundColor: isActive
@@ -1629,7 +1630,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 fullscreen: widget.fullscreen || widget.inAppFullscreen,
               ),
             ),
-            borderRadius: Style.radiusFull,
+            borderRadius: AppShapes.miuix.pill.x,
             padding: const EdgeInsets.symmetric(
               horizontal: 9,
               vertical: 5,
@@ -1799,7 +1800,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ),
               decoration: BoxDecoration(
                 color: AppColors.black.withValues(alpha: bgOpacity),
-                borderRadius: BorderRadius.circular(Style.radiusXs),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
               child: Text(
                 text,
@@ -1887,7 +1888,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
         ? curChapter.title
         : '章节';
     return GlassCapsule(
-      borderRadius: Style.radiusFull,
+      borderRadius: AppShapes.miuix.pill.x,
       blur: 8,
       padding: EdgeInsets.zero,
       backgroundColor: isOpen
@@ -1901,7 +1902,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
           _setChapterPanelOpen(!_chapterPanelOpen);
           _onPointerActivity();
         },
-        borderRadius: Style.radiusFull,
+        borderRadius: AppShapes.miuix.pill.x,
         padding: const EdgeInsets.symmetric(
           horizontal: 9,
           vertical: 5,
@@ -1994,9 +1995,9 @@ class _PlayerPanelState extends State<PlayerPanel> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () {}, // 吸收点击，防止触发外部遮罩 dismiss
                       child: ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(Style.radiusMd),
-                          bottomLeft: Radius.circular(Style.radiusMd),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(AppShapes.miuix.small.x),
+                          bottomLeft: Radius.circular(AppShapes.miuix.small.x),
                         ),
                         child: Container(
                             decoration: BoxDecoration(
@@ -2004,9 +2005,9 @@ class _PlayerPanelState extends State<PlayerPanel> {
                               // 持续采样 D3D 视频纹理（额外 GPU 负载与掉帧风险）；
                               // 改为高不透明度实色，0.88 保证叠在亮画面上仍可读。
                               color: AppColors.black.withValues(alpha: 0.88),
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(Style.radiusMd),
-                                bottomLeft: Radius.circular(Style.radiusMd),
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(AppShapes.miuix.small.x),
+                                bottomLeft: Radius.circular(AppShapes.miuix.small.x),
                               ),
                               border: Border(
                                 left: BorderSide(
@@ -2131,7 +2132,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                                   ),
                                                 );
                                               },
-                                              borderRadius: Style.radiusSm,
+                                              borderRadius: AppShapes.miuix.tiny.x,
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal:

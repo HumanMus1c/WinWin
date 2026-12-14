@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
+
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
@@ -21,7 +22,7 @@ import 'package:winwin/theme/style.dart';
 ///   `chrome.containerRadius`(=20)，末置一条 α0 的 0.5px 描边（不显示边框）。
 /// - 消息中心 `_buildFrostedHeader`：`MiuixFrostedSurface`（硬编码底
 ///   `0xFF262626`/`0xFFEAEAEA` × `kMiuixSurfaceAlpha`0.85 + 模糊 16 + 圆角
-///   `Style.radiusMd`12）。
+///   `AppShapes.miuix.small.x`12）。
 ///
 /// 后者底色**不随主题 `surface` 走**（写死的灰），亮度/色相都与整页背景面
 /// 不一致，实机观感与首页顶栏不和谐（CVO 反馈「消息中心顶栏背景模糊的颜色与

@@ -31,6 +31,8 @@ logs/
 .idea/
 *.iml
 .vscode/
+# Trae 工作区（Agent 计划草稿 / 构建与提交日志，非项目内容）
+/.trae/
 
 # OS
 .DS_Store

@@ -1,7 +1,7 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
+
 import 'package:winwin/core/storage/storage_pref.dart';
-import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 
@@ -19,7 +19,8 @@ class NetworkImgLayer extends StatelessWidget {
     required this.width,
     required this.height,
     this.type = 'default',
-    this.borderRadius = const BorderRadius.all(Radius.circular(Style.radiusMd)),
+    // 默认参数必须是常量；12 = AppShapes.miuix.small（媒体圆角）。
+    this.borderRadius = const BorderRadius.all(Radius.circular(12)),
     this.fit = BoxFit.cover,
     this.fadeInDuration = const Duration(milliseconds: 50),
     this.fadeOutDuration = Duration.zero,

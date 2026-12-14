@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:winwin/common/widgets/miuix_context_menu.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/comment/reply_content_view.dart';
 import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
@@ -519,13 +520,8 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                     ),
                   ),
 
-                // 分割线
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: Style.md),
-                    child: MiuixHorizontalDivider(thickness: 1),
-                  ),
-                ),
+                // 区块留白（HyperOS 以间距分组，不用通栏分割线）
+                const SliverToBoxAdapter(child: SizedBox(height: Style.sm)),
 
                 // 评论区标题
                 SliverToBoxAdapter(
@@ -667,8 +663,6 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                         ],
                                       ],
                                     ),
-                                    const SizedBox(height: 6),
-                                    const MiuixHorizontalDivider(thickness: 0.3),
                                   ],
                                 ),
                               ),
@@ -714,7 +708,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             child: AspectRatio(
               aspectRatio: aspect,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: NetworkImgLayer(
                   src: item.src,
                   width: double.infinity,
@@ -759,7 +753,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                   width: itemWidth,
                   height: itemWidth,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                     child: NetworkImgLayer(
                       src: pic.src,
                       width: double.infinity,
@@ -824,7 +818,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
           child: Stack(
             children: [
               AspectRatio(
@@ -922,19 +916,19 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
           _handleJumpUrl(context, pgc.jumpUrl!);
         }
       },
-      borderRadius: BorderRadius.circular(Style.radiusSm),
+      borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
       child: Container(
         padding: const EdgeInsets.all(Style.sm),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
         child: Row(
           children: [
             if (cover != null && cover.isNotEmpty) ...[
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusXs),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: SizedBox(
                   width: 100,
                   height: 65,
@@ -978,7 +972,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -1001,14 +995,14 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             );
           }
         },
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         child: Padding(
           padding: const EdgeInsets.all(Style.md),
           child: Row(
             children: [
               if (cover != null && cover.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: SizedBox(
                     width: 110,
                     height: 75,
@@ -1064,7 +1058,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -1094,14 +1088,14 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             _handleJumpUrl(context, live.jumpUrl!);
           }
         },
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         child: Padding(
           padding: const EdgeInsets.all(Style.md),
           child: Row(
             children: [
               if (live.cover != null && live.cover!.isNotEmpty) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: SizedBox(
                     width: 120,
                     height: 75,
@@ -1156,7 +1150,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
       padding: const EdgeInsets.all(Style.md),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
       ),
       child: Column(

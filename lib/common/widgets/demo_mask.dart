@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_shapes.dart';
+
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
@@ -172,7 +174,7 @@ class DemoVideoCard extends StatelessWidget {
           feedbackType: MiuixPressFeedbackType.sink,
           sinkAmount: 0.98,
           onPressed: onTap,
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -181,12 +183,12 @@ class DemoVideoCard extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: SkeletonBox(
                         width: double.infinity,
                         height: double.infinity,
                         borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(Style.radiusMd),
+                          top: Radius.circular(AppShapes.miuix.small.x),
                         ),
                       ),
                     ),
@@ -344,14 +346,14 @@ class DemoVideoCardH extends StatelessWidget {
           feedbackType: MiuixPressFeedbackType.sink,
           sinkAmount: 0.98,
           onPressed: onTap,
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusMd),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
                   child: SizedBox(
                     width: 140,
                     height: 140 * 9 / 16,

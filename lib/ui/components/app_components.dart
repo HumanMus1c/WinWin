@@ -534,7 +534,7 @@ class AppCapsuleTextField extends StatefulWidget {
     this.hintStyle,
     this.fillColor,
     this.insideMargin,
-    this.cornerRadius = Style.radiusFull,
+    this.cornerRadius,
     this.borderColor,
   });
 
@@ -571,7 +571,7 @@ class AppCapsuleTextField extends StatefulWidget {
   /// 内边距；默认紧凑（水平 [Style.md] / 垂直 [Style.sm]）。
   final EdgeInsets? insideMargin;
 
-  final double cornerRadius;
+  final double? cornerRadius;
 
   /// 聚焦边框色；默认主题 primary；透明档可传透明关闭。
   final Color? borderColor;
@@ -635,7 +635,7 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
       textStyle: widget.textStyle,
-      cornerRadius: widget.cornerRadius,
+      cornerRadius: widget.cornerRadius ?? AppShapes.miuix.pill.x,
       insideMargin: margin,
       colors: MiuixTextFieldColors(
         backgroundColor: widget.fillColor ??

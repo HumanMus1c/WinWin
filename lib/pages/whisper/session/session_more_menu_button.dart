@@ -1,6 +1,8 @@
 import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_shapes.dart';
+
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/common/widgets/miuix_context_menu.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
@@ -169,7 +171,7 @@ class SessionMoreMenuButton extends StatelessWidget {
           // 与左侧时间标记留出安全间距，避免长文本（"XX天前"）贴到按钮。
           padding: const EdgeInsets.only(left: Style.sm),
           child: HoverContainer(
-            borderRadius: Style.radiusSm,
+            borderRadius: AppShapes.miuix.tiny.x,
             padding: const EdgeInsets.all(Style.xs),
             child: AppTooltip(
               message: '更多选项',

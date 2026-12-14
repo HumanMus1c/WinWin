@@ -45,7 +45,7 @@
 - 构建全部完成后，**自动启动本轮最后一次成功构建的产物**（debug 或 release 的 `winwin.exe`），供用户直接实机验证。
 
 ## 核心规则 6：文档纪律（改动与文档同批闭环）
-- 每次代码改动必须同步落实到文档：新建/追补复盘（现象/定因/方案/验证/提交回滚五要素 + 遗留与踩坑 + 总结）+ `docs/MD3库级退役进度追踪-2026-10-07.md` 进度表回填，与代码**同批提交推送**，不拖欠。
+- 每次代码改动必须同步落实到文档：新建/追补复盘（现象/定因/方案/验证/提交回滚五要素 + 遗留与踩坑 + 总结）+ `docs/HyperOS迁移进度追踪-2026-12-13.md` 进度表回填（MD3 归档线仍保留 `docs/MD3库级退役进度追踪-2026-10-07.md`），与代码**同批提交推送**，不拖欠。
 - **复盘缺档即视为任务未闭环**。
 
 ## 项目概况与环境要点
@@ -54,10 +54,12 @@
 - **Git 提交信息**：经 UTF-8 临时文件 + `git commit -F` 写入（PowerShell 5.1 管道会破坏中文）；`git push` 偶发 443 超时，重试即可。
 - **UI 图标约定（B6-2 起）**：全库裸 `Icon(Icons.)` 已归零；新增/修改一律使用 `AppIcon(AppIcons.语义方法())`；语义方法为运行时映射，**不能加 `const`**。
 
-## MD3 退役进度与中断点（2026-10-09 23:45 快照 · 过渡信息）
-- 主线：MD3 `material_ui` 全库退役 → `flutter_miuix`（ChuxinNeko/flutter_miuix）。段位：L0/B1~B5 ✅ → B6-1~B6-2e ✅ → **B6-2f 进行中** → B6-3 InkWell/IconButton → B6-4 Card/ListTile → B6-5 Divider/Material → B6-6 Colors→Token → B7 摘除依赖封板；B1b 测试宿主统一暂缓。
-- 闸门指标：`lib` 内 `import material_ui` 文件数 **133**（起始 137，B7 前归零）。
-- **中断点**：B6-2f（35 处直参转语义）已完成约 33 处但**未提交（工作区 18 文件）**；剩 2 处：`lib/pages/follow/view.dart:270`、`lib/pages/pgc/view.dart:602`（`AppIcon(Icons.login)`）；未跑 analyze/test/双编译。
-- 进度与复盘细节以 `docs/MD3库级退役进度追踪-2026-10-07.md` 及 `docs/B6-2*.md` 为准。
+## HyperOS 迁移进度与当前基线（2026-12-14 封板）
+- 主线：前端 UI/UX 从 Miuix 通用观感迁往 bdFun 式 HyperOS 4；`flutter_miuix` 经 `teak_ui` barrel 过渡共存（lib 零直连）。
+- 阶段 0–4 全部 ✅：依赖共存 → Token 收口 → 双形态壳层 → 高频页 5 面 + 语义统一 → 收尾与发布；3A–4D 验收门禁全绿，发布清单已封板。
+- 闸门现状：`lib` 直连 `flutter_miuix` 0 文件、`material_ui` 0 文件、`outline` 前景色 0 处、裸 `Icon(Icons.*)` 0 处、旧 `Style.radius*` 0 处；全量无头测试通过；Windows debug/release 双编译通过。
+- 每阶段验收一条命令：`pwsh -File tool/acceptance.ps1 -Stage <x>`（静态 → 无头 → 实机 → 会话日志）。
+- 刻意保留 / 后续立项：`colors.dart` 34 个 `miuixLight*/miuixDark*` 常量镜像、`AppThemeHost` 115 文件 Token 收敛、硬编码色逐页甄别、字号 Token 化、`flutter_miuix` 物理移除；逐条理由见 `docs/HyperOS迁移遗留项清理与处置表-2026-12-14.md`。
+- 进度与细节以 `docs/HyperOS迁移进度追踪-2026-12-13.md` 为准；MD3 退役归档见 `docs/MD3库级退役进度追踪-2026-10-07.md`。
 
 

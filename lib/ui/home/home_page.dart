@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
+
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:teak_ui/teak_ui.dart' show MiuixIconButton;
 
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
@@ -601,7 +603,7 @@ class _HomeHeaderState extends State<_HomeHeader> {
       child: Container(
         decoration: BoxDecoration(
           color: searchBg,
-          borderRadius: BorderRadius.circular(Style.radiusFull),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.pill.x),
         ),
         padding: const EdgeInsets.only(left: _kSearchRowInset),
         child: Row(

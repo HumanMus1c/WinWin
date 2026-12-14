@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/image_gallery_viewer.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/core/emote/emote_store.dart';
@@ -272,7 +274,7 @@ class _PictureCellBox extends StatelessWidget {
               src: pic.imgSrc,
               width: width,
               height: height,
-              borderRadius: BorderRadius.circular(Style.radiusSm),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
             ),
           ),
           if (icon != null && icon.isNotEmpty)

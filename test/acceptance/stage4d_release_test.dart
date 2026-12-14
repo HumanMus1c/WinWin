@@ -13,7 +13,6 @@ import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/profile/widgets/profile_horizontal_section.dart';
 
 import '../support/app_test_host.dart';
@@ -98,7 +97,7 @@ void main() {
   });
 
   group('4D·圆角阶梯', () {
-    test('AppShapes.miuix 与 Style.radius* 同阶梯', () {
+    test('AppShapes.miuix 阶梯锁定，旧 Style.radius* 零残留', () {
       expect(AppShapes.miuix.tiny.x, 6);
       expect(AppShapes.miuix.small.x, 12);
       expect(AppShapes.miuix.medium.x, 14);
@@ -106,12 +105,11 @@ void main() {
       expect(AppShapes.miuix.extraLarge.x, 23);
       expect(AppShapes.miuix.floating.x, 32);
 
-      expect(Style.radiusXs, AppShapes.miuix.tiny.x);
-      expect(Style.radiusSm, AppShapes.miuix.tiny.x);
-      expect(Style.radiusMd, AppShapes.miuix.small.x);
-      expect(Style.radiusLg, AppShapes.miuix.medium.x);
-      expect(Style.radiusXl, AppShapes.miuix.extraLarge.x);
-      expect(Style.radiusFloating, AppShapes.miuix.floating.x);
+      final offenders = _dartFiles()
+          .where((f) => RegExp(r'Style\.radius\w+').hasMatch(f.readAsStringSync()))
+          .map(_rel)
+          .toList();
+      expect(offenders, isEmpty, reason: '旧圆角常量仍有引用：$offenders');
     });
   });
 

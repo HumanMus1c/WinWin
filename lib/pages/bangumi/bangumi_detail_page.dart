@@ -10,6 +10,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/follow_cancel_menu.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/core/account/accounts.dart';
 import 'package:winwin/core/account/login_guard.dart';
@@ -547,7 +548,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
             height: 220,
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(Style.radiusMd),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
             ),
           ),
           const SizedBox(width: 20),
@@ -745,7 +746,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
       children: [
         // 3:4 海报封面
         ClipRRect(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           child: SizedBox(
             width: 130,
             height: 173,
@@ -1189,13 +1190,13 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           feedbackType: MiuixPressFeedbackType.sink,
           sinkAmount: 0.98,
           key: isLastWatched ? _lastWatchedKey : null,
-          borderRadius: BorderRadius.circular(Style.radiusSm),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
           onPressed: () => _openPlayer(detail, ep),
           child: Container(
             width: customWidth,
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(Style.radiusSm),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               border: isLastWatched
                   ? Border.all(color: cs.primary, width: 1.5)
                   : Border.all(color: cs.outlineVariant.withValues(alpha: 0.2)),
@@ -1485,7 +1486,7 @@ class _FollowButtonState extends State<_FollowButton> {
           onPressed: _handleTap,
           minWidth: 44,
           minHeight: 40,
-          cornerRadius: Style.radiusSm + 4,
+          cornerRadius: AppShapes.miuix.tiny.x + 4,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

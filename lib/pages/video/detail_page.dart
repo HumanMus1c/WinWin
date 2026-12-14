@@ -13,6 +13,7 @@ import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/common/widgets/app_scroll_bar.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/skeleton/video_card_h.dart';
 import 'package:winwin/common/widgets/comment/comment_action_pill.dart';
@@ -142,7 +143,7 @@ class _DemoReplyTileState extends State<_DemoReplyTile> {
       padding: const EdgeInsets.all(Style.md),
       decoration: BoxDecoration(
         color: tokens.colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(Style.mdRadius),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1829,7 +1830,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                       onPressed: selected ? null : () => _switchPage(index),
                       feedbackType: MiuixPressFeedbackType.sink,
                       sinkAmount: 0.98,
-                      borderRadius: BorderRadius.circular(Style.radiusFull),
+                      borderRadius: BorderRadius.circular(AppShapes.miuix.pill.x),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1839,7 +1840,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                               : cs.surfaceContainerHighest.withValues(
                                   alpha: 0.8,
                                 ),
-                          borderRadius: BorderRadius.circular(Style.radiusFull),
+                          borderRadius: BorderRadius.circular(AppShapes.miuix.pill.x),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1909,13 +1910,13 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         onPressed: () => _showPageSelectorSheet(pages),
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.98,
-        borderRadius: BorderRadius.circular(Style.radiusFull),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.pill.x),
         child: Container(
           height: 30,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(Style.radiusFull),
+            borderRadius: BorderRadius.circular(AppShapes.miuix.pill.x),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2110,7 +2111,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                 color: tokens.colors.surfaceContainerHighest.withValues(
                   alpha: 0.8,
                 ),
-                borderRadius: BorderRadius.circular(Style.radiusLg),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.medium.x),
               ),
               child: MiuixPressable(
                 feedbackType: MiuixPressFeedbackType.sink,
@@ -2121,7 +2122,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                         SearchResultPage(keyword: tag.tagName ?? ''),
                   ),
                 ),
-                borderRadius: BorderRadius.circular(Style.radiusLg),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.medium.x),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -2371,7 +2372,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                 color: tokens.colors.surfaceContainerHighest.withValues(
                   alpha: 0.45,
                 ),
-                borderRadius: BorderRadius.circular(Style.radiusMd),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2645,8 +2646,8 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         focusNode: _commentFocus,
         sending: _sendingComment,
         enabled: enabled,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(Style.mdRadius),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppShapes.miuix.small.x),
         ),
         onPressed: () async {
           // 点击输入框时检查登录态。
@@ -3333,7 +3334,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
       padding: padding,
       decoration: BoxDecoration(
         color: AppThemeHost.of(context).colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(Style.mdRadius),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       ),
       child: child,
     );
@@ -3597,7 +3598,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                               feedbackType: MiuixPressFeedbackType.sink,
                               sinkAmount: 0.98,
                               borderRadius: BorderRadius.circular(
-                                Style.radiusMd,
+                                AppShapes.miuix.small.x,
                               ),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -3611,7 +3612,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                           alpha: 0.45,
                                         ),
                                   borderRadius: BorderRadius.circular(
-                                    Style.radiusMd,
+                                    AppShapes.miuix.small.x,
                                   ),
                                 ),
                                 child: Row(

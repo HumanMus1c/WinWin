@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/core/account/login_guard.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/http/dyn.dart';
@@ -94,7 +95,7 @@ class _DynRepostDialogState extends State<DynRepostDialog> {
               padding: const EdgeInsets.all(Style.sm),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_shapes.dart';
+
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
@@ -66,7 +68,7 @@ class PluginDetailPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: tokens.colors.surfaceContainerHigh,
                         borderRadius:
-                            BorderRadius.circular(Style.radiusFull),
+                            BorderRadius.circular(AppShapes.miuix.pill.x),
                       ),
                       child: Text(
                         capability.label,

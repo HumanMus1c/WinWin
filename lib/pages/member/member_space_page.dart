@@ -16,6 +16,7 @@ import 'package:winwin/common/widgets/app_sliver_header.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/skeleton/video_card_h.dart';
 import 'package:winwin/common/skeleton/video_card_v.dart';
@@ -774,8 +775,8 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 信息流卡片：用户卡与卡片顶部之间的页面间距。
   static const double _cardGap = Style.safeSpace;
 
-  /// 信息流卡片：卡片圆角。
-  static const double _cardRadius = Style.mdRadius;
+  /// 信息流卡片：卡片圆角（= AppShapes.miuix.small，12）。
+  static final double _cardRadius = AppShapes.miuix.small.x;
 
   /// 信息流卡片：卡片顶栏高度 = 上 8 + AppTabBar 42 + 下 8。
   static const double _cardTabExtent = 58;
@@ -1526,7 +1527,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       decoration: BoxDecoration(
                         color: cs.surface,
                         // 顶部直角（卡片顶栏由主视图承担），底部圆角收口。
-                        borderRadius: const BorderRadius.vertical(
+                        borderRadius: BorderRadius.vertical(
                           bottom: Radius.circular(_cardRadius),
                         ),
                         border: Border(
@@ -2466,7 +2467,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               padding: const EdgeInsets.symmetric(horizontal: Style.sm, vertical: 3),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -2554,12 +2555,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   vmid: widget.mid,
                 );
               },
-              borderRadius: BorderRadius.circular(Style.radiusSm),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: Style.sm, vertical: 4),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 ),
                 child: Row(
                   children: [
@@ -2587,7 +2588,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               padding: const EdgeInsets.symmetric(horizontal: Style.md, vertical: Style.xs),
               decoration: BoxDecoration(
                 color: AppColors.red.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 border: Border.all(color: AppColors.red.withValues(alpha: 0.3)),
               ),
               child: Row(
@@ -2871,7 +2872,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         feedbackType: MiuixPressFeedbackType.sink,
         sinkAmount: 0.98,
         onPressed: onTap,
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: content,
@@ -3154,7 +3155,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
       ),
@@ -3177,7 +3178,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             ),
           );
         },
-        borderRadius: BorderRadius.circular(Style.radiusMd),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         child: Padding(
           padding: const EdgeInsets.all(Style.md),
           child: Row(
@@ -3185,7 +3186,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             children: [
               // 封面图与角标
               ClipRRect(
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                 child: Stack(
                   children: [
                     SizedBox(
@@ -3195,7 +3196,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         src: meta.cover,
                         width: 120,
                         height: 75,
-                        borderRadius: BorderRadius.circular(Style.radiusSm),
+                        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                       ),
                     ),
                     Positioned(
@@ -3536,13 +3537,13 @@ class _MemberSpacePageState extends State<MemberSpacePage>
           ),
         );
       },
-      borderRadius: BorderRadius.circular(Style.radiusMd),
+      borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(Style.md),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
         ),
         child: Column(
@@ -3600,7 +3601,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         );
       },
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
         child: Stack(
           children: [
             AspectRatio(
@@ -3609,7 +3610,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 src: archive.cover,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
             ),
             Positioned.fill(
@@ -3693,12 +3694,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               }
             },
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(Style.radiusSm),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               child: NetworkImgLayer(
                 src: item.src,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: BorderRadius.circular(Style.radiusSm),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               ),
             ),
           ),
@@ -3737,12 +3738,12 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 width: itemWidth,
                 height: itemWidth,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: NetworkImgLayer(
                     src: pic.src,
                     width: double.infinity,
                     height: double.infinity,
-                    borderRadius: BorderRadius.circular(Style.radiusSm),
+                    borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   ),
                 ),
               ),
@@ -3795,7 +3796,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -3824,7 +3825,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             children: [
               if (cover?.isNotEmpty ?? false) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: SizedBox(
                     width: 100,
                     height: 70,
@@ -3867,7 +3868,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       decoration: ShapeDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Style.radiusMd),
+          borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
           side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
       ),
@@ -3896,7 +3897,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             children: [
               if (live.cover?.isNotEmpty ?? false) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Style.radiusSm),
+                  borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
                   child: Stack(
                     children: [
                       SizedBox(
@@ -3959,14 +3960,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       padding: const EdgeInsets.all(Style.sm),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
           if (cover?.isNotEmpty ?? false) ...[
             ClipRRect(
-              borderRadius: BorderRadius.circular(Style.radiusXs),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               child: SizedBox(
                 width: 90,
                 height: 60,
@@ -4004,14 +4005,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
       padding: const EdgeInsets.all(Style.sm),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(Style.radiusSm),
+        borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
           if (item.cover?.isNotEmpty ?? false) ...[
             ClipRRect(
-              borderRadius: BorderRadius.circular(Style.radiusXs),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
               child: NetworkImgLayer(src: item.cover, width: 36, height: 36),
             ),
             const SizedBox(width: Style.sm),
