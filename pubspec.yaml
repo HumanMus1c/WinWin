@@ -75,6 +75,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # 阶段3 起：每阶段「实机非视觉验收」测试宿主（真实 Windows 窗口 + 真实
+  # GPU/着色器，断言走 widget 树与运行时状态，不做截图比对）。
+  # 用法：flutter test integration_test/acceptance -d windows
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:

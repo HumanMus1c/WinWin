@@ -2,6 +2,7 @@ import 'dart:async' show scheduleMicrotask;
 import 'dart:collection' show Queue;
 import 'dart:ui' show PointerDataPacket;
 
+import 'package:flutter/foundation.dart' show BindingBase;
 import 'package:flutter/gestures.dart' show PointerEventConverter;
 import 'package:flutter/rendering.dart' show RenderView, ViewConfiguration;
 import 'package:flutter/widgets.dart';
@@ -54,8 +55,15 @@ class ScaledWidgetsFlutterBinding extends WidgetsFlutterBinding {
   /// 初始化自定义 Binding（替代 `WidgetsFlutterBinding.ensureInitialized()`）。
   ///
   /// **必须**在任何 Binding 使用与 `runApp` 之前调用。
-  static WidgetsBinding ensureInitialized({double scaleFactor = 1.0}) =>
-      _binding ??= ScaledWidgetsFlutterBinding._(scaleFactor);
+  ///
+  /// 若进程内已有其他 Binding（`integration_test` 实机验收宿主），直接复用：
+  /// 重复构造会命中 [BindingBase] 的「Binding is already initialized」断言。
+  /// 复用宿主时界面缩放不生效（验收以 1.0 缩放运行），其余链路不变。
+  static WidgetsBinding ensureInitialized({double scaleFactor = 1.0}) {
+    if (_binding != null) return _binding!;
+    if (BindingBase.debugBindingType() != null) return WidgetsBinding.instance;
+    return _binding = ScaledWidgetsFlutterBinding._(scaleFactor);
+  }
 
   /// 覆写 [RendererBinding.createViewConfiguration]：把渲染 `devicePixelRatio`
   /// 乘以 [scaleFactor]，逻辑约束随之缩小。

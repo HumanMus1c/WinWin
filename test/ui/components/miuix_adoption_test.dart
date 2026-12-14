@@ -12,12 +12,14 @@ import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
+import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/pages/onboarding/user_agreement_page.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/theme/colors.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/frosted_bottom_bar.dart';
@@ -36,31 +38,44 @@ Widget wrapMiuix(Widget child, {bool dark = false}) => AppTestApp(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Miuix 桥接配色（阶段1）', () {
-    test('浅色按 colors.dart 的 miuix 调色板逐字段映射', () {
+  group('Miuix 桥接配色（阶段1 → HyperOS 契约）', () {
+    // 阶段3A 基线修正（2026-12-14）：桥接唯一权威源为 `TeakPalette`
+    // （bdFun `BdFunPalette.kt` 移植），不再比对 `colors.dart` 的过渡常量镜像。
+    // `primaryContainer` 等 Material 容器角色**故意不映射**——bdFun 上游
+    // 同样不设，保留 flutter_miuix 默认值；实机若暴露蓝容器再单独评估。
+    test('浅色桥接锁定 HyperOS 27 角色取值', () {
       final colors = miuixBridgeLightColors();
-      expect(colors.primary, miuixLightPrimary);
-      expect(colors.onPrimary, miuixLightOnPrimary);
-      expect(colors.primaryContainer, miuixLightPrimaryContainer);
-      expect(colors.background, miuixLightBackground);
-      expect(colors.surface, miuixLightSurface);
-      expect(colors.surfaceContainer, miuixLightSurfaceContainer);
-      expect(colors.surfaceContainerHighest, miuixLightSurfaceContainerHighest);
-      expect(colors.onSurface, miuixLightOnSurface);
-      expect(colors.outline, miuixLightOutline);
-      expect(colors.dividerLine, miuixLightOutlineVariant);
-      expect(colors.error, miuixLightError);
+      expect(colors.primary, const Color(0xFFFB7299));
+      expect(colors.onPrimary, const Color(0xFFFFFFFF));
+      expect(colors.background, const Color(0xFFF3F3F3));
+      expect(colors.onBackground, const Color(0xFF191919));
+      expect(colors.onBackgroundVariant, const Color(0xFF6F6F6F));
+      expect(colors.surface, const Color(0xFFF3F3F3));
+      expect(colors.onSurface, const Color(0xFF191919));
+      expect(colors.surfaceContainer, const Color(0xFFFFFFFF));
+      expect(colors.surfaceContainerHigh, const Color(0xFFE8E8E8));
+      expect(colors.surfaceContainerHighest, const Color(0xFFE8E8E8));
+      expect(colors.outline, const Color(0xFFD9D9D9));
+      expect(colors.dividerLine, const Color(0xFFE0E0E0));
     });
 
-    test('深色按 colors.dart 的 miuix 调色板逐字段映射', () {
+    test('浅色容器角色保留库默认（与 bdFun 一致，不做私有发明）', () {
+      final colors = miuixBridgeLightColors();
+      final libraryDefault = lightColorScheme();
+      expect(colors.primaryContainer, libraryDefault.primaryContainer);
+    });
+
+    test('深色桥接锁定 HyperOS 27 角色取值', () {
       final colors = miuixBridgeDarkColors();
-      expect(colors.primary, miuixDarkPrimary);
-      expect(colors.background, miuixDarkBackground);
-      expect(colors.surface, miuixDarkSurface);
-      expect(colors.surfaceContainer, miuixDarkSurfaceContainer);
-      expect(colors.onSurface, miuixDarkOnSurface);
-      expect(colors.dividerLine, miuixDarkOutlineVariant);
-      expect(colors.error, miuixDarkError);
+      expect(colors.primary, const Color(0xFFFB7299));
+      expect(colors.background, const Color(0xFF000000));
+      expect(colors.surface, const Color(0xFF000000));
+      expect(colors.surfaceContainer, const Color(0xFF242424));
+      expect(colors.surfaceContainerHighest, const Color(0xFF2D2D2D));
+      expect(colors.onSurface, const Color(0xFFF2F2F2));
+      expect(colors.onSurfaceVariantSummary, const Color(0xFFA6A6A6));
+      expect(colors.outline, const Color(0xFF404040));
+      expect(colors.dividerLine, const Color(0xFF393939));
     });
 
     test('字体非空时注入全部 14 个文本样式字段', () {
@@ -576,11 +591,48 @@ void main() {
   });
 
   group('阶段4：sweep 完全化', () {
-    testWidgets('底栏：miuix 渲染 MiuixFloatingNavigationBar 且保留彩色图标', (tester) async {
+    testWidgets('底栏：高级材质开 → 54dp 玻璃胶囊 + 品牌粉选中 + 48dp 搜索键',
+        (tester) async {
+      AppMaterialNotifier.advanced.value = true;
+      addTearDown(() => AppMaterialNotifier.advanced.value = true);
+
       await tester.pumpWidget(
         wrapMiuix(
           SizedBox(
-            height: 140,
+            height: 160,
+            child: FrostedBottomBar(currentIndex: 0, onSelect: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(MiuixGlassNavigationBar), findsOneWidget);
+      expect(find.byType(MiuixFloatingNavigationBar), findsNothing);
+      // 玻璃分支由库内着色器渲染（非 BackdropFilter），此处只锁形态归属；
+      // 着色器可用性由实机探针 `miuixAdopt: glass preload loaded` 取证。
+
+      final bar = tester.widget<MiuixGlassNavigationBar>(
+        find.byType(MiuixGlassNavigationBar),
+      );
+      final tokens = AppThemeHost.tokensFor(Brightness.light);
+      expect(bar.items, hasLength(5));
+      expect(bar.selectedIndex, 0);
+      expect(bar.height, AppShellMetrics.capsuleHeight);
+      expect(bar.indicatorColor, tokens.colors.primary);
+      expect(bar.selectedColor, tokens.colors.onPrimary);
+      expect(bar.trailingAction, isNotNull);
+      expect(find.byType(MiuixGlassIconButton), findsOneWidget);
+    });
+
+    testWidgets('底栏：高级材质关 → 回退 MiuixFloatingNavigationBar 且无模糊',
+        (tester) async {
+      AppMaterialNotifier.advanced.value = false;
+      addTearDown(() => AppMaterialNotifier.advanced.value = true);
+
+      await tester.pumpWidget(
+        wrapMiuix(
+          SizedBox(
+            height: 160,
             child: FrostedBottomBar(currentIndex: 0, onSelect: (_) {}),
           ),
         ),
@@ -588,19 +640,9 @@ void main() {
       await tester.pump();
 
       expect(find.byType(MiuixFloatingNavigationBar), findsOneWidget);
+      expect(find.byType(MiuixGlassNavigationBar), findsNothing);
       expect(find.byType(BackdropFilter), findsNothing);
-
-      // 逐项彩色图标保留（选中首页 → 显式色标 iosBlue 不受 Miuix 着色影响；
-      // B7-c2 起底栏图标经 AppIcon 渲染，映射命中即 MiuixIcon 矢量路径）。
-      final icon = tester.widget<MiuixIcon>(
-        find
-            .descendant(
-              of: find.byType(MiuixFloatingNavigationBarItem).first,
-              matching: find.byType(MiuixIcon),
-            )
-            .first,
-      );
-      expect(icon.tint, iosBlue);
+      expect(find.byType(MiuixIconButton), findsOneWidget);
     });
 
     testWidgets('Toast：miuix 经 ToastHost 上浮显示 MiuixSurface 反色卡', (tester) async {
