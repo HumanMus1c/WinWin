@@ -632,7 +632,7 @@ class _HistoryPageState extends State<HistoryPage> {
               sliver: SliverGrid.builder(
                 gridDelegate: Grid.videoCardHDelegate(
                   maxCrossAxisExtent: 440.0,
-                  mainAxisExtent: 110.0,
+                  mainAxisExtent: _historyRowExtent(context),
                 ),
                 itemCount: s.items.length,
                 itemBuilder: (context, index) {
@@ -675,7 +675,7 @@ class _HistoryPageState extends State<HistoryPage> {
           sliver: SliverGrid.builder(
             gridDelegate: Grid.videoCardHDelegate(
               maxCrossAxisExtent: 440.0,
-              mainAxisExtent: 110.0,
+              mainAxisExtent: _historyRowExtent(context),
             ),
             itemCount: rowsFit * perRow + _demoExtra,
             itemBuilder: (context, index) => DemoVideoCardH(
@@ -711,7 +711,7 @@ class _HistoryPageState extends State<HistoryPage> {
             sliver: SliverGrid.builder(
               gridDelegate: Grid.videoCardHDelegate(
                 maxCrossAxisExtent: 440.0,
-                mainAxisExtent: 110.0,
+                mainAxisExtent: _historyRowExtent(context),
               ),
               itemCount: 12,
               itemBuilder: (context, index) =>
@@ -737,6 +737,15 @@ class _HistoryPageState extends State<HistoryPage> {
       message: err ?? '加载失败',
       onRetry: () => _load(type, refresh: true),
     );
+  }
+
+  /// 历史卡片行高：随全局文本缩放增高，避免 150% 下标题/进度行垂直溢出。
+  ///
+  /// 基准 110dp 为 100% 缩放实测高度；每 0.1× 增加 5dp，封顶 +25dp
+  /// （2× 及以上不再继续拉高，避免卡片过度空旷）。
+  double _historyRowExtent(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return 110.0 + 50.0 * (scale - 1).clamp(0.0, 0.5);
   }
 }
 

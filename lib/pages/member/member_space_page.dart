@@ -2196,7 +2196,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
           if (filled > 0)
             Expanded(flex: filled, child: ColoredBox(color: tokens.colors.primary)),
           if (rest > 0)
-            Expanded(flex: rest, child: const ColoredBox(color: Color(0xA09E9E9E))),
+            Expanded(
+              flex: rest,
+              child: ColoredBox(color: tokens.colors.surfaceContainerHighest),
+            ),
         ],
       ),
     );

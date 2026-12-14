@@ -6,6 +6,7 @@ import 'package:teak_ui/teak_ui.dart'
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/models/search/result.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 
 /// 两列网格热搜（对齐上游 PiliPlus `_HotKeywordGrid` 的新排版）。
@@ -146,7 +147,7 @@ class _HotKeywordCell extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: nameStyle.copyWith(color: const Color(0x00000000)),
+                    style: nameStyle.copyWith(color: AppColors.transparent),
                   ),
                   Positioned.fill(child: SkeletonBox()),
                 ],
