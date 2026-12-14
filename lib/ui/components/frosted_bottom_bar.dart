@@ -7,7 +7,11 @@ import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/services/msg_unread_service.dart';
 
+import 'package:winwin/core/shell/app_routes.dart';
+import 'package:winwin/pages/search/search_page.dart';
 import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 
@@ -26,7 +30,6 @@ class NavDestination {
     this.page,
     this.label,
   );
-
   /// 依据 [UiStyle] 动态分发 M3 与 Miuix 图标
   IconData icon({bool selected = false}) => switch (page) {
         AppPage.home => AppIcons.home(selected: selected),
@@ -57,18 +60,26 @@ class NavDestinationIcon extends StatelessWidget {
   final bool selected;
   final double size;
 
+  /// 选中态颜色覆写；null = 主题 `primary`。
+  ///
+  /// 窄窗玻璃胶囊的选中底衬为实心品牌粉，需传 `onPrimary` 保证对比度；
+  /// 宽屏侧栏为浅粉底衬，保持默认品牌粉。
+  final Color? selectedColor;
+
   const NavDestinationIcon({
     super.key,
     required this.destination,
     required this.selected,
     this.size = 24,
+    this.selectedColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final color = selected ? cs.primary : cs.onSurfaceVariant;
+    final color =
+        selected ? (selectedColor ?? cs.primary) : cs.onSurfaceVariant;
     final iconData = destination.icon(selected: selected);
 
     if (destination.page == AppPage.profile) {
@@ -85,7 +96,9 @@ class NavDestinationIcon extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? cs.primary : cs.outlineVariant.withValues(alpha: 0.5),
+                  color: selected
+                      ? (selectedColor ?? cs.primary)
+                      : cs.outlineVariant.withValues(alpha: 0.5),
                   width: selected ? 2 : 1,
                 ),
               ),
@@ -156,11 +169,11 @@ class NavDestinationIcon extends StatelessWidget {
   }
 }
 
-/// 浮动底部导航栏 — 毛玻璃胶囊 + 自适应圆角/阴影。
+/// 浮动底部导航栏 — HyperOS 玻璃胶囊 + 独立搜索键（阶段 2B）。
 ///
-/// 参照 BiliPai 的 `FrostedBottomBar`（简化），状状与阴影按 [UiStyle]
-/// 解析：iOS 连续曲率 + 扩散阴影，MD3 tonal elevation，Miuix 扁平 0 阴影。
-/// 由 [MainLayout] 通过 [AnimatedSlide] 控制滚动联动显隐。
+/// 高级材质开启：`MiuixGlassNavigationBar`（54dp，实心品牌粉选中 pill，
+/// 右侧 48dp 圆形玻璃搜索键）；关闭：回退 `MiuixFloatingNavigationBar` +
+/// 实色圆形搜索键。由 [MainLayout] 通过 [AnimatedSlide] 控制滚动联动显隐。
 class FrostedBottomBar extends StatelessWidget {
   const FrostedBottomBar({
     super.key,
@@ -171,24 +184,95 @@ class FrostedBottomBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelect;
 
+  void _openSearch(BuildContext context) {
+    Navigator.of(context).push(AppRoute(builder: (_) => const SearchPage()));
+  }
+
   @override
   Widget build(BuildContext context) {
-    // 阶段5d-L1：M3 冻结分支（毛玻璃外壳）已移除，浮动导航栏为唯一实现。
-    return MiuixFloatingNavigationBar(
-        children: [
-          for (var i = 0; i < navDestinations.length; i++)
-            MiuixFloatingNavigationBarItem(
-              label: navDestinations[i].label,
-              selected: i == currentIndex,
-              onPressed: () => onSelect(i),
-              icon: NavDestinationIcon(
-                destination: navDestinations[i],
-                selected: i == currentIndex,
-                size: 24,
+    final tokens = AppThemeHost.of(context);
+    final cs = tokens.colors;
+    final advanced = AppMaterialNotifier.advanced.value;
+
+    final searchChild = AppIcon(
+      AppIcons.search(),
+      size: 20,
+      color: cs.onSurface,
+    );
+    final searchButton = advanced
+        ? MiuixGlassIconButton(
+            onPressed: () => _openSearch(context),
+            inheritTopBarMaterial: false,
+            size: AppShellMetrics.searchButtonSize,
+            tooltip: '搜索',
+            child: searchChild,
+          )
+        : MiuixIconButton(
+            onPressed: () => _openSearch(context),
+            minWidth: AppShellMetrics.searchButtonSize,
+            minHeight: AppShellMetrics.searchButtonSize,
+            cornerRadius: AppShellMetrics.searchButtonSize / 2,
+            backgroundColor: cs.surfaceContainer,
+            child: searchChild,
+          );
+
+    final bar = advanced
+        ? MiuixGlassNavigationBar(
+            items: [
+              for (var i = 0; i < navDestinations.length; i++)
+                MiuixGlassNavigationItem(
+                  label: navDestinations[i].label,
+                  icon: NavDestinationIcon(
+                    destination: navDestinations[i],
+                    selected: i == currentIndex,
+                    selectedColor: cs.onPrimary,
+                    size: 24,
+                  ),
+                ),
+            ],
+            selectedIndex: currentIndex,
+            onSelect: onSelect,
+            height: AppShellMetrics.capsuleHeight,
+            actionSpacing: AppShellMetrics.searchActionSpacing,
+            indicatorColor: cs.primary,
+            indicatorPressedColor: cs.primary.withValues(alpha: 0.85),
+            selectedColor: cs.onPrimary,
+            unselectedColor: cs.onSurfaceVariant,
+            trailingAction: searchButton,
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: MiuixFloatingNavigationBar(
+                  children: [
+                    for (var i = 0; i < navDestinations.length; i++)
+                      MiuixFloatingNavigationBarItem(
+                        label: navDestinations[i].label,
+                        selected: i == currentIndex,
+                        onPressed: () => onSelect(i),
+                        icon: NavDestinationIcon(
+                          destination: navDestinations[i],
+                          selected: i == currentIndex,
+                          size: 24,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-        ],
-      );
+              const SizedBox(width: AppShellMetrics.searchActionSpacing),
+              searchButton,
+            ],
+          );
+
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 16,
+        right: 16,
+        bottom: AppShellMetrics.capsuleBottomMargin,
+      ),
+      child: bar,
+    );
   }
 }
 
