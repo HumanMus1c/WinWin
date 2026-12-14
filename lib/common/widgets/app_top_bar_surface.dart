@@ -3,7 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/core/shell/app_theme_host.dart';
-import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_glass.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/style.dart';
 
 /// App 顶部**合并栏**毛玻璃容器的材质单一来源。
@@ -34,10 +35,10 @@ class AppTopBarSurface extends StatelessWidget {
   });
 
   /// 半透明底的不透明度（与首页合并栏一致）。
-  static const double surfaceAlpha = 0.72;
+  static const double surfaceAlpha = AppGlassTokens.topBarSurfaceAlpha;
 
   /// backdrop 模糊半径（与首页合并栏一致；消息中心旧值 16 偏弱）。
-  static const double blurSigma = 20;
+  static const double blurSigma = AppGlassTokens.topBarBlurSigma;
 
   /// 半透明底色的**单一来源**：主题 `surface` 叠加 [surfaceAlpha]。
   ///
@@ -52,7 +53,9 @@ class AppTopBarSurface extends StatelessWidget {
   /// 实机反馈「看不出后方透出的内容」；降低到 0.55 让 σ20 模糊后的内容
   /// 轮廓透出，同时保留足够底色保证标签可读。浅色保持 0.72。
   static double floatingSurfaceAlpha({required bool isDark}) =>
-      isDark ? 0.55 : surfaceAlpha;
+      isDark
+          ? AppGlassTokens.floatingSurfaceAlphaDark
+          : AppGlassTokens.floatingSurfaceAlphaLight;
 
   /// 悬浮控件的玻璃**底色**（深浅分档的单一来源）。
   ///
@@ -79,27 +82,15 @@ class AppTopBarSurface extends StatelessWidget {
   /// 亮度几乎一致，投影又是黑色、在近黑底上不可见；没有描边时顶栏与后方内容
   /// 完全糊在一起（CVO 反馈「深色主题下看不见阴影、没有层次」）。深色下改用
   /// `outline` 浅灰细线定义轮廓（浅色页底栏体本身比页底亮，无需描边，保持 0）。
-  static const double darkRimAlpha = 0.26;
+  static const double darkRimAlpha = AppGlassTokens.darkRimAlpha;
 
   /// 合并栏「常态悬浮」投影（浅色 / 深色分档的**单一来源**）。
-  ///
-  /// 浅色：黑色 α0.26 / blur 20；深色：黑色 α0.85 / blur 24 / spread 2
-  /// （深色页底近黑，投影只能压暗**亮内容**的边缘，轮廓主要靠 [darkRimAlpha]）。
-  /// `offset` 归零 = 上下左右四向等量辐射；首页常态与消息中心合并栏共用本档。
-  static BoxShadow floatingShadow({required bool isDark}) => BoxShadow(
-        color: AppColors.black.withValues(alpha: isDark ? 0.85 : 0.26),
-        blurRadius: isDark ? 24 : 20,
-        spreadRadius: isDark ? 2 : 0,
-        offset: Offset.zero,
-      );
+  static BoxShadow floatingShadow({required bool isDark}) =>
+      AppGlassTokens.floatingShadow(isDark: isDark);
 
   /// 合并栏「抬起」投影：在 [floatingShadow] 基础上升一档（首页搜索态用）。
-  static BoxShadow raisedShadow({required bool isDark}) => BoxShadow(
-        color: AppColors.black.withValues(alpha: isDark ? 0.95 : 0.38),
-        blurRadius: isDark ? 28 : 26,
-        spreadRadius: isDark ? 3 : 1,
-        offset: Offset.zero,
-      );
+  static BoxShadow raisedShadow({required bool isDark}) =>
+      AppGlassTokens.raisedShadow(isDark: isDark);
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +99,21 @@ class AppTopBarSurface extends StatelessWidget {
     final barColor = AppTopBarSurface.barColor(cs.surface);
     final radius = tokens.chrome.containerRadius;
     final borderRadius = BorderRadius.circular(radius);
+    final advanced = AppMaterialNotifier.advanced.value;
+
+    Widget bar = Container(
+      decoration: BoxDecoration(
+        color: advanced ? barColor : barColor.withValues(alpha: 0.96),
+        borderRadius: borderRadius,
+      ),
+      child: child,
+    );
+    if (advanced) {
+      bar = BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+        child: bar,
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -136,16 +142,7 @@ class AppTopBarSurface extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: borderRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: barColor,
-                  borderRadius: borderRadius,
-                ),
-                child: child,
-              ),
-            ),
+            child: bar,
           ),
         ),
       ),

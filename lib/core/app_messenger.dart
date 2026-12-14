@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/theme/miuix_theme_bridge.dart';
+import 'package:winwin/theme/app_glass.dart';
+import 'package:winwin/theme/miuix_theme_bridge.dart' show appFontFamilyOf;
 import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 浮层提示卡的最大宽度（含内边距）。
@@ -20,7 +21,7 @@ const double _toastScreenInset = 32;
 ///
 /// **Miuix**（flutter_miuix）：经 [MiuixToastHost] 渲染——整卡上浮渐显 /
 /// 上浮渐隐；反色半透明卡（亮色主题用暗卡、暗色主题用亮卡，统一不透明度
-/// 见 [kMiuixSurfaceAlpha]）。
+/// 见 [AppGlassTokens.surfaceAlpha]）。
 /// **Material 3**：沿用 `SnackBar` 浮动卡（冻结，仅必要修复）。
 ///
 /// - 宽度自适应内容：短消息为紧凑小卡，长消息在 [_toastMaxWidth] 内换行；
@@ -184,7 +185,7 @@ class _MiuixToastCard extends StatelessWidget {
     final cs = tokens.colors;
     final displayText = _breakLongSegments(message);
     // 反色卡：亮色主题用暗卡（inverseSurface），暗色主题用亮卡；
-    // 半透明底（统一不透明度 kMiuixSurfaceAlpha）。
+    // 半透明底（统一不透明度 AppGlassTokens.surfaceAlpha）。
     final textStyle = TextStyle(fontSize: 14, color: cs.onInverseSurface);
     final width = _measureCardWidth(context, displayText, textStyle);
     // 文本基底：覆写 WidgetsApp 的默认"黄绿双下划线"错误样式
@@ -213,7 +214,7 @@ class _MiuixToastCard extends StatelessWidget {
           onTap: onTap,
           child: MiuixSurface(
             cornerRadius: 16,
-            color: cs.inverseSurface.withValues(alpha: kMiuixSurfaceAlpha),
+            color: cs.inverseSurface.withValues(alpha: AppGlassTokens.surfaceAlpha),
             contentColor: cs.onInverseSurface,
             shadowElevation: 8,
             child: SizedBox(

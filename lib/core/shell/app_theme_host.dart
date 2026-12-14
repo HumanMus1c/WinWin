@@ -165,16 +165,16 @@ class AppPalette {
     onPrimaryContainer: miuixLightOnPrimaryContainer,
     secondary: miuixLightSecondary,
     secondaryContainer: miuixLightSecondaryContainer,
-    // M3 基线值（项目未覆写该字段）
-    onSecondaryContainer: Color(0xFF1D192B),
+    // HyperOS 中性：选中容器上的可读前景
+    onSecondaryContainer: Color(0xFF191919),
     tertiary: miuixLightTertiary,
     tertiaryContainer: miuixLightTertiaryContainer,
     surface: miuixLightSurface,
-    // M3 基线值（迁移前 ColorScheme.light() 的默认，项目未覆写该字段）
-    surfaceContainerLow: Color(0xFFF7F2FA),
+    // HyperOS 派生：页底与白卡之间的低层级容器
+    surfaceContainerLow: Color(0xFFF8F8F8),
     surfaceContainer: miuixLightSurfaceContainer,
-    // M3 基线值（项目未覆写该字段）
-    surfaceContainerHigh: Color(0xFFECE6F0),
+    // HyperOS surfaceContainerHigh
+    surfaceContainerHigh: Color(0xFFE8E8E8),
     surfaceContainerHighest: miuixLightSurfaceContainerHighest,
     onSurface: miuixLightOnSurface,
     onSurfaceVariant: miuixLightOnSurfaceVariant,
@@ -184,9 +184,9 @@ class AppPalette {
     onBackground: miuixLightOnSurface,
     error: miuixLightError,
     onError: miuixLightOnPrimary,
-    // M3 基线值（项目未覆写这两个反色字段；Toast 反色卡取此处）
-    inverseSurface: Color(0xFF313033),
-    onInverseSurface: Color(0xFFF4EFF4),
+    // HyperOS 反色卡（Toast）：亮色主题用深卡
+    inverseSurface: Color(0xFF242424),
+    onInverseSurface: Color(0xFFF2F2F2),
     scrim: Color(0xFF000000),
   );
 
@@ -197,16 +197,16 @@ class AppPalette {
     onPrimaryContainer: miuixDarkOnPrimaryContainer,
     secondary: miuixDarkSecondary,
     secondaryContainer: miuixDarkSecondaryContainer,
-    // M3 基线值（项目未覆写该字段）
-    onSecondaryContainer: Color(0xFFE8DEF8),
+    // HyperOS 中性：选中容器上的可读前景
+    onSecondaryContainer: Color(0xFFF2F2F2),
     tertiary: miuixDarkTertiary,
     tertiaryContainer: miuixDarkTertiaryContainer,
     surface: miuixDarkSurface,
-    // M3 基线值（迁移前 ColorScheme.dark() 的默认，项目未覆写该字段）
-    surfaceContainerLow: Color(0xFF1D1B20),
+    // HyperOS 派生：纯黑页底与 #242424 卡片之间的低层级容器
+    surfaceContainerLow: Color(0xFF121212),
     surfaceContainer: miuixDarkSurfaceContainer,
-    // M3 基线值（项目未覆写该字段）
-    surfaceContainerHigh: Color(0xFF2B2930),
+    // HyperOS surfaceContainerHigh
+    surfaceContainerHigh: Color(0xFF242424),
     surfaceContainerHighest: miuixDarkSurfaceContainerHighest,
     onSurface: miuixDarkOnSurface,
     onSurfaceVariant: miuixDarkOnSurfaceVariant,
@@ -215,41 +215,15 @@ class AppPalette {
     background: miuixDarkBackground,
     onBackground: miuixDarkOnSurface,
     error: miuixDarkError,
-    onError: Color(0xFF000000),
-    // M3 基线值（项目未覆写这两个反色字段）
-    inverseSurface: Color(0xFFE6E1E5),
-    onInverseSurface: Color(0xFF313033),
+    onError: miuixDarkOnPrimary,
+    // HyperOS 反色卡（Toast）：深色主题用亮卡
+    inverseSurface: Color(0xFFF2F2F2),
+    onInverseSurface: Color(0xFF191919),
     scrim: Color(0xFF000000),
   );
 
-  /// 纯黑主题的深色变体：背景/表面压到纯黑，容器（卡片等）保留原层级色以便区分。
-  static const AppPalette darkPureBlack = AppPalette(
-    primary: miuixDarkPrimary,
-    onPrimary: miuixDarkOnPrimary,
-    primaryContainer: miuixDarkPrimaryContainer,
-    onPrimaryContainer: miuixDarkOnPrimaryContainer,
-    secondary: miuixDarkSecondary,
-    secondaryContainer: miuixDarkSecondaryContainer,
-    onSecondaryContainer: Color(0xFFE8DEF8),
-    tertiary: miuixDarkTertiary,
-    tertiaryContainer: miuixDarkTertiaryContainer,
-    surface: Color(0xFF000000),
-    surfaceContainerLow: Color(0xFF0A0A0A),
-    surfaceContainer: Color(0xFF121212),
-    surfaceContainerHigh: Color(0xFF1A1A1A),
-    surfaceContainerHighest: Color(0xFF232323),
-    onSurface: miuixDarkOnSurface,
-    onSurfaceVariant: miuixDarkOnSurfaceVariant,
-    outline: miuixDarkOutline,
-    outlineVariant: miuixDarkOutlineVariant,
-    background: Color(0xFF000000),
-    onBackground: miuixDarkOnSurface,
-    error: miuixDarkError,
-    onError: Color(0xFF000000),
-    inverseSurface: Color(0xFFE6E1E5),
-    onInverseSurface: Color(0xFF313033),
-    scrim: Color(0xFF000000),
-  );
+  /// 纯黑主题的深色变体：HyperOS 深色已恒为纯黑背景，故与 [dark] 同源。
+  static const AppPalette darkPureBlack = dark;
 
   /// 按明暗取调色板（静态单例，供 [AppTokens] 直接引用）。
   static AppPalette forBrightness(Brightness brightness) =>

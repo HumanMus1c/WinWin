@@ -14,6 +14,7 @@ import 'package:winwin/pages/setting/widgets/select_dialog.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/theme/app_font_notifier.dart';
 import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/theme/system_font_scanner.dart';
@@ -66,6 +67,16 @@ List<SettingsModel> get styleSettings => [
         setKey: SettingBoxKey.isPureBlackTheme,
         defaultVal: false,
         onChanged: AppearanceNotifier.setPureBlack,
+      ),
+
+      // 高级材质（玻璃模糊/高光）——热生效。
+      SwitchModel(
+        title: '高级材质',
+        subtitle: '玻璃模糊与高光效果；关闭后回退半透明平面',
+        leading: AppIcon(AppIcons.palette()),
+        setKey: SettingBoxKey.advancedMaterial,
+        defaultVal: true,
+        onChanged: AppMaterialNotifier.setAdvanced,
       ),
 
       // 字体大小缩放

@@ -3,6 +3,8 @@ import 'package:flutter_miuix/miuix.dart' show MiuixMotion, MiuixScaffold;
 // 过渡期依赖（B7 摘除 material_ui 时替换为 miuix 表面容器）：
 // 骨架必须提供 Material 祖先，见下方 [_AppScaffoldState] 注释。
 
+import 'package:winwin/theme/app_motion.dart';
+
 import 'app_theme_host.dart';
 import 'app_transparent_host.dart';
 
@@ -212,7 +214,7 @@ class _AppScaffoldState extends State<AppScaffold> {
                     // 安全行：向下滚动收起、向上滚动展开（Miuix 顶栏收缩行为）。
                     ClipRect(
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
+                        duration: AppMotionTokens.topStripCollapse,
                         curve: MiuixMotion.standardDecelerate,
                         height: _collapsed ? 0 : AppScaffold.topStripHeight,
                         child: strip,

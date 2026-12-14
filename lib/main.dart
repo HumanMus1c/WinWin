@@ -29,6 +29,7 @@ import 'pages/setting/appearance_notifier.dart';
 import 'pages/setting/theme_notifier.dart';
 import 'pages/video/desktop_pip.dart';
 import 'theme/app_font_notifier.dart';
+import 'theme/app_material_notifier.dart';
 import 'theme/colors.dart';
 import 'ui/app.dart';
 import 'utils/calc_window_position.dart';
@@ -162,6 +163,7 @@ void main() async {
     ThemeNotifier.instance.refresh();
     AppFontNotifier.instance.refresh();
     AppearanceNotifier.refresh();
+    AppMaterialNotifier.refresh();
     Pref.refreshDemoMode();
     TitleBarController.instance.update();
   } catch (error, stackTrace) {
@@ -235,6 +237,7 @@ class WinWinApp extends StatelessWidget {
         AppearanceNotifier.isPureBlack,
         AppearanceNotifier.textScale,
         AppearanceNotifier.uiScale,
+        AppMaterialNotifier.advanced,
       ]),
       builder: (context, _) {
         final themeMode = ThemeNotifier.instance.value;
@@ -312,6 +315,7 @@ class _AgreementGateState extends State<AgreementGate> {
       ThemeNotifier.instance.refresh();
       AppFontNotifier.instance.refresh();
       AppearanceNotifier.refresh();
+      AppMaterialNotifier.refresh();
       Pref.refreshDemoMode();
       if (!mounted) return;
       final acked = Pref.userAgreementAck;

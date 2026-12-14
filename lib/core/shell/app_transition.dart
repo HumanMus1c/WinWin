@@ -2,9 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart' show MiuixMotion;
 
 import 'package:winwin/core/perf/transition_probe.dart';
+import 'package:winwin/theme/app_motion.dart';
 
 /// 页面转场时长（AppRoute 与 Material 侧 MiuixPageTransitionsBuilder 共用）。
-const Duration kMiuixTransitionDuration = Duration(milliseconds: 300);
+const Duration kMiuixTransitionDuration = AppMotionTokens.pageTransition;
 
 /// Miuix 页面转场动画核（**零 Material 依赖**）。
 ///

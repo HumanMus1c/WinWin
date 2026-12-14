@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_motion.dart';
+
 /// 触控与鼠标按压下沉物理微动效（Sink 反馈）。
 ///
 /// 移植自 BiliPai `MiuixPressFeedbackModifier.kt` 与 `AppMotionTokens.kt`：
@@ -12,10 +14,10 @@ class AppPressFeedback extends StatefulWidget {
     required this.child,
     this.onTap,
     this.enabled = true,
-    this.targetScale = 0.96,
-    this.pressDuration = const Duration(milliseconds: 90),
-    this.releaseDuration = const Duration(milliseconds: 200),
-    this.curve = Curves.easeOutCubic,
+    this.targetScale = AppMotionTokens.pressScale,
+    this.pressDuration = AppMotionTokens.pressDownDuration,
+    this.releaseDuration = AppMotionTokens.pressUpDuration,
+    this.curve = AppMotionTokens.pressDownCurve,
   });
 
   final Widget child;
@@ -49,7 +51,7 @@ class _AppPressFeedbackState extends State<AppPressFeedback>
     ).animate(CurvedAnimation(
       parent: _controller,
       curve: widget.curve,
-      reverseCurve: Curves.easeOutBack,
+      reverseCurve: AppMotionTokens.pressUpCurve,
     ));
   }
 
@@ -64,7 +66,7 @@ class _AppPressFeedbackState extends State<AppPressFeedback>
       ).animate(CurvedAnimation(
         parent: _controller,
         curve: widget.curve,
-        reverseCurve: Curves.easeOutBack,
+        reverseCurve: AppMotionTokens.pressUpCurve,
       ));
     }
   }

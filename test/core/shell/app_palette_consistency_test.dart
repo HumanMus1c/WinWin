@@ -51,23 +51,23 @@ void main() {
     expect(p.error, miuixDarkError);
   });
 
-  test('AppPalette 基线字段（项目未覆写）与 M3 基线值一致', () {
-    // 这些字段迁移前取 ColorScheme 的默认值；此处显式钉住，防静默漂移
-    // （B2b：Toast 反色卡取 inverseSurface/onInverseSurface）。
+  test('AppPalette 基线字段已收口为 HyperOS 中性色', () {
+    // 阶段1 Token 收口：M3 基线残留清零，此处显式钉住防静默漂移
+    // （Toast 反色卡取 inverseSurface/onInverseSurface）。
     const p = AppPalette.light;
-    expect(p.onSecondaryContainer, const Color(0xFF1D192B));
-    expect(p.surfaceContainerLow, const Color(0xFFF7F2FA));
+    expect(p.onSecondaryContainer, const Color(0xFF191919));
+    expect(p.surfaceContainerLow, const Color(0xFFF8F8F8));
     expect(p.onError, miuixLightOnPrimary);
-    expect(p.inverseSurface, const Color(0xFF313033));
-    expect(p.onInverseSurface, const Color(0xFFF4EFF4));
+    expect(p.inverseSurface, const Color(0xFF242424));
+    expect(p.onInverseSurface, const Color(0xFFF2F2F2));
     expect(p.scrim, const Color(0xFF000000));
 
     const d = AppPalette.dark;
-    expect(d.onSecondaryContainer, const Color(0xFFE8DEF8));
-    expect(d.surfaceContainerLow, const Color(0xFF1D1B20));
-    expect(d.onError, const Color(0xFF000000));
-    expect(d.inverseSurface, const Color(0xFFE6E1E5));
-    expect(d.onInverseSurface, const Color(0xFF313033));
+    expect(d.onSecondaryContainer, const Color(0xFFF2F2F2));
+    expect(d.surfaceContainerLow, const Color(0xFF121212));
+    expect(d.onError, miuixDarkOnPrimary);
+    expect(d.inverseSurface, const Color(0xFFF2F2F2));
+    expect(d.onInverseSurface, const Color(0xFF191919));
     expect(d.scrim, const Color(0xFF000000));
   });
 

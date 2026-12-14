@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_transparent_host.dart';
+import 'package:winwin/theme/app_glass.dart';
 
 /// 共用毛玻璃浮层面板（弹幕样式 / 表情面板等二级浮层共用，样式单一来源）。
 ///
@@ -46,12 +46,12 @@ class MiuixOverlayPanel extends StatelessWidget {
     final cs = tokens.colors;
     final isDark = tokens.isDark;
     final dividerColor = isDark
-        ? AppColors.white.withValues(alpha: 0.10)
-        : AppColors.black.withValues(alpha: 0.08);
+        ? AppGlassTokens.panelDividerDark
+        : AppGlassTokens.panelDividerLight;
 
     return AppTransparentHost(
       child: MiuixFrostedSurface(
-        borderRadius: 12,
+        borderRadius: AppGlassTokens.panelRadius,
         child: Padding(
           padding: padding,
           child: Column(

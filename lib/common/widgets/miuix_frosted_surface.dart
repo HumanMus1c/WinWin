@@ -3,12 +3,13 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/core/shell/app_theme_host.dart';
-import 'package:winwin/theme/app_colors.dart';
-import 'package:winwin/theme/miuix_theme_bridge.dart' show kMiuixSurfaceAlpha;
+import 'package:winwin/theme/app_glass.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
 
 /// Miuix 毛玻璃表面：`MiuixOverlayPanel` 与浮层横条共用的**材质单一来源**
-/// （半透明底 × [kMiuixSurfaceAlpha] + backdrop 模糊 16 + 可选 1px 描边 + 圆角
-/// 12 + 4px 下投影）。
+/// （半透明底 × [AppGlassTokens.surfaceAlpha] + backdrop 模糊
+/// [AppGlassTokens.panelBlurSigma] + 可选 1px 描边 + 圆角
+/// [AppGlassTokens.panelRadius] + 4px 下投影）。
 ///
 /// 供**浮于滚动内容之上**的横条类控件复用（分类标签条、按钮行等），使滚动
 /// 内容从其后经过时呈模糊；`MiuixOverlayPanel` 在此材质上再补标题行与内边距。
@@ -33,12 +34,12 @@ class MiuixFrostedSurface extends StatelessWidget {
   const MiuixFrostedSurface({
     super.key,
     required this.child,
-    this.borderRadius = 12,
-    this.blurSigma = 16,
+    this.borderRadius = AppGlassTokens.panelRadius,
+    this.blurSigma = AppGlassTokens.panelBlurSigma,
     this.outline = true,
     this.shadow = true,
     this.color,
-    this.surfaceAlpha = kMiuixSurfaceAlpha,
+    this.surfaceAlpha = AppGlassTokens.surfaceAlpha,
   });
 
   /// 表面内容（须自带尺寸：面板档由外部定宽高，全宽档建议 `SizedBox.expand`）。
@@ -72,7 +73,7 @@ class MiuixFrostedSurface extends StatelessWidget {
   /// 若不外扩搬运，四边会被夹断成一片软边渐变。
   final Color? color;
 
-  /// 半透明底的不透明度；默认 [kMiuixSurfaceAlpha]（0.85）。
+  /// 半透明底的不透明度；默认 [AppGlassTokens.surfaceAlpha]（0.85）。
   ///
   /// 悬浮控件（TAB 胶囊 / 圆形按钮）按深浅主题分档时传入
   /// `AppTopBarSurface.floatingSurfaceAlpha`，其余调用方保持默认。
@@ -89,23 +90,25 @@ class MiuixFrostedSurface extends StatelessWidget {
   ///
   /// 对比度高于初版（0.12/0.08）：压在已与背景混合的半透明底上，需要更高
   /// alpha 才能定义一条稳定可见的边线。
-  static Color outlineColor({required bool isDark}) => isDark
-      ? AppColors.white.withValues(alpha: 0.18)
-      : AppColors.black.withValues(alpha: 0.12);
+  static Color outlineColor({required bool isDark}) =>
+      isDark ? AppGlassTokens.outlineDark : AppGlassTokens.outlineLight;
 
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final isDark = tokens.isDark;
-    final baseColor =
-        color ?? (isDark ? const Color(0xFF262626) : const Color(0xFFEAEAEA));
+    final advanced = AppMaterialNotifier.advanced.value;
+    final baseColor = color ??
+        (isDark
+            ? AppGlassTokens.frostedSurfaceDark
+            : AppGlassTokens.frostedSurfaceLight);
     final outlineColor = MiuixFrostedSurface.outlineColor(isDark: isDark);
     final isFullBleed = borderRadius <= 0;
     final radius = BorderRadius.circular(isFullBleed ? 0 : borderRadius);
 
     final frosted = _edgeSafeFrost(
-      sigma: blurSigma,
-      color: baseColor.withValues(alpha: surfaceAlpha),
+      sigma: advanced ? blurSigma : 0,
+      color: baseColor.withValues(alpha: advanced ? surfaceAlpha : 1),
       radius: radius,
       child: child,
     );
@@ -123,13 +126,7 @@ class MiuixFrostedSurface extends StatelessWidget {
     // 面板档的 4px 下投影 = 既定设计（浮层需要下投影）。注意：该投影画在
     // `BackdropFilter` **之前**、属其 backdrop，会被模糊核从下缘向内采样，故
     // 背后是空白页底的合并栏可传 `shadow: false` 关掉（见 [shadow] 说明）。
-    final shadows = <BoxShadow>[
-      BoxShadow(
-        color: AppColors.black.withValues(alpha: isDark ? 0.35 : 0.15),
-        blurRadius: 16,
-        offset: const Offset(0, 4),
-      ),
-    ];
+    final shadows = <BoxShadow>[AppGlassTokens.panelShadow(isDark: isDark)];
 
     return Container(
       decoration: BoxDecoration(
@@ -157,6 +154,13 @@ class MiuixFrostedSurface extends StatelessWidget {
     required BorderRadius radius,
     required Widget child,
   }) {
+    // 高级材质关闭：回退为半透明/实色平面，不创建 BackdropFilter。
+    if (sigma <= 0.01) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: ColoredBox(color: color, child: child),
+      );
+    }
     final bleed = bleedFor(sigma);
     return ClipRRect(
       borderRadius: radius,

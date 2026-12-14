@@ -1,8 +1,7 @@
 /// Miuix 主题桥接（flutter_miuix 分阶段替换 · 阶段1）。
 ///
 /// 由 main.dart 在整树之上恒提供 [MiuixTheme]（阶段5d-L4-2 单轨）：
-/// - 配色：以 flutter_miuix 默认 `MiuixColors` 为底，逐字段覆盖 colors.dart
-///   中已有的 miuixLight*/miuixDark* 调色板，保持替换前后的视觉连续性；
+/// - 配色：直接采用 TeakPalette 的 HyperOS 明暗 27 角色映射（bdFun 同源）；
 /// - 字体：`defaultTextStyles()` 全 14 字段注入 AppFontNotifier 的字体族；
 /// - 覆盖日志：进入 miuix 风格 / 明暗或字体切换时落 `Coverage` 标签日志，
 ///   供实机取证（Release 可查，grep `miuixAdopt`）。
@@ -17,49 +16,16 @@ import 'dart:async' show unawaited;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart';
 
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/log/app_logger.dart';
-import 'package:winwin/theme/colors.dart';
 
-/// 半透明表面统一不透明度（Toast / 菜单弹层 / 毛玻璃面板共用；集中调整点）。
-///
-/// 取值为替换前播放器二级弹层的既有半透明程度（0xD9 ≈ 0.85）。
-const double kMiuixSurfaceAlpha = 0.85;
-
-/// 浅色桥接配色（字段映射说明见文件头注释）。
-MiuixColors miuixBridgeLightColors() => lightColorScheme().copy(
-      primary: miuixLightPrimary,
-      onPrimary: miuixLightOnPrimary,
-      primaryContainer: miuixLightPrimaryContainer,
-      onPrimaryContainer: miuixLightOnPrimaryContainer,
-      tertiaryContainer: miuixLightTertiaryContainer,
-      background: miuixLightBackground,
-      onBackground: miuixLightOnSurface, // 近似：WinWin 无独立 onBackground token
-      surface: miuixLightSurface,
-      onSurface: miuixLightOnSurface,
-      surfaceContainer: miuixLightSurfaceContainer,
-      surfaceContainerHighest: miuixLightSurfaceContainerHighest,
-      outline: miuixLightOutline,
-      dividerLine: miuixLightOutlineVariant, // 近似：分隔线取 outlineVariant
-      error: miuixLightError,
-    );
+/// 浅色桥接配色：直接采用 TeakPalette 的 HyperOS 27 角色映射。
+MiuixColors miuixBridgeLightColors() =>
+    TeakPalette.hyperLightColors(TeakPalette.acPink);
 
 /// 深色桥接配色。
-MiuixColors miuixBridgeDarkColors() => darkColorScheme().copy(
-      primary: miuixDarkPrimary,
-      onPrimary: miuixDarkOnPrimary,
-      primaryContainer: miuixDarkPrimaryContainer,
-      onPrimaryContainer: miuixDarkOnPrimaryContainer,
-      tertiaryContainer: miuixDarkTertiaryContainer,
-      background: miuixDarkBackground,
-      onBackground: miuixDarkOnSurface, // 近似：同上
-      surface: miuixDarkSurface,
-      onSurface: miuixDarkOnSurface,
-      surfaceContainer: miuixDarkSurfaceContainer,
-      surfaceContainerHighest: miuixDarkSurfaceContainerHighest,
-      outline: miuixDarkOutline,
-      dividerLine: miuixDarkOutlineVariant, // 近似：同上
-      error: miuixDarkError,
-    );
+MiuixColors miuixBridgeDarkColors() =>
+    TeakPalette.hyperDarkColors(TeakPalette.acPink, TeakPalette.acPinkDeep);
 
 /// 桥接文本样式：`fontFamily` 非空时注入全部 14 个字段。
 MiuixTextStyles miuixBridgeTextStyles(String? fontFamily) {

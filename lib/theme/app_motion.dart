@@ -2,6 +2,31 @@ import 'package:flutter/animation.dart';
 import 'package:flutter_miuix/miuix.dart'
     show MiuixSpringDefaults, MiuixSpringEngine;
 
+/// 全局动效 Token（HyperOS 迁移阶段 1 收口）。
+///
+/// 数值沿用迁移前各组件内的默认值，本阶段只做集中，不改变现有观感；
+/// 阶段 2 壳层改造时再按 bdFun 的 Folme 弹簧参数统一定值。
+abstract final class AppMotionTokens {
+  /// 按压下沉反馈：按下缩放到 0.96，释放用回弹曲线恢复。
+  static const double pressScale = 0.96;
+  static const Duration pressDownDuration = Duration(milliseconds: 90);
+  static const Duration pressUpDuration = Duration(milliseconds: 200);
+  static const Curve pressDownCurve = Curves.easeOutCubic;
+  static const Curve pressUpCurve = Curves.easeOutBack;
+
+  /// 页面转场（路由与对话框共用）。
+  static const Duration pageTransition = Duration(milliseconds: 300);
+
+  /// 顶栏安全行折叠/展开。
+  static const Duration topStripCollapse = Duration(milliseconds: 220);
+
+  /// 对话框淡出。
+  static const Duration dialogFade = Duration(milliseconds: 200);
+
+  /// 全局返回按钮淡入淡出。
+  static const Duration backButtonFade = Duration(milliseconds: 180);
+}
+
 /// Miuix「非线性动画」曲线适配器 —— 把 Miuix 的弹簧物理动效喂给 Flutter 隐式动画。
 ///
 /// ## 概念

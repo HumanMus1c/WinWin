@@ -1,7 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 
 /// 高对比度阴影与排版视觉常量规范。
@@ -64,9 +66,10 @@ class GlassCapsule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBg = backgroundColor ?? AppColors.black.withValues(alpha: 0.35);
+    final effectiveBg =
+        backgroundColor ?? AppGlassTokens.mediaGlassBackground;
     final effectiveBorderColor =
-        borderColor ?? AppColors.white.withValues(alpha: 0.15);
+        borderColor ?? AppGlassTokens.mediaGlassBorder;
 
     final isCircle = shape == BoxShape.circle;
     final r = isCircle ? BorderRadius.zero : BorderRadius.circular(borderRadius);
@@ -88,8 +91,8 @@ class GlassCapsule extends StatelessWidget {
       child: child,
     );
 
-    // 当 blur > 0 时挂载 BackdropFilter 消除背景高频噪点
-    if (blur > 0) {
+    // 当 blur > 0 且高级材质开启时挂载 BackdropFilter 消除背景高频噪点
+    if (blur > 0 && AppMaterialNotifier.advanced.value) {
       container = BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: container,
@@ -210,8 +213,8 @@ class _GlassControlButtonState extends State<GlassControlButton> {
         borderRadius: widget.borderRadius,
         padding: widget.padding,
         backgroundColor: _hovered
-            ? AppColors.white.withValues(alpha: 0.22)
-            : AppColors.black.withValues(alpha: 0.35),
+            ? AppGlassTokens.mediaGlassHover
+            : AppGlassTokens.mediaGlassBackground,
         child: iconWidget,
       );
     } else {
@@ -219,7 +222,7 @@ class _GlassControlButtonState extends State<GlassControlButton> {
         padding: widget.padding,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(widget.borderRadius),
-          color: _hovered ? AppColors.white.withValues(alpha: 0.14) : AppColors.transparent,
+          color: _hovered ? AppGlassTokens.mediaControlHover : AppColors.transparent,
         ),
         child: iconWidget,
       );
@@ -357,7 +360,10 @@ class ProgressiveGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveMaxBlur = maxBlur ?? blur;
+    final requestedMaxBlur = maxBlur ?? blur;
+    // 高级材质关闭：退化为纯渐变容器（下方分支自动绕过 BackdropFilter）。
+    final effectiveMaxBlur =
+        AppMaterialNotifier.advanced.value ? requestedMaxBlur : 0.0;
     final effectiveGradient = _resolveGradient();
 
     // 当 blur 近似为 0 时降级为普通渐变容器，完全绕过 BackdropFilter

@@ -102,44 +102,46 @@ const Color md3DarkOnError = AppColors.black;
 const Color md3DarkErrorContainer = Color(0xFF93000A);
 const Color md3DarkOnErrorContainer = Color(0xFFFFDAD6);
 
-// ── Miuix Color Tokens（扁平、低对比、偏灰） ──
-// 参照 BiliPai `BiliMiuixTypography` 的视觉调性：扁平、低 elevation、
-// 更"中性"的表面色，与 MD3 的 tonal 区分层级形成可辨识差异。
-const Color miuixLightPrimary = Color(0xFFFA7298);     // B 站粉
+// ── Miuix/HyperOS Color Tokens ──
+// 阶段1 Token 收口：取值对齐 bdFun 的 HyperOS 调色板
+// （BdFunPalette.kt）：浅色页底 #F3F3F3、白卡、#E0E0E0 分割；
+// 深色纯黑、#242424 卡片、#393939 分割。品牌粉采用 #FB7299。
+// 本文件在过渡期作为常量镜像；阶段4 退役时由 packages/teak_ui 取代。
+const Color miuixLightPrimary = Color(0xFFFB7299);     // B 站品牌粉
 const Color miuixLightOnPrimary = AppColors.white;
-const Color miuixLightPrimaryContainer = Color(0xFFFCE4EC);
-const Color miuixLightOnPrimaryContainer = Color(0xFF4A0E22);
-const Color miuixLightSecondary = Color(0xFF605B5F);
-const Color miuixLightSecondaryContainer = Color(0xFFE8E2E6);
-const Color miuixLightTertiary = Color(0xFF5B6354);
-const Color miuixLightTertiaryContainer = Color(0xFFDFE8D5);
+const Color miuixLightPrimaryContainer = Color(0xFFFFD9E3);
+const Color miuixLightOnPrimaryContainer = Color(0xFF5A2735);
+const Color miuixLightSecondary = Color(0xFF6F6F6F);
+const Color miuixLightSecondaryContainer = Color(0xFFF0F0F0);
+const Color miuixLightTertiary = Color(0xFF6F6F6F);
+const Color miuixLightTertiaryContainer = Color(0xFFE8E8E8);
 const Color miuixLightSurface = AppColors.white;
-const Color miuixLightSurfaceContainer = Color(0xFFF5F4F5);
-const Color miuixLightSurfaceContainerHighest = Color(0xFFEDEDEF);
-const Color miuixLightBackground = Color(0xFFFAF9FA);
-const Color miuixLightOnSurface = Color(0xFF1C1B1E);
-const Color miuixLightOnSurfaceVariant = Color(0xFF46464A);
-const Color miuixLightOutline = Color(0xFF77767B);
-const Color miuixLightOutlineVariant = Color(0xFFC8C7CC);
-const Color miuixLightError = Color(0xFFB3261E);
+const Color miuixLightSurfaceContainer = AppColors.white;
+const Color miuixLightSurfaceContainerHighest = Color(0xFFE8E8E8);
+const Color miuixLightBackground = Color(0xFFF3F3F3);
+const Color miuixLightOnSurface = Color(0xFF191919);
+const Color miuixLightOnSurfaceVariant = Color(0xFF6F6F6F);
+const Color miuixLightOutline = Color(0xFFD9D9D9);
+const Color miuixLightOutlineVariant = Color(0xFFE0E0E0);
+const Color miuixLightError = Color(0xFFE94634);
 
-const Color miuixDarkPrimary = Color(0xFFFFB1C8);
-const Color miuixDarkOnPrimary = Color(0xFF5E112F);
+const Color miuixDarkPrimary = Color(0xFFFB7299);
+const Color miuixDarkOnPrimary = AppColors.white;
 const Color miuixDarkPrimaryContainer = Color(0xFF7D2945);
 const Color miuixDarkOnPrimaryContainer = Color(0xFFFFD9E2);
-const Color miuixDarkSecondary = Color(0xFFCDC6CE);
-const Color miuixDarkSecondaryContainer = Color(0xFF48434A);
-const Color miuixDarkTertiary = Color(0xFFC2CCB0);
-const Color miuixDarkTertiaryContainer = Color(0xFF434B3D);
-const Color miuixDarkSurface = Color(0xFF131316);
-const Color miuixDarkSurfaceContainer = Color(0xFF1E1E22);
-const Color miuixDarkSurfaceContainerHighest = Color(0xFF29292E);
-const Color miuixDarkBackground = Color(0xFF131316);
-const Color miuixDarkOnSurface = Color(0xFFE5E1E6);
-const Color miuixDarkOnSurfaceVariant = Color(0xFFC8C7CC);
-const Color miuixDarkOutline = Color(0xFF918E94);
-const Color miuixDarkOutlineVariant = Color(0xFF46464A);
-const Color miuixDarkError = Color(0xFFF2B8B5);
+const Color miuixDarkSecondary = Color(0xFFA6A6A6);
+const Color miuixDarkSecondaryContainer = Color(0xFF434343);
+const Color miuixDarkTertiary = Color(0xFFA6A6A6);
+const Color miuixDarkTertiaryContainer = Color(0xFF2D2D2D);
+const Color miuixDarkSurface = AppColors.black;
+const Color miuixDarkSurfaceContainer = Color(0xFF242424);
+const Color miuixDarkSurfaceContainerHighest = Color(0xFF2D2D2D);
+const Color miuixDarkBackground = AppColors.black;
+const Color miuixDarkOnSurface = Color(0xFFF2F2F2);
+const Color miuixDarkOnSurfaceVariant = Color(0xFFA6A6A6);
+const Color miuixDarkOutline = Color(0xFF404040);
+const Color miuixDarkOutlineVariant = Color(0xFF393939);
+const Color miuixDarkError = Color(0xFFF12522);
 
 // ── Cover Placeholder Gradients ──
 class GradientPair {

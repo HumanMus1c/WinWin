@@ -7,6 +7,7 @@ import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_motion.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 
 /// 全局返回按钮控制器的**应用级单例**。
@@ -301,7 +302,7 @@ class GlobalBackButton extends StatelessWidget {
 
           return AnimatedOpacity(
             opacity: visible ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 180),
+            duration: AppMotionTokens.backButtonFade,
             curve: Curves.easeOut,
             child: IgnorePointer(
               ignoring: !visible,

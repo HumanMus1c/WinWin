@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart' show MiuixMotion;
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_motion.dart';
 
 import 'app_transition.dart';
 import 'app_transparent_host.dart';
@@ -43,8 +44,7 @@ class AppDialogRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => kMiuixTransitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
-      const Duration(milliseconds: 200);
+  Duration get reverseTransitionDuration => AppMotionTokens.dialogFade;
 
   @override
   Widget buildPage(
@@ -119,8 +119,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => kMiuixTransitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
-      const Duration(milliseconds: 200);
+  Duration get reverseTransitionDuration => AppMotionTokens.dialogFade;
 
   @override
   Widget buildPage(

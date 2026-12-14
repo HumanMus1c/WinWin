@@ -35,6 +35,10 @@ abstract final class Pref {
   static bool get isPureBlackTheme =>
       _setting.get(SettingBoxKey.isPureBlackTheme, defaultValue: false) as bool;
 
+  /// 高级材质（玻璃模糊/高光）。默认开；关闭后回退半透明平面。
+  static bool get advancedMaterial =>
+      _setting.get(SettingBoxKey.advancedMaterial, defaultValue: true) as bool;
+
   /// 桌面端界面整体缩放（1.0 = 原始）。默认 1.0。
   static double get uiScale =>
       (_setting.get(SettingBoxKey.uiScale, defaultValue: 1.0) as num)
