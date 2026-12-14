@@ -1,14 +1,25 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart'
-    show MiuixPressable, MiuixPressFeedbackType;
+    show
+        MiuixGlassIconButton,
+        MiuixIconButton,
+        MiuixPressable,
+        MiuixPressFeedbackType;
 
-import 'package:winwin/theme/app_colors.dart';
-import 'package:winwin/theme/app_chrome.dart';
+import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
+import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/pages/search/search_page.dart';
+import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_glass.dart';
+import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_material_notifier.dart';
+import 'package:winwin/theme/app_motion.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'components/frosted_bottom_bar.dart';
 
 /// 宽屏断点（≥ 此宽度启用侧边 [AppNavRail]，否则底部浮动栏）。
-const double kRailBreakpoint = 900;
+const double kRailBreakpoint = AppShellMetrics.railBreakpoint;
 
 /// 主导航壳层 — PiliPlus 三槽位架构（sideBar / bottomNav / body）。
 ///
@@ -116,7 +127,7 @@ class _MainLayoutState extends State<MainLayout> {
                         builder: (context, visible, child) =>
                             AnimatedSlide(
                           offset: visible ? Offset.zero : const Offset(0, 1.4),
-                          duration: const Duration(milliseconds: 220),
+                          duration: AppMotionTokens.bottomBarSlide,
                           curve: Curves.easeOutCubic,
                           child: child,
                         ),
@@ -136,10 +147,11 @@ class _MainLayoutState extends State<MainLayout> {
   }
 }
 
-/// 桌面侧边导航栏 — 宽屏启用。
+/// 桌面侧边导航栏 — 宽屏启用（HyperOS 玻璃壳层 · 阶段 2A）。
 ///
-/// 参照 PiliPlus 的 `NavigationRail` 定制：顶部留白、图标+文字纵向排列、
-/// 选中态用强调色 pill 指示器（按 [AppChrome.pillRadius] 切换圆角）。
+/// 顶部为玻璃搜索键，中部为导航项（选中态品牌粉 pill），背景使用
+/// [MiuixFrostedSurface] 全宽档。侧栏位于 Row 布局内、背后是页底而非
+/// 滚动内容，因此以「亮面玻璃」（半透明 + 高光描边）为主，不做额外叠层。
 class AppNavRail extends StatelessWidget {
   const AppNavRail({
     super.key,
@@ -150,17 +162,20 @@ class AppNavRail extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelect;
 
+  void _openSearch(BuildContext context) {
+    Navigator.of(context).push(AppRoute(builder: (_) => const SearchPage()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final chrome = AppThemeHost.of(context).chrome;
+    final chrome = tokens.chrome;
 
     return SafeArea(
       child: Container(
-        width: 80,
-        decoration: BoxDecoration(
-          color: cs.surface,
+        width: AppShellMetrics.railWidth,
+        foregroundDecoration: BoxDecoration(
           border: Border(
             right: BorderSide(
               color: cs.outlineVariant.withValues(alpha: 0.3),
@@ -168,66 +183,107 @@ class AppNavRail extends StatelessWidget {
             ),
           ),
         ),
-        child: Center(
+        child: MiuixFrostedSurface(
+          borderRadius: 0,
+          outline: false,
+          shadow: false,
+          color: tokens.isDark ? cs.surfaceContainer : cs.surface,
+          surfaceAlpha: tokens.isDark
+              ? AppGlassTokens.floatingSurfaceAlphaDark
+              : AppGlassTokens.floatingSurfaceAlphaLight,
+          blurSigma: AppGlassTokens.topBarBlurSigma,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: navDestinations.asMap().entries.map((entry) {
-              final i = entry.key;
-              final d = entry.value;
-              final selected = i == currentIndex;
-              final color = selected ? d.color : cs.onSurfaceVariant;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: MiuixPressable(
-                  feedbackType: MiuixPressFeedbackType.sink,
-                  sinkAmount: 0.98,
-                  // 按压/悬停遮罩随导航项圆角，与选中 pill 指示器同口径
-                  // （B7-c6-4 反馈轮：此前未传圆角，遮罩呈纯直角矩形）。
-                  borderRadius: BorderRadius.circular(chrome.pillRadius),
-                  onPressed: () => onSelect(i),
-                  child: SizedBox(
-                    width: 64,
-                    height: 56,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 4),
-                          decoration: BoxDecoration(
-                            // 阶段5d-L1：选中底衬恒为 Miuix 值。
-                            color: selected
-                                ? d.color.withValues(alpha: 0.12)
-                                : AppColors.transparent,
-                            borderRadius: BorderRadius.circular(chrome.pillRadius),
-                          ),
-                          child: NavDestinationIcon(
-                            destination: d,
-                            selected: selected,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          d.label,
-                          style: TextStyle(
-                            color: color,
-                            fontSize: 11,
-                            // 固定行高：中文字体默认行高较大（≈2.0×），会使
-                            // 56px 导航项底部溢出 2px，并随字体/风格切换漂移。
-                            height: 1.25,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.normal,
-                          ),
-                        ),
-                      ],
+            children: [
+              const SizedBox(height: 12),
+              AppMaterialNotifier.advanced.value
+                  ? MiuixGlassIconButton(
+                      onPressed: () => _openSearch(context),
+                      inheritTopBarMaterial: false,
+                      size: AppShellMetrics.searchButtonSize,
+                      tooltip: '搜索',
+                      child: AppIcon(
+                        AppIcons.search(),
+                        size: 20,
+                        color: cs.onSurface,
+                      ),
+                    )
+                  : MiuixIconButton(
+                      onPressed: () => _openSearch(context),
+                      child: AppIcon(
+                        AppIcons.search(),
+                        size: 20,
+                        color: cs.onSurface,
+                      ),
                     ),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: navDestinations.asMap().entries.map((entry) {
+                      final i = entry.key;
+                      final d = entry.value;
+                      final selected = i == currentIndex;
+                      final color =
+                          selected ? cs.primary : cs.onSurfaceVariant;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppShellMetrics.railItemGap,
+                        ),
+                        child: MiuixPressable(
+                          feedbackType: MiuixPressFeedbackType.sink,
+                          sinkAmount: 0.98,
+                          // 按压/悬停遮罩随导航项圆角，与选中 pill 指示器同口径。
+                          borderRadius:
+                              BorderRadius.circular(chrome.pillRadius),
+                          onPressed: () => onSelect(i),
+                          child: SizedBox(
+                            width: AppShellMetrics.railItemWidth,
+                            height: AppShellMetrics.railItemHeight,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? cs.primary.withValues(alpha: 0.12)
+                                        : AppColors.transparent,
+                                    borderRadius: BorderRadius.circular(
+                                        chrome.pillRadius),
+                                  ),
+                                  child: NavDestinationIcon(
+                                    destination: d,
+                                    selected: selected,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  d.label,
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 11,
+                                    // 固定行高：中文字体默认行高较大（≈2.0×），
+                                    // 会使 56px 导航项底部溢出 2px。
+                                    height: 1.25,
+                                    fontWeight: selected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ),
-              );
-            }).toList(),
+              ),
+              const SizedBox(height: 8),
+            ],
           ),
         ),
       ),

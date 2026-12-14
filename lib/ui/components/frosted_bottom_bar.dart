@@ -6,7 +6,6 @@ import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/services/msg_unread_service.dart';
-import 'package:winwin/theme/colors.dart';
 
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/utils/image_utils.dart';
@@ -15,18 +14,17 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 /// 顶层导航页面枚举。
 enum AppPage { home, dynamic, history, whisper, profile }
 
-/// 导航项配置 — 图标 / 标签 / 强调色。
+/// 导航项配置 — 图标 / 标签。
 ///
-/// 供 [FrostedBottomBar] 与桌面侧边栏共用，保证两端导航项一致。
+/// 供 [FrostedBottomBar] 与桌面侧边栏共用，保证两端导航项一致；
+/// 选中态统一取主题 `primary`（HyperOS 品牌粉），不再按页面分色。
 class NavDestination {
   final AppPage page;
   final String label;
-  final Color color;
 
   const NavDestination(
     this.page,
     this.label,
-    this.color,
   );
 
   /// 依据 [UiStyle] 动态分发 M3 与 Miuix 图标
@@ -44,11 +42,11 @@ class NavDestination {
 
 /// 默认导航项顺序（可后续接入 [SettingBoxKey.navBarSort] 用户重排）。
 const List<NavDestination> navDestinations = [
-  NavDestination(AppPage.home, '首页', iosBlue),
-  NavDestination(AppPage.dynamic, '动态', iosOrange),
-  NavDestination(AppPage.history, '历史', iosTeal),
-  NavDestination(AppPage.whisper, '消息', iosPink),
-  NavDestination(AppPage.profile, '我的', iosGreen),
+  NavDestination(AppPage.home, '首页'),
+  NavDestination(AppPage.dynamic, '动态'),
+  NavDestination(AppPage.history, '历史'),
+  NavDestination(AppPage.whisper, '消息'),
+  NavDestination(AppPage.profile, '我的'),
 ];
 
 /// 导航项自适应图标：
@@ -70,7 +68,7 @@ class NavDestinationIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final color = selected ? destination.color : cs.onSurfaceVariant;
+    final color = selected ? cs.primary : cs.onSurfaceVariant;
     final iconData = destination.icon(selected: selected);
 
     if (destination.page == AppPage.profile) {
@@ -87,7 +85,7 @@ class NavDestinationIcon extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? destination.color : cs.outlineVariant.withValues(alpha: 0.5),
+                  color: selected ? cs.primary : cs.outlineVariant.withValues(alpha: 0.5),
                   width: selected ? 2 : 1,
                 ),
               ),

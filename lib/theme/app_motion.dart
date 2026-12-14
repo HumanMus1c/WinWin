@@ -20,6 +20,9 @@ abstract final class AppMotionTokens {
   /// 顶栏安全行折叠/展开。
   static const Duration topStripCollapse = Duration(milliseconds: 220);
 
+  /// 窄窗底部导航栏滚动显隐。
+  static const Duration bottomBarSlide = Duration(milliseconds: 220);
+
   /// 对话框淡出。
   static const Duration dialogFade = Duration(milliseconds: 200);
 
