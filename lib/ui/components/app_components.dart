@@ -6,7 +6,6 @@ import 'package:winwin/theme/app_chrome.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/theme/app_icons.dart';
 
 export 'app_desktop_interaction.dart';
@@ -135,8 +134,8 @@ class AppGroup extends StatelessWidget {
 /// 自适应主按钮。
 ///
 /// - MD3：渐变 primary→tertiary + 按压 0.96 弹簧（[AppPressFeedback] 触感）。
-/// - Miuix：[MiuixButton]（主色纯色 + squircle 圆角 + folme 按压反馈，
-///   flutter_miuix 阶段1 起替换原"渐变近似"实现，视觉变化已列入实机验收）。
+/// - Teak：[TeakButton]（主色纯色 + 超椭圆圆角 + 按压下沉反馈，
+///   阶段5B-实现替换起由 teak_ui 自绘）。
 class AppPrimaryButton extends StatefulWidget {
   const AppPrimaryButton({
     super.key,
@@ -153,7 +152,7 @@ class AppPrimaryButton extends StatefulWidget {
   final Widget child;
   final bool expanded;
 
-  /// 紧凑尺寸参数（null = Miuix 默认）；用于发送栏等低矮输入条内，
+  /// 紧凑尺寸参数（null = Teak 默认）；用于发送栏等低矮输入条内，
   /// 避免按钮高于容器导致不和谐/裁切（B7-b 实机反馈）。
   final double? minWidth;
   final double? minHeight;
@@ -300,13 +299,13 @@ class AppSegmentedControl<T extends Object> extends StatelessWidget {
 /// 自适应文本输入框。
 ///
 /// - MD3：outlined + M3 label（原生 [TextField]，格式化器直传）。
-/// - Miuix：[MiuixTextField]（浮动标签 + 聚焦 squircle 边框；
-///   flutter_miuix 阶段2 起替换原"扁平填充 + 底部细线"近似实现）。
+/// - Teak：[TeakTextField]（浮动标签 + 聚焦超椭圆描边；
+///   阶段5B-实现替换起由 teak_ui 自绘）。
 ///
-/// 桥接说明：flutter_miuix 1.3.0 的 `MiuixTextField` 暂无 `inputFormatters`
-/// 参数，而调用侧需要过滤输入；此处以 [_FormatterProxyController] 在控制器
-/// 层应用格式化器——复用 Flutter 官方 [TextInputFormatter.formatEditUpdate]
-/// （与 EditableText 内部同一机制），上游补齐该参数后可整体移除。
+/// 桥接说明：`TeakTextField` 暂未暴露 `inputFormatters` 参数，而调用侧需要
+/// 过滤输入；此处以 [_FormatterProxyController] 在控制器层应用格式化器——
+/// 复用 Flutter 官方 [TextInputFormatter.formatEditUpdate]（与 EditableText
+/// 内部同一机制），组件补齐该参数后可整体移除。
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -413,20 +412,19 @@ class _AppTextFieldState extends State<AppTextField>
       cursorColor: widget.cursorColor,
       colors: widget.colors,
     );
-    // MiuixTextField 内部使用 SDK flutter/material 的 TextField：经
-    // MiuixCompat 提供 SDK Material 祖先与 ThemeData/MaterialLocalizations
-    // 桥接（缺失后者在 release 下会空断言崩溃，见阶段3复盘）。
-    return MiuixCompat(child: field);
+    // TeakTextField 自含 SDK TextField 所需的 Material 祖先 / Theme /
+    // 本地化（原 MiuixCompat 桥接已内化进 teak_ui），此处无需再包一层。
+    return field;
   }
 }
 
 /// 格式化桥接状态基类：控制器层 formatter 桥接的生命周期（[AppTextField]
 /// 与 [AppCapsuleTextField] 共用）。
 ///
-/// flutter_miuix 1.3.0 的 `MiuixTextField` 暂无 `inputFormatters` 参数，以
+/// `TeakTextField` 暂无 `inputFormatters` 参数，以
 /// [_FormatterProxyController] 在控制器层应用格式化器链——复用 Flutter 官方
 /// [TextInputFormatter.formatEditUpdate]（与 EditableText 内部同一机制），
-/// 上游补齐该参数后可整体移除。
+/// 组件补齐该参数后可整体移除。
 mixin _FormatterBridgeMixin<T extends StatefulWidget> on State<T> {
   /// 内部自建的基础控制器（外部未传入 controller 且需要格式化桥接时）。
   TextEditingController? _ownedController;
@@ -501,13 +499,13 @@ class _FormatterProxyController extends TextEditingController {
 
 /// 胶囊输入条替身（评论条 / 弹幕条 / 搜索框 / 聊天输入等"扁平胶囊"形态）。
 ///
-/// 以 [MiuixTextField] 的 [cornerRadius]/[insideMargin]/[colors] 复刻 material
-/// `TextField` 的"圆角 100 + 无边框填充"口径：
+/// 以 [TeakTextField] 的 [cornerRadius]/[insideMargin]/[colors] 复刻
+/// "圆角 100 + 无边框填充"口径：
 /// - 默认档：填充 `surfaceContainer` α0.5 + 紧凑内边距（评论条口径）；
 /// - 透明档（[fillColor] 传透明、[insideMargin] 传 [EdgeInsets.zero]）：
 ///   外层容器已提供样式的场景（直播弹幕条 / 发弹幕面板），输入框自身不绘制。
 ///
-/// [onPressed] 为"点击守卫"（登录态检查等）：MiuixTextField 无 onTap，经
+/// [onPressed] 为"点击守卫"（登录态检查等）：TeakTextField 无 onTap，经
 /// [Listener] 捕获指针按下（不参与手势竞技，输入框自身手势不受影响）。
 class AppCapsuleTextField extends StatefulWidget {
   const AppCapsuleTextField({
@@ -549,7 +547,7 @@ class AppCapsuleTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// 点击守卫（MiuixTextField 无 onTap，以 [Listener] 指针事件捕获）。
+  /// 点击守卫（TeakTextField 无 onTap，以 [Listener] 指针事件捕获）。
   final VoidCallback? onPressed;
 
   final TextInputType? keyboardType;
@@ -643,9 +641,8 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
         borderColor: widget.borderColor ?? tokens.colors.primary,
       ),
     );
-    // MiuixTextField 内部走 SDK material TextField，须经 MiuixCompat 桥接
-    // （SDK Material 祖先 / ThemeData / MaterialLocalizations）。
-    Widget bridged = MiuixCompat(child: field);
+    // TeakTextField 自含 Material 兼容层，无需再经 MiuixCompat 桥接。
+    Widget bridged = field;
     final hint = widget.hint;
     if (hint != null) {
       // 自绘占位（与上游文本区同构对齐）：prefix 透明副本占位宽度 +

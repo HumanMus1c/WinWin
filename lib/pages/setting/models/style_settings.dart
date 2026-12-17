@@ -15,7 +15,6 @@ import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/theme/app_font_notifier.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
-import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/theme/system_font_scanner.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
@@ -282,15 +281,13 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Style.lg),
-                child: MiuixCompat(
-                  child: TeakTextField(
-                    controller: _searchController,
-                    onChanged: _onSearch,
-                    label: '搜索字体…',
-                    useLabelAsPlaceholder: true,
-                    singleLine: true,
-                    leadingIcon: AppIcon(AppIcons.search(), size: 20),
-                  ),
+                child: TeakTextField(
+                  controller: _searchController,
+                  onChanged: _onSearch,
+                  label: '搜索字体…',
+                  useLabelAsPlaceholder: true,
+                  singleLine: true,
+                  leadingIcon: AppIcon(AppIcons.search(), size: 20),
                 ),
               ),
               const SizedBox(height: Style.sm),

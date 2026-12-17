@@ -13,8 +13,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teak_ui/teak_ui.dart' show TeakButton, TeakTextField;
 
-import 'package:winwin/core/shell/miuix_compat.dart';
-
 import '../support/app_test_host.dart';
 
 void main() {
@@ -34,19 +32,26 @@ void main() {
           File('lib/ui/components/app_components.dart').readAsStringSync();
       expect(source.contains('MiuixTextField('), isFalse);
       expect(source.contains('MiuixButton('), isFalse);
+      expect(source.contains('MiuixCompat('), isFalse);
       expect(source.contains('TeakTextField('), isTrue);
       expect(source.contains('TeakButton('), isTrue);
     });
 
-    test('Teak Button / TextField 暂委托 flutter_miuix（过渡实现标记）', () {
+    test('Teak Button / TextField 为 teak_ui 原生实现（不再委托 flutter_miuix）',
+        () {
       final button = File(
         'packages/teak_ui/lib/src/components/teak_button.dart',
       ).readAsStringSync();
       final field = File(
         'packages/teak_ui/lib/src/components/teak_text_field.dart',
       ).readAsStringSync();
-      expect(button.contains('MiuixButton('), isTrue);
-      expect(field.contains('MiuixTextField('), isTrue);
+      expect(button.contains("import 'package:flutter_miuix"), isFalse);
+      expect(field.contains("import 'package:flutter_miuix"), isFalse);
+      expect(button.contains('RoundedSuperellipseBorder('), isTrue);
+      expect(field.contains('RoundedSuperellipseBorder('), isTrue);
+      // 输入内核仍是 SDK TextField（行为稳定），兼容宿主已内化。
+      expect(field.contains('TextField('), isTrue);
+      expect(field.contains('_TeakFieldHost'), isTrue);
     });
 
     test('AppShell 根级提供 Global Material 本地化委托', () {
@@ -97,9 +102,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         appTestHost(
-          MiuixCompat(
-            child: TeakTextField(controller: controller, label: '账号'),
-          ),
+          TeakTextField(controller: controller, label: '账号'),
         ),
       );
       await tester.enterText(find.byType(TeakTextField), 'demo');

@@ -120,7 +120,7 @@ void main() {
       );
 
       expect(find.byType(MiuixSwitch), findsOneWidget);
-      expect(find.byType(MiuixButton), findsOneWidget);
+      expect(find.byType(TeakButton), findsOneWidget);
       expect(find.byType(MiuixCard), findsOneWidget);
       expect(find.byType(MiuixLinearProgressIndicator), findsOneWidget);
 
@@ -153,14 +153,14 @@ void main() {
         find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Switch'),
         findsNothing,
       );
-      expect(find.byType(MiuixButton), findsOneWidget);
+      expect(find.byType(TeakButton), findsOneWidget);
       expect(find.byType(MiuixCard), findsOneWidget);
       expect(find.byType(MiuixLinearProgressIndicator), findsOneWidget);
     });
   });
 
   group('Miuix 组件替换（阶段2）', () {
-    testWidgets('AppTextField：渲染 MiuixTextField 且格式化器在控制器层生效', (tester) async {
+    testWidgets('AppTextField：渲染 TeakTextField 且格式化器在控制器层生效', (tester) async {
       final digitsCtrl = TextEditingController();
       final denyCtrl = TextEditingController();
       addTearDown(digitsCtrl.dispose);
@@ -188,12 +188,12 @@ void main() {
         ),
       );
 
-      expect(find.byType(MiuixTextField), findsNWidgets(2));
-      await tester.enterText(find.byType(MiuixTextField).first, '1a2 3');
+      expect(find.byType(TeakTextField), findsNWidgets(2));
+      await tester.enterText(find.byType(TeakTextField).first, '1a2 3');
       await tester.pump();
       expect(digitsCtrl.text, '123');
 
-      await tester.enterText(find.byType(MiuixTextField).last, 'a b c');
+      await tester.enterText(find.byType(TeakTextField).last, 'a b c');
       await tester.pump();
       expect(denyCtrl.text, 'abc');
     });
@@ -757,18 +757,19 @@ void main() {
       expect(find.text('粉丝牌'), findsOneWidget);
     });
 
-    testWidgets('AppTextField：miuix 分支经 MiuixCompat 包裹（Release 空断言防护）', (tester) async {
-      // 回归防护：裸 MiuixTextField 内部 SDK TextField 在 release 缺
-      // MaterialLocalizations 会空断言崩溃（今日崩溃报告定因）——
-      // 此处锁定"输入框必须处于 MiuixCompat 桥接之内"。
+    testWidgets('AppTextField：渲染 TeakTextField（原生实现，无需 MiuixCompat）',
+        (tester) async {
+      // 阶段5B-实现替换：输入框改由 teak_ui 自绘，Material 祖先 / Theme /
+      // 本地化由 TeakTextField 内部的 _TeakFieldHost 就地提供。
       await tester.pumpWidget(wrapMiuix(const AppTextField(label: '用户名')));
       await tester.pump();
+      expect(find.byType(TeakTextField), findsOneWidget);
       expect(
         find.ancestor(
-          of: find.byType(MiuixTextField),
+          of: find.byType(TeakTextField),
           matching: find.byType(MiuixCompat),
         ),
-        findsOneWidget,
+        findsNothing,
       );
     });
 
