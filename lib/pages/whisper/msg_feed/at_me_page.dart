@@ -70,13 +70,11 @@ class _AtTile extends StatelessWidget {
               children: [
                 TextSpan(
                   text: nickname,
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.primary),
+                  style: tokens.ink.copyWith(color: tokens.colors.primary),
                 ),
                 TextSpan(
                   text: ' 在$business中@了我',
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.onSurfaceVariant),
+                  style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -88,7 +86,7 @@ class _AtTile extends StatelessWidget {
                 source,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.bodyMedium,
+                style: tokens.ink,
               ),
             ),
         ],

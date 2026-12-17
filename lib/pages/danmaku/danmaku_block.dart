@@ -193,7 +193,7 @@ class _DanmakuBlockDialogState extends State<_DanmakuBlockDialog> {
             children: [
               Row(
                 children: [
-                  Text('弹幕屏蔽规则', style: tokens.text.titleMedium),
+                  Text('弹幕屏蔽规则', style: tokens.ink),
                   const Spacer(),
                   MiuixIconButton(
 
@@ -226,7 +226,7 @@ class _DanmakuBlockDialogState extends State<_DanmakuBlockDialog> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(_errorMsg!,
-                                    style: tokens.text.bodyMedium),
+                                    style: tokens.ink),
                                 const SizedBox(height: Style.sm),
                                 if (Accounts.main.isLogin)
                                   MiuixTextButton('重试', onPressed: () {

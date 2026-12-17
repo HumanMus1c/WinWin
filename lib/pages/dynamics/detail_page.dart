@@ -380,7 +380,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                     author?.name ?? '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: tokens.text.titleMedium?.copyWith(
+                                    style: tokens.ink.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -390,7 +390,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                   const SizedBox(width: 6),
                                   Text(
                                     author.pubAction!,
-                                    style: tokens.text.labelSmall?.copyWith(
+                                    style: tokens.ink.copyWith(
                                       color: cs.onSurfaceVariant,
                                     ),
                                   ),
@@ -400,7 +400,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                             if (item.pubTs != null)
                               Text(
                                 _formatTime(item.pubTs!),
-                                style: tokens.text.labelSmall?.copyWith(
+                                style: tokens.ink.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
                               ),
@@ -427,14 +427,14 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                   cs.primary,
                                 ),
                               ),
-                              style: tokens.text.bodyLarge?.copyWith(
+                              style: tokens.ink.copyWith(
                                 height: 1.6,
                                 letterSpacing: 0.2,
                               ),
                             )
                           : AppSelectableText(
                               item.text!,
-                              style: tokens.text.bodyLarge?.copyWith(
+                              style: tokens.ink.copyWith(
                                 height: 1.6,
                                 letterSpacing: 0.2,
                               ),
@@ -534,7 +534,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                         const SizedBox(width: 6),
                         Text(
                           '全部评论 ${item.stat?.comment != null ? '(${NumUtils.formatNum(item.stat!.comment)})' : ''}',
-                          style: tokens.text.titleSmall?.copyWith(
+                          style: tokens.ink.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -621,7 +621,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                   children: [
                                     Text(
                                       member?.uname ?? 'B站用户',
-                                      style: tokens.text.bodySmall?.copyWith(
+                                      style: tokens.ink.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: cs.onSurfaceVariant,
                                       ),
@@ -629,7 +629,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                     const SizedBox(height: 3),
                                     ReplyContentView(
                                       content: reply.content,
-                                      textStyle: tokens.text.bodyMedium?.copyWith(
+                                      textStyle: tokens.ink.copyWith(
                                         height: 1.4,
                                       ),
                                     ),
@@ -781,7 +781,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
               opus.title!,
-              style: tokens.text.titleMedium?.copyWith(
+              style: tokens.ink.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -791,7 +791,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               opus.summaryText!,
-              style: tokens.text.bodyMedium?.copyWith(height: 1.5),
+              style: tokens.ink.copyWith(height: 1.5),
             ),
           ),
         if (opus.pics.isNotEmpty) _buildDrawGrid(context, opus.pics),
@@ -950,7 +950,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                     pgc.title ?? '剧集更新',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.titleSmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1024,7 +1024,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                       article.title ?? '专栏文章',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1034,7 +1034,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                         article.desc!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),
@@ -1117,7 +1117,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                       live.title ?? (isLiving ? '正在直播' : '直播已结束'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1182,7 +1182,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
             const SizedBox(height: 4),
             Text(
               orig.text!,
-              style: tokens.text.bodyMedium,
+              style: tokens.ink,
             ),
           ],
           if (orig.draw != null && orig.draw!.items.isNotEmpty) ...[

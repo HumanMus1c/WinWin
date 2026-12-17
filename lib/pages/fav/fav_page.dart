@@ -369,7 +369,7 @@ class _FavFolderCard extends StatelessWidget {
                       folder.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -377,7 +377,7 @@ class _FavFolderCard extends StatelessWidget {
                       children: [
                         Text(
                           '${folder.mediaCount} 个内容',
-                          style: tokens.text.labelSmall?.copyWith(
+                          style: tokens.ink.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
                         ),
@@ -666,7 +666,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
                       folder.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleMedium?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -694,7 +694,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
                     const SizedBox(height: 4),
                     Text(
                       '共 ${folder.mediaCount} 条视频 · ${folder.isPublic ? "公开" : "私密"}',
-                      style: tokens.text.labelSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),

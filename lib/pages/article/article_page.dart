@@ -285,7 +285,7 @@ class _ArticlePageState extends State<ArticlePage> {
               SliverToBoxAdapter(
                 child: Text(
                   article.title ?? widget.title ?? '',
-                  style: tokens.text.headlineSmall?.copyWith(
+                  style: tokens.ink.copyWith(
                     fontWeight: FontWeight.bold,
                     height: 1.35,
                   ),
@@ -324,14 +324,14 @@ class _ArticlePageState extends State<ArticlePage> {
                           children: [
                             Text(
                               article.authorName ?? 'UP 主',
-                              style: tokens.text.titleSmall?.copyWith(
+                              style: tokens.ink.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             if (article.pubTime != null && article.pubTime! > 0)
                               Text(
                                 _formatTime(article.pubTime!),
-                                style: tokens.text.labelSmall?.copyWith(
+                                style: tokens.ink.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
                               ),
@@ -380,7 +380,7 @@ class _ArticlePageState extends State<ArticlePage> {
                           padding: const EdgeInsets.only(top: 18, bottom: 8),
                           child: Text(
                             p.text ?? '',
-                            style: tokens.text.titleMedium?.copyWith(
+                            style: tokens.ink.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -429,7 +429,7 @@ class _ArticlePageState extends State<ArticlePage> {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Text(
                             p.text ?? '',
-                            style: tokens.text.bodyMedium?.copyWith(
+                            style: tokens.ink.copyWith(
                               fontSize: AppFontSizes.titleSmall,
                               height: 1.8,
                               letterSpacing: 0.2,
@@ -460,7 +460,7 @@ class _ArticlePageState extends State<ArticlePage> {
                       const SizedBox(width: 6),
                       Text(
                         '评论区 ${article.replyCount != null ? '(${NumUtils.formatNum(article.replyCount)})' : ''}',
-                        style: tokens.text.titleSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -525,7 +525,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                 children: [
                                   Text(
                                     member?.uname ?? 'B站用户',
-                                    style: tokens.text.bodySmall?.copyWith(
+                                    style: tokens.ink.copyWith(
                                       fontWeight: FontWeight.w600,
                                       color: cs.onSurfaceVariant,
                                     ),
@@ -533,7 +533,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                   const SizedBox(height: 3),
                                   ReplyContentView(
                                     content: reply.content,
-                                    textStyle: tokens.text.bodyMedium?.copyWith(
+                                    textStyle: tokens.ink.copyWith(
                                       height: 1.4,
                                     ),
                                   ),

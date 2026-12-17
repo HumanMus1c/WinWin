@@ -181,19 +181,18 @@ class _SysMsgTile extends StatelessWidget {
           if (title.isNotEmpty)
             Text(
               title,
-              style: tokens.text.titleSmall,
+              style: tokens.ink,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           if (content.isNotEmpty)
-            Text(content, style: tokens.text.bodyMedium),
+            Text(content, style: tokens.ink),
           if (timeAt.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 timeAt,
-                style: tokens.text.bodySmall
-                    ?.copyWith(color: tokens.colors.onSurfaceVariant),
+                style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
               ),
             ),
         ],

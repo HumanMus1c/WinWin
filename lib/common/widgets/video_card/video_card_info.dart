@@ -98,7 +98,7 @@ class VideoCardInfoColumn extends StatelessWidget {
     // 标题固定预留两行高度：单行标题不再让 UP / 时间 / 进度行整体上移，
     // 保证同一网格行内的卡片信息行纵向对齐（一行与两行标题处理一致）。
     final double titleSlotHeight = MediaQuery.textScalerOf(context).scale(
-          (tokens.text.bodyMedium?.fontSize ?? 14) * 1.35,
+          (tokens.ink.fontSize ?? 14) * 1.35,
         ) *
         2;
 
@@ -127,7 +127,7 @@ class VideoCardInfoColumn extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.bodyMedium?.copyWith(
+                style: tokens.ink.copyWith(
                   height: 1.35,
                   color: titleColor,
                   decoration: titleDecoration,
@@ -209,7 +209,7 @@ class VideoCardInfoColumn extends StatelessWidget {
   static const double _metaIconSize = 12;
 
   static TextStyle? _metaTextStyle(AppTokens tokens, AppPalette cs) =>
-      tokens.text.labelSmall?.copyWith(
+      tokens.ink.copyWith(
         color: cs.onSurfaceVariant,
         fontSize: AppFontSizes.labelMedium,
         height: 1.2,

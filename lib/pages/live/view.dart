@@ -762,7 +762,7 @@ class _LiveCard extends StatelessWidget {
                       item.title ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.bodyMedium?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -791,7 +791,7 @@ class _LiveCard extends StatelessWidget {
                               item.uname ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tokens.text.labelSmall?.copyWith(
+                              style: tokens.ink.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
                             ),

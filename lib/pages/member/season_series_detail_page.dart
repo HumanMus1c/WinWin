@@ -182,7 +182,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                                     widget.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: tokens.text.titleSmall?.copyWith(
+                                    style: tokens.ink.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

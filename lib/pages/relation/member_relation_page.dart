@@ -291,7 +291,7 @@ class _RelationCard extends StatelessWidget {
                       member.uname ?? '未知用户',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -302,7 +302,7 @@ class _RelationCard extends StatelessWidget {
                           : '这个人很神秘',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.bodySmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         color: tokens.colors.onSurfaceVariant,
                       ),
                     ),

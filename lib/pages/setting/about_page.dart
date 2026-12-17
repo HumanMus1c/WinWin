@@ -66,14 +66,14 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: Style.md),
           AppSelectableText(
             'WinWin',
-            style: tokens.text.headlineSmall?.copyWith(
+            style: tokens.ink.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: Style.xs),
           AppSelectableText(
             'PiliPlus + BiliPai',
-            style: tokens.text.bodySmall?.copyWith(
+            style: tokens.ink.copyWith(
               color: tokens.colors.onSurfaceVariant,
             ),
           ),
@@ -82,7 +82,7 @@ class AboutPage extends StatelessWidget {
             future: _packageInfo,
             builder: (context, snapshot) => AppSelectableText(
               _formatVersion(snapshot.data),
-              style: tokens.text.bodySmall?.copyWith(
+              style: tokens.ink.copyWith(
                 color: tokens.colors.onSurfaceVariant,
               ),
             ),
@@ -130,7 +130,7 @@ class AboutPage extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '开源协议与用户条款',
-                          style: tokens.text.titleMedium?.copyWith(
+                          style: tokens.ink.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),

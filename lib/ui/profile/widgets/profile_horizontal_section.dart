@@ -53,7 +53,7 @@ class ProfileSectionHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tokens.text.titleMedium?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -61,7 +61,7 @@ class ProfileSectionHeader extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         '$count',
-                        style: tokens.text.titleSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: biliPink,
                           fontWeight: FontWeight.w600,
                         ),
@@ -286,7 +286,7 @@ class ProfileEmptyCard extends StatelessWidget {
                   children: [
                     Text(
                       message,
-                      style: tokens.text.bodyMedium?.copyWith(
+                      style: tokens.ink.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -294,7 +294,7 @@ class ProfileEmptyCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         actionText!,
-                        style: tokens.text.labelMedium?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: biliPink,
                           fontWeight: FontWeight.w600,
                         ),
@@ -387,14 +387,14 @@ class ProfileFavFolderCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodyMedium?.copyWith(
+              style: tokens.ink.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               '共$count条视频 · ${isPublic ? '公开' : '私密'}',
-              style: tokens.text.labelSmall?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurfaceVariant,
               ),
               maxLines: 1,
@@ -494,7 +494,7 @@ class ProfileVideoCard extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodySmall?.copyWith(
+              style: tokens.ink.copyWith(
                 fontWeight: FontWeight.w600,
                 height: 1.25,
               ),
@@ -503,7 +503,7 @@ class ProfileVideoCard extends StatelessWidget {
             // UP主 / 副标题
             Text(
               subtitle ?? author ?? '',
-              style: tokens.text.labelSmall?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurfaceVariant,
                 fontSize: AppFontSizes.labelMedium,
               ),

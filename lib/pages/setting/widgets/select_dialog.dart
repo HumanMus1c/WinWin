@@ -35,8 +35,8 @@ class SelectDialog<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final titleMedium = tokens.text.titleMedium;
-    final subtitleStyle = tokens.text.labelSmall?.copyWith(
+    final titleMedium = tokens.ink;
+    final subtitleStyle = tokens.ink.copyWith(
       color: cs.onSurfaceVariant,
     );
 

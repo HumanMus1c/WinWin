@@ -406,7 +406,7 @@ class _EntryItem extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             label,
-            style: tokens.text.labelMedium,
+            style: tokens.ink,
           ),
         ],
       ),

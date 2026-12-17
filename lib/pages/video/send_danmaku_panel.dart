@@ -261,8 +261,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
               children: [
                 Text(
                   '发送弹幕',
-                  style: tokens.text.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: tokens.ink.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 MiuixIconButton(
@@ -291,7 +290,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _onSend(),
                 onChanged: (_) => setState(() {}),
-                textStyle: tokens.text.bodyLarge,
+                textStyle: tokens.ink,
                 hint: _danmakuPlaceholder(Accounts.main.isLogin),
                 hintStyle: TextStyle(
                   color: tokens.colors.onSurfaceVariant,
@@ -386,7 +385,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
         showEmote: false,
         requireText: true,
         hintText: _danmakuPlaceholder(Accounts.main.isLogin),
-        textStyle: tokens.text.bodyLarge,
+        textStyle: tokens.ink,
         inputFormatters: [LengthLimitingTextInputFormatter(100)],
         trailing: _buildInlineSettingsButton(tokens),
       ),
@@ -502,8 +501,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
       children: [
         Text(
           '颜色',
-          style: tokens.text.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w500),
+          style: tokens.ink.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: Style.sm),
         ValueListenableBuilder<int>(
@@ -571,8 +569,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
       children: [
         Text(
           title,
-          style: tokens.text.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w500),
+          style: tokens.ink.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: Style.sm),
         ValueListenableBuilder<int>(

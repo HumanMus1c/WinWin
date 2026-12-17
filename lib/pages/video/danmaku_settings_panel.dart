@@ -128,7 +128,7 @@ class _DanmakuSettingsDialogState extends State<_DanmakuSettingsDialog> {
           children: [
             Row(
               children: [
-                Text('弹幕设置', style: tokens.text.titleMedium),
+                Text('弹幕设置', style: tokens.ink),
                 const Spacer(),
                 MiuixIconButton(
 
@@ -355,7 +355,7 @@ class _DanmakuSettingsDialogState extends State<_DanmakuSettingsDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('屏蔽类型', style: tokens.text.bodyMedium),
+          Text('屏蔽类型', style: tokens.ink),
           const SizedBox(height: Style.sm),
           Wrap(
             spacing: Style.sm,
@@ -429,7 +429,7 @@ class _SliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).text.bodyMedium),
+              Text(label, style: AppThemeHost.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,
@@ -495,7 +495,7 @@ class _SwitchRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Row(
         children: [
-          Text(label, style: AppThemeHost.of(context).text.bodyMedium),
+          Text(label, style: AppThemeHost.of(context).ink),
           const Spacer(),
           // 阶段5d-L1：M3 分支已移除。
           MiuixSwitch(value: value, onChanged: onChanged),

@@ -150,7 +150,7 @@ class _EyeProtectionSettingsState extends State<_EyeProtectionSettings> {
           padding: const EdgeInsets.only(left: Style.lg, bottom: Style.sm),
           child: Text(
             '滤镜参数',
-            style: tokens.text.labelMedium?.copyWith(
+            style: tokens.ink.copyWith(
               color: tokens.colors.onSurfaceVariant,
             ),
           ),
@@ -258,7 +258,7 @@ class _EyeProtectionSettingsState extends State<_EyeProtectionSettings> {
           child: Text(
             '护眼模式通过应用内半透明叠色实现，不会修改系统亮度；'
             '视频画面同样会被着色，截图也会包含滤镜。',
-            style: tokens.text.bodySmall?.copyWith(
+            style: tokens.ink.copyWith(
               color: tokens.colors.onSurfaceVariant,
             ),
           ),

@@ -69,12 +69,12 @@ class _AppSliderDialogState extends State<AppSliderDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.title, style: tokens.text.titleMedium),
+              Text(widget.title, style: tokens.ink),
               const SizedBox(height: Style.md),
               Center(
                 child: Text(
                   _valueLabel,
-                  style: tokens.text.titleLarge?.copyWith(
+                  style: tokens.ink.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),

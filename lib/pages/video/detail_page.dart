@@ -1719,7 +1719,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           AppSelectableText(
             widget.bvid,
             maxLines: 2,
-            style: tokens.text.headlineSmall,
+            style: tokens.ink,
           ),
           const SizedBox(height: Style.sm),
           AppSelectableText(
@@ -1976,7 +1976,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           AppSelectableText(
             data.title ?? widget.bvid,
             maxLines: 2,
-            style: tokens.text.titleMedium?.copyWith(
+            style: tokens.ink.copyWith(
               fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w600,
               height: 1.35,
@@ -2036,7 +2036,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     owner?.name ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.titleSmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       fontSize: AppFontSizes.titleSmall,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2159,7 +2159,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             count != null ? '评论 ${NumUtils.formatNum(count)}' : '评论',
             style: AppThemeHost.of(
               context,
-            ).text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ).ink.copyWith(fontWeight: FontWeight.w600),
           ),
           const Spacer(),
           // 窄屏内联评论区同样支持 最热/最新排序切换。
@@ -2281,7 +2281,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     const SizedBox(height: Style.xs),
                     ReplyContentView(
                       content: reply.content,
-                      textStyle: tokens.text.bodyMedium?.copyWith(
+                      textStyle: tokens.ink.copyWith(
                         fontSize: AppFontSizes.titleSmall,
                         height: 1.55,
                         color: tokens.colors.onSurface,
@@ -2541,7 +2541,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             padding: const EdgeInsets.only(left: 36, top: 4, bottom: 4),
             child: ReplyContentView(
               content: sub.content,
-              textStyle: tokens.text.bodyMedium?.copyWith(
+              textStyle: tokens.ink.copyWith(
                 fontSize: AppFontSizes.bodyLarge,
                 height: 1.5,
                 color: tokens.colors.onSurface,
@@ -2980,7 +2980,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         sliver: SliverToBoxAdapter(
           child: Text(
             '相关推荐',
-            style: tokens.text.titleMedium?.copyWith(
+            style: tokens.ink.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -3242,7 +3242,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             '评论',
             style: AppThemeHost.of(
               context,
-            ).text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ).ink.copyWith(fontWeight: FontWeight.w600),
           ),
           const Spacer(),
           _buildCommentSortRow(),

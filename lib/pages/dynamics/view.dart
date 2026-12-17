@@ -1185,7 +1185,7 @@ class _DynCard extends StatelessWidget {
                                   author?.name ?? '',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: tokens.text.titleSmall?.copyWith(
+                                  style: tokens.ink.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1194,7 +1194,7 @@ class _DynCard extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Text(
                                   author.pubAction!,
-                                  style: tokens.text.labelSmall?.copyWith(
+                                  style: tokens.ink.copyWith(
                                     color: cs.onSurfaceVariant,
                                   ),
                                 ),
@@ -1204,7 +1204,7 @@ class _DynCard extends StatelessWidget {
                           if (item.pubTs != null)
                             Text(
                               _formatTime(item.pubTs!),
-                              style: tokens.text.labelSmall?.copyWith(
+                              style: tokens.ink.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
                             ),
@@ -1224,14 +1224,14 @@ class _DynCard extends StatelessWidget {
                     ),
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.bodyMedium,
+                    style: tokens.ink,
                   )
                 else
                   Text(
                     item.text!,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.bodyMedium,
+                    style: tokens.ink,
                   ),
               ],
               // 动态主体内容（按类型分发）
@@ -1344,14 +1344,14 @@ class _DynCard extends StatelessWidget {
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.text.bodyMedium,
+                  style: tokens.ink,
                 )
               else
                 Text(
                   orig.text!,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.text.bodyMedium,
+                  style: tokens.ink,
                 ),
             ],
             if (orig.isVideo && orig.archive != null && (orig.archive!.bvid != null || orig.archive!.title != null)) ...[
@@ -1440,7 +1440,7 @@ class _DynCard extends StatelessWidget {
                     pgc.title ?? '剧集更新',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (pgc.play != null || pgc.danmaku != null) ...[
                     const SizedBox(height: 4),
@@ -1575,7 +1575,7 @@ class _DynCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               opus.title!,
-              style: tokens.text.titleSmall?.copyWith(
+              style: tokens.ink.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1587,7 +1587,7 @@ class _DynCard extends StatelessWidget {
               opus.summaryText!,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodyMedium,
+              style: tokens.ink,
             ),
           ),
         if (opus.pics.isNotEmpty)
@@ -1670,7 +1670,7 @@ class _DynCard extends StatelessWidget {
                       article.title ?? '专栏文章',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1680,7 +1680,7 @@ class _DynCard extends StatelessWidget {
                         article.desc!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),
@@ -1800,7 +1800,7 @@ class _DynCard extends StatelessWidget {
                       live.title ?? (isLiving ? '正在直播' : '直播已结束'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1833,7 +1833,7 @@ class _DynCard extends StatelessWidget {
                               live.uname!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tokens.text.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                              style: tokens.ink.copyWith(color: cs.onSurfaceVariant),
                             ),
                           ),
                         if (live.watchedShow != null && live.watchedShow!.isNotEmpty) ...[
@@ -1842,7 +1842,7 @@ class _DynCard extends StatelessWidget {
                           const SizedBox(width: 3),
                           Text(
                             live.watchedShow!,
-                            style: tokens.text.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                            style: tokens.ink.copyWith(color: cs.onSurfaceVariant),
                           ),
                         ],
                       ],
@@ -1927,7 +1927,7 @@ class _DynCard extends StatelessWidget {
                     item.name ?? '商品推荐',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+                    style: tokens.ink.copyWith(fontWeight: FontWeight.w500),
                   ),
                   if (item.price != null && item.price!.isNotEmpty)
                     Text(

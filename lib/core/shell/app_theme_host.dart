@@ -1,88 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart' show TeakPalette;
 
-/// 应用文本样式面（取代 Material `textTheme` 读取）。
-///
-/// 只包含项目实际使用的 10 个槽位。B7-a（MD3 库级退役）起取值为**内联常量**：
-/// 由过渡期 `ThemeData.textTheme` 派生值逐字段投影而来（实测 M3 基线下这些槽位
-/// 仅携带 color / decoration / decorationColor，字号字重由调用点或
-/// DefaultTextStyle 提供）→ 与摘除依赖前的运行时派生**逐字段一致**（零漂移）。
-@immutable
-class AppTextStyles {
-  const AppTextStyles({
-    this.titleLarge,
-    this.titleMedium,
-    this.titleSmall,
-    this.bodyLarge,
-    this.bodyMedium,
-    this.bodySmall,
-    this.labelLarge,
-    this.labelMedium,
-    this.labelSmall,
-    this.headlineSmall,
-  });
-
-  final TextStyle? titleLarge;
-  final TextStyle? titleMedium;
-  final TextStyle? titleSmall;
-  final TextStyle? bodyLarge;
-  final TextStyle? bodyMedium;
-  final TextStyle? bodySmall;
-  final TextStyle? labelLarge;
-  final TextStyle? labelMedium;
-  final TextStyle? labelSmall;
-  final TextStyle? headlineSmall;
-
-  /// 浅色墨色（= `TeakPalette.hyperLightOnSurface`；取自过渡期派生值实测）。
-  static const TextStyle _inkLight = TextStyle(
-    color: TeakPalette.hyperLightOnSurface,
-    decoration: TextDecoration.none,
-    decorationColor: TeakPalette.hyperLightOnSurface,
-  );
-
-  /// 深色墨色（= `TeakPalette.hyperDarkOnSurface`）。
-  static const TextStyle _inkDark = TextStyle(
-    color: TeakPalette.hyperDarkOnSurface,
-    decoration: TextDecoration.none,
-    decorationColor: TeakPalette.hyperDarkOnSurface,
-  );
-
-  /// 未指定时的兜底（空样式；正常路径由 [AppTokens] 按明暗取 [light]/[dark]）。
-  static const AppTextStyles fallback = AppTextStyles();
-
-  /// 浅色取值（B7-a 冻结：见类注释）。
-  static const AppTextStyles light = AppTextStyles(
-    titleLarge: _inkLight,
-    titleMedium: _inkLight,
-    titleSmall: _inkLight,
-    bodyLarge: _inkLight,
-    bodyMedium: _inkLight,
-    bodySmall: _inkLight,
-    labelLarge: _inkLight,
-    labelMedium: _inkLight,
-    labelSmall: _inkLight,
-    headlineSmall: _inkLight,
-  );
-
-  /// 深色取值（B7-a 冻结：见类注释）。
-  static const AppTextStyles dark = AppTextStyles(
-    titleLarge: _inkDark,
-    titleMedium: _inkDark,
-    titleSmall: _inkDark,
-    bodyLarge: _inkDark,
-    bodyMedium: _inkDark,
-    bodySmall: _inkDark,
-    labelLarge: _inkDark,
-    labelMedium: _inkDark,
-    labelSmall: _inkDark,
-    headlineSmall: _inkDark,
-  );
-
-  /// 按明暗取样式面。
-  static AppTextStyles forBrightness(Brightness brightness) =>
-      brightness == Brightness.dark ? dark : light;
-}
-
 /// 应用调色板（取代 Material `ColorScheme` 的读取面）。
 ///
 /// 字段名与 `ColorScheme` **一一对齐**，便于迁移期做纯机械替换：
@@ -239,7 +157,6 @@ class AppTokens {
   const AppTokens({
     required this.brightness,
     required this.colors,
-    this.text = AppTextStyles.fallback,
   });
 
   /// 当前明暗（来源：ThemeNotifier 解析后的最终态）。
@@ -248,8 +165,15 @@ class AppTokens {
   /// 项目调色板（取代 `colorScheme`）。
   final AppPalette colors;
 
-  /// 文本样式面（取代 `textTheme`；B7-a 起为内联常量，见 [AppTextStyles]）。
-  final AppTextStyles text;
+  /// 统一墨色：正文 / 标题共用（字号、字重由调用点或 `AppFontSizes` 提供）。
+  ///
+  /// 原文本样式槽位实际只携带 `onSurface` 墨色与 decoration，
+  /// 已收敛为单一 getter，避免消费点误以为槽位带字号。
+  TextStyle get ink => TextStyle(
+        color: colors.onSurface,
+        decoration: TextDecoration.none,
+        decorationColor: colors.onSurface,
+      );
 
   /// 是否深色。
   bool get isDark => brightness == Brightness.dark;
@@ -272,15 +196,12 @@ class AppThemeHost extends InheritedWidget {
   final AppTokens tokens;
 
   /// 按明暗构造一套 Token（调色板取项目常量，Token 数据零改动）。
-  ///
-  /// 文本样式按明暗取 [AppTextStyles.light]/[AppTextStyles.dark]（B7-a 起内联常量）。
   static AppTokens tokensFor(Brightness brightness, {bool pureBlack = false}) =>
       AppTokens(
         brightness: brightness,
         colors: (brightness == Brightness.dark && pureBlack)
             ? AppPalette.darkPureBlack
             : AppPalette.forBrightness(brightness),
-        text: AppTextStyles.forBrightness(brightness),
       );
 
   /// 取当前 Token；未挂宿主时按平台亮度回退（防测试/未包裹子树崩溃）。

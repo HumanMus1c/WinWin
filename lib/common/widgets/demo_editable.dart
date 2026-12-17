@@ -254,7 +254,7 @@ class _DemoInlineEditNumberState extends State<DemoInlineEditNumber> {
   Widget build(BuildContext context) {
     if (!Pref.demoMode) return widget.builder(context, widget.value);
     if (_editing) {
-      final style = AppThemeHost.of(context).text.labelMedium;
+      final style = AppThemeHost.of(context).ink;
       return SizedBox(
         width: 72,
         child: _InlineEditField(

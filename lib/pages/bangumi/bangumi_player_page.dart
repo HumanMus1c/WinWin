@@ -1034,7 +1034,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                         child: Text(
                           title ?? '番剧详情',
                           overflow: TextOverflow.ellipsis,
-                          style: tokens.text.titleMedium?.copyWith(
+                          style: tokens.ink.copyWith(
                             color: barContrast.contentColor,
                             shadows:
                                 overVideo ? ContrastStyle.glyphShadows : null,
@@ -1684,7 +1684,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                     const SizedBox(height: Style.xs),
                     ReplyContentView(
                       content: reply.content,
-                      textStyle: tokens.text.bodyMedium?.copyWith(
+                      textStyle: tokens.ink.copyWith(
                         fontSize: AppFontSizes.titleSmall,
                         height: 1.55,
                         color: tokens.colors.onSurface,
@@ -1913,7 +1913,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             padding: const EdgeInsets.only(left: 36, top: 4, bottom: 4),
             child: ReplyContentView(
               content: sub.content,
-              textStyle: tokens.text.bodyMedium?.copyWith(
+              textStyle: tokens.ink.copyWith(
                 fontSize: AppFontSizes.bodyLarge,
                 height: 1.5,
                 color: tokens.colors.onSurface,
@@ -2207,7 +2207,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             _currentEpisode.displayTitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: tokens.text.titleMedium?.copyWith(
+            style: tokens.ink.copyWith(
               fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w600,
               height: 1.35,
@@ -2274,7 +2274,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                               widget.detail.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tokens.text.titleSmall?.copyWith(
+                              style: tokens.ink.copyWith(
                                 fontSize: AppFontSizes.titleSmall,
                                 fontWeight: FontWeight.w600,
                               ),

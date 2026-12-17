@@ -266,7 +266,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
                   children: [
                     Text(
                       '应用字体',
-                      style: AppThemeHost.of(context).text.titleMedium,
+                      style: AppThemeHost.of(context).ink,
                     ),
                     const Spacer(),
                     MiuixIconButton(
@@ -411,7 +411,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: AppThemeHost.of(context).text.labelSmall?.copyWith(
+            style: AppThemeHost.of(context).ink.copyWith(
                   color: AppThemeHost.of(context).colors.onSurfaceVariant,
                 ),
           ),

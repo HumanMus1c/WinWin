@@ -58,14 +58,14 @@ class AppEmptyState extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: tokens.text.titleMedium,
+                style: tokens.ink,
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 6),
                 Text(
                   subtitle!,
                   textAlign: TextAlign.center,
-                  style: tokens.text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: tokens.ink.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
               if (action != null) ...[

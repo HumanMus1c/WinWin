@@ -166,7 +166,7 @@ class _DownloadPageState extends State<DownloadPage> {
                             const SizedBox(width: 8),
                             Text(
                               '缓存目录与空间',
-                              style: tokens.text.titleMedium?.copyWith(
+                              style: tokens.ink.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -177,7 +177,7 @@ class _DownloadPageState extends State<DownloadPage> {
                         const SizedBox(height: 10),
                         AppSelectableText(
                           '当前占用：$_cacheSizeStr',
-                          style: tokens.text.bodyMedium?.copyWith(
+                          style: tokens.ink.copyWith(
                             color: cs.onSurface,
                             fontWeight: FontWeight.w600,
                           ),
@@ -185,7 +185,7 @@ class _DownloadPageState extends State<DownloadPage> {
                         const SizedBox(height: 4),
                         AppSelectableText(
                           '存放路径：$_cachePath',
-                          style: tokens.text.bodySmall?.copyWith(
+                          style: tokens.ink.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
                           maxLines: 2,

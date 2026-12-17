@@ -10,7 +10,7 @@ import 'app_theme_host.dart';
 /// 对子树，透明 `Material` 只做三件事，逐项等价如下：
 ///
 /// 1. `AnimatedDefaultTextStyle(style: widget.textStyle ?? Theme.of(context).textTheme.bodyMedium!)`
-///    → **改写子树默认文本样式**。本替身以 [AppTextStyles.bodyMedium] 复刻（B2-t1 零漂移派生：
+///    → **改写子树默认文本样式**。本替身以 `AppTokens.ink` 复刻（B2-t1 零漂移派生：
 ///      仅 `color` + `decoration`，字号由调用点 / 外层 `DefaultTextStyle` 提供）。
 ///      原实现为动画版，本替身用固定 `DefaultTextStyle`——主题切换时的样式插值是过渡期产物，
 ///      退役后不再保留（稳态视觉一致）。
@@ -45,7 +45,7 @@ class AppTransparentHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     return DefaultTextStyle(
-      style: (tokens.text.bodyMedium ?? const TextStyle())
+      style: tokens.ink
           .copyWith(fontFamily: appFontFamilyOf(context)),
       child: hardClip ? const ClipRect() : child,
     );

@@ -825,14 +825,14 @@ class AppActionTile extends StatelessWidget {
             else
               Text(
                 count ?? '-',
-                style: tokens.text.titleMedium?.copyWith(
+                style: tokens.ink.copyWith(
                   fontWeight: t.typo.titleWeight,
                   color: contentColor,
                 ),
               ),
             Text(
               label,
-              style: tokens.text.labelMedium?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurfaceVariant,
               ),
             ),

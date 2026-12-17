@@ -1767,7 +1767,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
               children: [
                 Text(
                   hostName,
-                  style: tokens.text.titleMedium?.copyWith(
+                  style: tokens.ink.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1777,7 +1777,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                     Text(
                       roomIdText,
                       style:
-                          tokens.text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                          tokens.ink.copyWith(color: cs.onSurfaceVariant),
                     ),
                     if (areaName != null && areaName.isNotEmpty) ...[
                       const SizedBox(width: 8),
@@ -1880,7 +1880,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 const SizedBox(width: 6),
                 Text(
                   '实时互动',
-                  style: tokens.text.titleSmall?.copyWith(
+                  style: tokens.ink.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -2031,7 +2031,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
 
     // 4. 正文文本与官方表情解析图文混排
     inlineSpans.addAll(
-      _buildDanmakuContentSpans(text, item.emots, tokens.text.bodySmall),
+      _buildDanmakuContentSpans(text, item.emots, tokens.ink),
     );
 
     // 5. 大表情 / 贴纸
@@ -2082,7 +2082,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
           Expanded(
             child: Text.rich(
               TextSpan(children: inlineSpans),
-              style: tokens.text.bodySmall?.copyWith(fontSize: AppFontSizes.bodySmall),
+              style: tokens.ink.copyWith(fontSize: AppFontSizes.bodySmall),
             ),
           ),
         ],

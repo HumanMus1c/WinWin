@@ -255,7 +255,7 @@ class VideoCardV extends StatelessWidget {
                 kDemoDisplayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.labelSmall?.copyWith(
+                style: tokens.ink.copyWith(
                   color: tokens.colors.onSurfaceVariant,
                 ),
               ),
@@ -303,7 +303,7 @@ class VideoCardV extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         semanticsLabel: 'UP：$ownerName',
-                        style: tokens.text.labelSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: tokens.colors.onSurfaceVariant,
                         ),
                       ),
@@ -332,7 +332,7 @@ class VideoCardV extends StatelessWidget {
                 Text(
                   publishedText,
                   maxLines: 1,
-                  style: tokens.text.labelSmall?.copyWith(
+                  style: tokens.ink.copyWith(
                     color: tokens.colors.onSurfaceVariant,
                     fontSize: AppFontSizes.labelMedium,
                     height: 1.2,

@@ -74,25 +74,23 @@ class _ReplyTile extends StatelessWidget {
               children: [
                 TextSpan(
                   text: nickname,
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.primary),
+                  style: tokens.ink.copyWith(color: tokens.colors.primary),
                 ),
                 if (isMulti)
                   TextSpan(
                     text: ' 等人',
-                    style: tokens.text.labelSmall,
+                    style: tokens.ink,
                   ),
                 TextSpan(
                   text: ' 对我的$business发布了${counts ?? 0}条评论',
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.onSurfaceVariant),
+                  style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
                 ),
               ],
             ),
           ),
           if (source.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(source, style: tokens.text.bodyMedium),
+            Text(source, style: tokens.ink),
           ],
           if (targetReply.isNotEmpty)
             _quoteLine(tokens, '| $targetReply'),
@@ -101,8 +99,7 @@ class _ReplyTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             msgFeedTime(item['reply_time'] as int?),
-            style: tokens.text.bodySmall
-                ?.copyWith(color: tokens.colors.onSurfaceVariant),
+            style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
           ),
         ],
       ),
@@ -115,8 +112,7 @@ class _ReplyTile extends StatelessWidget {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tokens.text.labelSmall
-              ?.copyWith(color: tokens.colors.onSurfaceVariant, height: 1.5),
+          style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant, height: 1.5),
         ),
       );
 

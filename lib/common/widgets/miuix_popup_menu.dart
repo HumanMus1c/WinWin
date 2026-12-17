@@ -288,8 +288,7 @@ class _PopupOverlay extends StatelessWidget {
     // 文本基底：覆写 WidgetsApp 的默认"黄绿双下划线"错误样式
     // （浮层无 Material/DefaultTextStyle 时 Text 合并到该样式）。
     final appTokens = AppThemeHost.of(context);
-    final bodyStyle =
-        (appTokens.text.bodyMedium ?? const TextStyle()).copyWith(
+    final bodyStyle = appTokens.ink.copyWith(
       decoration: TextDecoration.none,
       fontFamily: appFontFamilyOf(context),
     );
@@ -350,8 +349,7 @@ class _PopupOverlay extends StatelessWidget {
                         child: Text(
                           title!,
                           style:
-                              (AppThemeHost.of(context).text.titleSmall ??
-                                      const TextStyle())
+                              AppThemeHost.of(context).ink
                                   .copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: contentColor,

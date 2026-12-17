@@ -344,7 +344,7 @@ class _SearchPanelState extends State<SearchPanel>
                             item.uname ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: tokens.text.titleSmall?.copyWith(
+                            style: tokens.ink.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -499,7 +499,7 @@ class _SearchPanelState extends State<SearchPanel>
                       item.title ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall,
+                      style: tokens.ink,
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -594,7 +594,7 @@ class _SearchPanelState extends State<SearchPanel>
                       item.title ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall,
+                      style: tokens.ink,
                     ),
                     if (item.orgTitle != null &&
                         item.orgTitle!.isNotEmpty) ...[
@@ -706,7 +706,7 @@ class _SearchPanelState extends State<SearchPanel>
                       item.title ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall,
+                      style: tokens.ink,
                     ),
                     if (item.desc != null && item.desc!.isNotEmpty) ...[
                       const SizedBox(height: 4),

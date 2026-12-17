@@ -735,7 +735,7 @@ class _SessionTile extends StatelessWidget {
                                     _name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: tokens.text.bodyLarge,
+                                    style: tokens.ink,
                                   ),
                           ),
                           if (isPinned) _flag(tokens, '置顶'),
@@ -757,7 +757,7 @@ class _SessionTile extends StatelessWidget {
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tokens.text.bodySmall?.copyWith(
+                              style: tokens.ink.copyWith(
                                 color: tokens.colors.onSurfaceVariant,
                               ),
                             )),
@@ -771,7 +771,7 @@ class _SessionTile extends StatelessWidget {
                     if (!Pref.demoMode && ts != null && ts > 0)
                       Text(
                         msgFeedTime(ts),
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: tokens.colors.onSurfaceVariant,
                         ),
                       ),

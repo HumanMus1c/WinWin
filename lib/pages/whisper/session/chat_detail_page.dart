@@ -1161,7 +1161,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                                   _peerName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: tokens.text.titleMedium?.copyWith(
+                                  style: tokens.ink.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: tokens.colors.onSurface,
                                   ),
@@ -1307,7 +1307,7 @@ class _ChatBubble extends StatelessWidget {
               ),
               child: AppSelectableText(
                 text.isEmpty ? '[消息]' : text,
-                style: tokens.text.bodyMedium?.copyWith(color: textColor),
+                style: tokens.ink.copyWith(color: textColor),
               ),
             ),
           ),
@@ -1446,16 +1446,14 @@ class _ChatBubble extends StatelessWidget {
                 title.isEmpty ? '[$kind]' : title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
               Text(
                 author.isEmpty ? kind : '$author · $kind',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.bodySmall
-                    ?.copyWith(color: tokens.colors.onSurfaceVariant),
+                style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
               ),
             ],
           ),
@@ -1512,7 +1510,7 @@ class _ChatBubble extends StatelessWidget {
             title.isEmpty ? '[专栏]' : title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: tokens.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
           ),
           if (summary.isNotEmpty) ...[
             const SizedBox(height: 2),
@@ -1520,8 +1518,7 @@ class _ChatBubble extends StatelessWidget {
               summary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodySmall
-                  ?.copyWith(color: tokens.colors.onSurfaceVariant),
+              style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
             ),
           ],
         ],
@@ -1536,7 +1533,7 @@ class _ChatBubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Style.md, vertical: Style.sm),
       child: AppSelectableText(
         text.isEmpty ? '[消息]' : text,
-        style: tokens.text.bodyMedium,
+        style: tokens.ink,
       ),
     );
   }

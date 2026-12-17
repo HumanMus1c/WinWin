@@ -117,7 +117,7 @@ class _MiuixContextMenuOverlayState extends State<_MiuixContextMenuOverlay>
     final selectedContentColor = baseColors.selectedContentColor;
     // 文本基底（覆写黄绿双下划线错误样式）+ 反色行配色（与弹层壳一致）。
     final rowTextStyle =
-        (tokens.text.bodyMedium ?? const TextStyle()).copyWith(
+        tokens.ink.copyWith(
       decoration: TextDecoration.none,
     );
     // 选项图标尺寸 = 行文本**实际渲染**字号（名义字号过 TextScaler；只取名义
@@ -380,7 +380,7 @@ class _MiuixSelectionMenuState extends State<_MiuixSelectionMenu>
     final selectedContentColor = baseColors.selectedContentColor;
     // 文本基底（覆写黄绿双下划线错误样式）+ 反色行配色（与右键菜单一致）。
     final rowTextStyle =
-        (tokens.text.bodyMedium ?? const TextStyle()).copyWith(
+        tokens.ink.copyWith(
       decoration: TextDecoration.none,
     );
     // 选项图标尺寸 = 行文本**实际渲染**字号（与右键菜单同口径）。

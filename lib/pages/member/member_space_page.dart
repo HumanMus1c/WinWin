@@ -2416,7 +2416,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   ),
                   child: Text(
                     Pref.demoMode ? kDemoDisplayName : (card.name ?? '未知用户'),
-                    style: tokens.text.titleLarge?.copyWith(
+                    style: tokens.ink.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isVip ? vipColor : null,
                     ),
@@ -2502,7 +2502,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             const SizedBox(height: Style.sm),
             AppSelectableText(
               card.sign!.trim(),
-              style: tokens.text.bodyMedium?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurface.withValues(alpha: 0.85),
                 height: 1.4,
               ),
@@ -2850,7 +2850,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         if (count != null)
           Text(
             NumUtils.formatNum(count),
-            style: tokens.text.titleMedium?.copyWith(
+            style: tokens.ink.copyWith(
               fontWeight: FontWeight.bold,
             ),
           )
@@ -3222,7 +3222,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       meta.name ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -3419,7 +3419,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                                 author?.name ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: tokens.text.titleSmall?.copyWith(
+                                style: tokens.ink.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -3451,14 +3451,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     TextSpan(children: _buildRichSpans(context, item.richTextNodes, cs.primary)),
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.bodyMedium,
+                    style: tokens.ink,
                   )
                 else
                   Text(
                     item.text!,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.text.bodyMedium,
+                    style: tokens.ink,
                   ),
               ],
               // 动态主体：视频 / 追番 / 图文 / 专栏 / 直播 / 转发
@@ -3573,7 +3573,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 orig.text!,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: tokens.text.bodyMedium,
+                style: tokens.ink,
               ),
             ],
             if (orig.isVideo && orig.archive?.bvid != null) ...[
@@ -3766,7 +3766,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               opus.title!,
-              style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         if (opus.summaryText?.isNotEmpty ?? false)
@@ -3776,7 +3776,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
               opus.summaryText!,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodyMedium,
+              style: tokens.ink,
             ),
           ),
         if (opus.pics.isNotEmpty) _buildDrawGrid(context, opus.pics),
@@ -3849,7 +3849,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       article.title ?? '专栏文章',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                      style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -3935,7 +3935,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       live.title ?? '正在直播',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                      style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
                     if (live.watchedShow?.isNotEmpty ?? false)
@@ -3986,7 +3986,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   pgc.title ?? '剧集更新',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                  style: tokens.ink.copyWith(fontWeight: FontWeight.w600),
                 ),
                 if (pgc.badge?.isNotEmpty ?? false)
                   PBadge(text: pgc.badge!, type: PBadgeType.badge),
@@ -4027,7 +4027,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   item.name ?? '商品推荐',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.text.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+                  style: tokens.ink.copyWith(fontWeight: FontWeight.w500),
                 ),
                 if (item.price?.isNotEmpty ?? false)
                   Text(
@@ -4520,7 +4520,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             const SizedBox(height: Style.md),
             Text(
               message,
-              style: tokens.text.titleSmall?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
@@ -4529,7 +4529,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             const SizedBox(height: Style.xs),
             Text(
               '因用户隐私设置，该内容仅空间主人可见',
-              style: tokens.text.bodySmall?.copyWith(
+              style: tokens.ink.copyWith(
                 color: cs.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
@@ -4564,7 +4564,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('基本信息', style: tokens.text.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text('基本信息', style: tokens.ink.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: Style.md),
                 _infoRow(
                   'UID',

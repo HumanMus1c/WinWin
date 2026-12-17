@@ -2695,7 +2695,7 @@ class _ScreenshotPreviewDialogState extends State<_ScreenshotPreviewDialog> {
             children: [
               Row(
                 children: [
-                  Text('截图预览', style: AppThemeHost.of(context).text.titleMedium),
+                  Text('截图预览', style: AppThemeHost.of(context).ink),
                   const Spacer(),
                   MiuixIconButton(
 

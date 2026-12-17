@@ -160,7 +160,27 @@ void main() {
       expect(source.contains('AppShapes shapes'), isFalse);
       expect(source.contains('AppTypography typography'), isFalse);
       expect(source.contains('AppChrome chrome'), isFalse);
+      expect(source.contains('AppTextStyles'), isFalse);
       expect(AppShapes.miuix.small.x, 12);
+    });
+
+    test('文本槽位零残留（统一 tokens.ink）', () {
+      final offenders = <String>[];
+      final slot = RegExp(
+        r'\.text\.(?:titleLarge|titleMedium|titleSmall|bodyLarge|bodyMedium|'
+        r'bodySmall|labelLarge|labelMedium|labelSmall|headlineSmall)\b',
+      );
+      for (final file in _dartFiles()) {
+        final lines = file.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (slot.hasMatch(lines[i])) offenders.add('${_rel(file)}:${i + 1}');
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: '文本样式请统一取 tokens.ink + AppFontSizes：$offenders',
+      );
     });
   });
 

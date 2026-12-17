@@ -67,7 +67,7 @@ class _UserAgreementPageState extends State<UserAgreementPage> {
                   AppSelectableText(
                     '欢迎使用 WinWin',
                     textAlign: TextAlign.center,
-                    style: tokens.text.headlineSmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -75,7 +75,7 @@ class _UserAgreementPageState extends State<UserAgreementPage> {
                   AppSelectableText(
                     '开始之前，请阅读并确认以下条款',
                     textAlign: TextAlign.center,
-                    style: tokens.text.bodyMedium?.copyWith(
+                    style: tokens.ink.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
                   ),
@@ -121,7 +121,7 @@ class _UserAgreementPageState extends State<UserAgreementPage> {
                   AppSelectableText(
                     '未勾选全部条款时无法继续；选择「我不同意」将退出应用。',
                     textAlign: TextAlign.center,
-                    style: tokens.text.labelSmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
                   ),
@@ -199,10 +199,10 @@ class _ClauseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final titleStyle = tokens.text.titleSmall?.copyWith(
+    final titleStyle = tokens.ink.copyWith(
       fontWeight: FontWeight.w600,
     );
-    final descStyle = tokens.text.bodySmall?.copyWith(
+    final descStyle = tokens.ink.copyWith(
       color: cs.onSurfaceVariant,
       height: 1.4,
     );
@@ -226,7 +226,7 @@ class _ClauseTile extends StatelessWidget {
                 // 经 TextScaler 换算后与标题实际渲染高度一致。
                 size: appRowIconSize(
                   context,
-                  tokens.text.titleSmall?.fontSize ??
+                  tokens.ink.fontSize ??
                       DefaultTextStyle.of(context).style.fontSize ??
                       14,
                 ),

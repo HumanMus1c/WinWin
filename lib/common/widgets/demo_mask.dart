@@ -295,7 +295,7 @@ class DemoVideoCard extends StatelessWidget {
                                       style: TextStyle(
                                         height: 1.5,
                                         fontSize:
-                                            tokens.text.labelMedium?.fontSize,
+                                            tokens.ink.fontSize,
                                         color: cs.onSurfaceVariant,
                                       ),
                                     ),
@@ -417,8 +417,7 @@ class DemoVideoCardH extends StatelessWidget {
                                 kDemoDisplayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: tokens.text.labelSmall
-                                    ?.copyWith(color: cs.onSurfaceVariant, fontSize: AppFontSizes.labelMedium),
+                                style: tokens.ink.copyWith(color: cs.onSurfaceVariant, fontSize: AppFontSizes.labelMedium),
                               ),
                             ),
                           ),

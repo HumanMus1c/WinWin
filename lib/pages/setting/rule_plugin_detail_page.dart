@@ -75,7 +75,7 @@ class RulePluginDetailPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Style.lg),
                   child: Text(
                     plugin.description,
-                    style: tokens.text.bodyMedium?.copyWith(
+                    style: tokens.ink.copyWith(
                       color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
@@ -235,7 +235,7 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: tokens.text.labelMedium?.copyWith(
+        style: tokens.ink.copyWith(
           color: tokens.colors.onSurfaceVariant,
         ),
       ),

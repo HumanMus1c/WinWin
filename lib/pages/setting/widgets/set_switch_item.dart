@@ -83,7 +83,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    final subTitleStyle = tokens.text.labelMedium?.copyWith(
+    final subTitleStyle = tokens.ink.copyWith(
       color: tokens.colors.onSurfaceVariant,
     );
 
@@ -103,7 +103,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
                       size: appRowIconSize(
                         context,
                         widget.titleStyle?.fontSize ??
-                            tokens.text.bodyLarge?.fontSize ??
+                            tokens.ink.fontSize ??
                             DefaultTextStyle.of(context).style.fontSize ??
                             14,
                       ),
@@ -120,7 +120,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
                       Text(
                         widget.title,
                         style: widget.titleStyle ??
-                            tokens.text.bodyLarge?.copyWith(
+                            tokens.ink.copyWith(
                               color: widget.onTap != null && !val
                                   ? tokens.colors.onSurfaceVariant
                                   : null,

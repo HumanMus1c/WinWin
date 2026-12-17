@@ -1310,7 +1310,7 @@ class _DemoSliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).text.bodyMedium),
+              Text(label, style: AppThemeHost.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,
@@ -1356,7 +1356,7 @@ class _DemoSwitchRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Row(
         children: [
-          Text(label, style: AppThemeHost.of(context).text.bodyMedium),
+          Text(label, style: AppThemeHost.of(context).ink),
           const Spacer(),
           MiuixSwitch(value: value, onChanged: onChanged),
         ],

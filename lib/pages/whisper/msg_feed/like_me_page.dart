@@ -76,18 +76,16 @@ class _LikeTile extends StatelessWidget {
               children: [
                 TextSpan(
                   text: nickname,
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.primary),
+                  style: tokens.ink.copyWith(color: tokens.colors.primary),
                 ),
                 if (isMulti)
                   TextSpan(
                     text: ' 等${users.length}人',
-                    style: tokens.text.labelSmall,
+                    style: tokens.ink,
                   ),
                 TextSpan(
                   text: ' 赞了我的动态',
-                  style: tokens.text.titleSmall
-                      ?.copyWith(color: tokens.colors.onSurfaceVariant),
+                  style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -98,14 +96,13 @@ class _LikeTile extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: tokens.text.bodyMedium,
+              style: tokens.ink,
             ),
           ],
           const SizedBox(height: 4),
           Text(
             '共 $counts 个赞 · ${msgFeedTime(item['like_time'] as int?)}',
-            style: tokens.text.bodySmall
-                ?.copyWith(color: tokens.colors.onSurfaceVariant),
+            style: tokens.ink.copyWith(color: tokens.colors.onSurfaceVariant),
           ),
         ],
         onClick: () => showLikeDetailPage(

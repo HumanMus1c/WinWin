@@ -192,7 +192,7 @@ class _MiuixToastCard extends StatelessWidget {
     // 文本基底：覆写 WidgetsApp 的默认"黄绿双下划线"错误样式
     // （根部宿主不在 Material 子树内，Text 合并到该样式）。
     final bodyStyle =
-        (tokens.text.bodyMedium ?? const TextStyle()).copyWith(
+        tokens.ink.copyWith(
       decoration: TextDecoration.none,
       fontFamily: appFontFamilyOf(context),
     );

@@ -282,10 +282,10 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
         ? (displayCurExp / displayNextExp).clamp(0.0, 1.0)
         : (displayCurExp != null && displayCurExp > 0 ? 1.0 : null);
 
-    final coinLabelStyle = tokens.text.labelMedium?.copyWith(
+    final coinLabelStyle = tokens.ink.copyWith(
       color: cs.onSurfaceVariant,
     );
-    final coinValStyle = tokens.text.labelMedium?.copyWith(
+    final coinValStyle = tokens.ink.copyWith(
       fontWeight: typo.titleWeight,
       color: cs.secondary,
     );
@@ -404,7 +404,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
                         Flexible(
                           child: Text(
                             isLogin ? (info?.name ?? '未命名用户') : '点击登录',
-                            style: tokens.text.titleMedium?.copyWith(
+                            style: tokens.ink.copyWith(
                               height: 1,
                               fontWeight: typo.titleWeight,
                               color: displayVip == 2 ? biliPink : null,
@@ -461,7 +461,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
                     else
                       Text(
                         '登录后同步你的账户数据',
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurface.withValues(alpha: 0.6),
                         ),
                       ),

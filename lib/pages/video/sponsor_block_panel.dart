@@ -221,7 +221,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
           children: [
             Row(
               children: [
-                Text('空降助手', style: tokens.text.titleMedium),
+                Text('空降助手', style: tokens.ink),
                 const Spacer(),
                 MiuixIconButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -256,7 +256,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                     onUseCurrent: () => _useCurrent(false),
                   ),
                   const SizedBox(height: Style.sm),
-                  Text('片段类别', style: tokens.text.labelLarge),
+                  Text('片段类别', style: tokens.ink),
                   const SizedBox(height: Style.xs),
                   Wrap(
                     spacing: Style.sm,
@@ -281,7 +281,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                     ],
                   ),
                   const SizedBox(height: Style.md),
-                  Text('动作类型', style: tokens.text.labelLarge),
+                  Text('动作类型', style: tokens.ink),
                   const SizedBox(height: Style.xs),
                   Wrap(
                     spacing: Style.sm,
@@ -324,7 +324,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                     const SizedBox(height: Style.sm),
                     Text(
                       _message!,
-                      style: tokens.text.bodySmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         color: _message!.contains('成功') ||
                                 _message!.contains('已提交')
                             ? tokens.colors.primary
@@ -352,7 +352,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                       padding: const EdgeInsets.symmetric(vertical: Style.md),
                       child: Text(
                         _enabled ? '当前视频暂无社区片段' : '开启空降助手后加载社区片段',
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: tokens.colors.onSurfaceVariant,
                         ),
                       ),
@@ -374,7 +374,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
                   const SizedBox(height: Style.md),
                   Text(
                     '片段数据来自 bsbsb.top。上报默认关闭，且每次提交都需要在此面板确认。',
-                    style: tokens.text.bodySmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
@@ -395,7 +395,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
           Expanded(
             child: Text(
               text,
-              style: tokens.text.labelMedium?.copyWith(
+              style: tokens.ink.copyWith(
                 color: tokens.colors.onSurfaceVariant,
               ),
             ),
@@ -511,7 +511,7 @@ class _SegmentRow extends StatelessWidget {
                   '${segment.category.label} · '
                   '${_SponsorBlockPanelState._formatTime(segment.start)} – '
                   '${_SponsorBlockPanelState._formatTime(segment.end)}',
-                  style: tokens.text.bodyMedium,
+                  style: tokens.ink,
                 ),
               ),
               MiuixTextButton('跳过', onPressed: onSkip),
@@ -524,7 +524,7 @@ class _SegmentRow extends StatelessWidget {
                   segment.uuid.isEmpty || segment.uuid.length < 8
                       ? '社区片段'
                       : 'ID ${segment.uuid.substring(0, 8)}…',
-                  style: tokens.text.labelSmall?.copyWith(
+                  style: tokens.ink.copyWith(
                     color: tokens.colors.onSurfaceVariant,
                   ),
                 ),
@@ -561,11 +561,11 @@ class _SwitchRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: tokens.text.bodyLarge),
+              Text(title, style: tokens.ink),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: tokens.text.bodySmall?.copyWith(
+                style: tokens.ink.copyWith(
                   color: tokens.colors.onSurfaceVariant,
                 ),
               ),

@@ -97,7 +97,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
           children: [
             Row(
               children: [
-                Text('字幕设置', style: tokens.text.titleMedium),
+                Text('字幕设置', style: tokens.ink),
                 const Spacer(),
                 MiuixIconButton(
 
@@ -129,7 +129,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
           padding: const EdgeInsets.symmetric(vertical: Style.sm),
           children: [
             // ── 字幕轨道选择 ──
-            Text('字幕轨道', style: tokens.text.labelLarge),
+            Text('字幕轨道', style: tokens.ink),
             const SizedBox(height: Style.xs),
             _SubtitleOptionTile(
               label: '关闭字幕',
@@ -144,7 +144,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
                 ),
                 child: Text(
                   '当前视频暂无可用字幕',
-                  style: tokens.text.bodySmall?.copyWith(
+                  style: tokens.ink.copyWith(
                     color: AppThemeHost.of(context).colors.onSurfaceVariant,
                   ),
                 ),
@@ -159,7 +159,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
             const SizedBox(height: Style.lg, child: Center(child: MiuixHorizontalDivider())),
 
             // ── AI 偏好策略 ──
-            Text('AI 字幕策略', style: tokens.text.labelLarge),
+            Text('AI 字幕策略', style: tokens.ink),
             const SizedBox(height: Style.xs),
             // 阶段5d-L1：M3 分支已移除。
             Column(
@@ -182,7 +182,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
             const SizedBox(height: Style.lg, child: Center(child: MiuixHorizontalDivider())),
 
             // ── 样式设置 ──
-            Text('字幕样式', style: tokens.text.labelLarge),
+            Text('字幕样式', style: tokens.ink),
             const SizedBox(height: Style.xs),
             _SliderRow(
               label: '字号缩放',
@@ -411,7 +411,7 @@ class _SliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).text.bodyMedium),
+              Text(label, style: AppThemeHost.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,

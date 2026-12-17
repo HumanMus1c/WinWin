@@ -64,7 +64,7 @@ class MiuixOverlayPanel extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     title,
-                    style: tokens.text.titleSmall?.copyWith(
+                    style: tokens.ink.copyWith(
                       fontWeight: FontWeight.w600,
                       color: cs.onSurface,
                     ),

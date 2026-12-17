@@ -68,7 +68,7 @@ class HomeFeedAnonymizerPlugin extends BuiltinPlugin {
           padding: const EdgeInsets.symmetric(horizontal: Style.lg),
           child: Text(
             '该插件只改变推荐流的请求身份，不会退出登录，也不影响收藏、历史、动态等需要登录态的功能。',
-            style: tokens.text.bodySmall?.copyWith(
+            style: tokens.ink.copyWith(
               color: tokens.colors.onSurfaceVariant,
             ),
           ),

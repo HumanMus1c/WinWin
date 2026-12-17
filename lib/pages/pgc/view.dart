@@ -255,7 +255,7 @@ class _DemoBangumiCard extends StatelessWidget {
                         '演示番剧 ${index.toString().padLeft(2, '0')}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.bodySmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -264,7 +264,7 @@ class _DemoBangumiCard extends StatelessWidget {
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.labelSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),
@@ -821,7 +821,7 @@ class _MyBangumiCard extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.bodySmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -831,7 +831,7 @@ class _MyBangumiCard extends StatelessWidget {
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.labelSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),
@@ -1003,7 +1003,7 @@ class _PgcCard extends StatelessWidget {
                       _title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tokens.text.bodySmall?.copyWith(
+                      style: tokens.ink.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1013,7 +1013,7 @@ class _PgcCard extends StatelessWidget {
                         _subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.text.labelSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
                       ),

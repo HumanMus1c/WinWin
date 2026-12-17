@@ -366,7 +366,7 @@ void showVideoCoverDialog({
                       AppSelectableText(
                         title,
                         maxLines: 2,
-                        style: tokens.text.titleSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           fontWeight: FontWeight.w600,
                           height: 1.35,
                         ),

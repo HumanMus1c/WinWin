@@ -273,7 +273,7 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppThemeHost.of(context).text.bodyMedium,
+              style: AppThemeHost.of(context).ink,
             ),
             const SizedBox(height: 24),
             AppPrimaryButton(onPressed: onClose, child: const Text('关闭')),

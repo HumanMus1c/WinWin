@@ -45,7 +45,7 @@ class PluginDetailPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Style.lg),
               child: Text(
                 plugin.description,
-                style: tokens.text.bodyMedium?.copyWith(
+                style: tokens.ink.copyWith(
                   color: tokens.colors.onSurfaceVariant,
                 ),
               ),
@@ -72,7 +72,7 @@ class PluginDetailPage extends StatelessWidget {
                       ),
                       child: Text(
                         capability.label,
-                        style: tokens.text.labelSmall?.copyWith(
+                        style: tokens.ink.copyWith(
                           color: tokens.colors.onSurfaceVariant,
                         ),
                       ),

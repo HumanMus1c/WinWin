@@ -56,7 +56,7 @@ const Duration _kDrawerReverseDuration = Duration(milliseconds: 50);
 
 /// `Typography.englishLike2021` 的 `labelLarge`（项目未覆写 `textTheme`）。
 ///
-/// 项目 `AppTextStyles` 只携带墨色（B7-a 起为内联常量），字号/字重、墨色
+/// 项目文本 Token 只携带墨色（`AppTokens.ink`），字号/字重、墨色
 /// 仍由 Material `textTheme` 提供 —— 本替身按"最终态"内联该基样式，
 /// 再叠加状态色。
 ///

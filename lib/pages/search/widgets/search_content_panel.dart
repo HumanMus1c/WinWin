@@ -325,7 +325,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
       children: [
         Text(
           '搜索历史',
-          style: tokens.text.titleSmall?.copyWith(
+          style: tokens.ink.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -576,7 +576,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
       children: [
         Text(
           '大家都在搜',
-          style: tokens.text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: tokens.ink.copyWith(fontWeight: FontWeight.bold),
         ),
         if (onOpenFullRank != null) ...[
           const SizedBox(width: Style.md),

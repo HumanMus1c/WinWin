@@ -449,7 +449,7 @@ class _SectionLabel extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: tokens.text.labelMedium?.copyWith(
+        style: tokens.ink.copyWith(
           color: tokens.colors.onSurfaceVariant,
         ),
       ),

@@ -192,7 +192,7 @@ class _AppScaffoldState extends State<AppScaffold> {
               const SizedBox(width: 16),
               Text(
                 title,
-                style: tokens.text.titleMedium?.copyWith(
+                style: tokens.ink.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.colors.onSurface,
                 ),

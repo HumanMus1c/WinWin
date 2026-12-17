@@ -12,7 +12,7 @@
 //       · actions：`EdgeInsets.only(left: 24, right: 24, bottom: 24)` + `OverflowBar(spacing: 8, alignment: end)`
 //       · padding 缩放：`_scalePadding(textScaler.scale(1.0))`（1.0→1.0，最大 2.0 时收敛到 1/3）
 //   - 文案样式：title = `textTheme.headlineSmall`、content = `textTheme.bodyMedium`
-//     （本替身取等价的 `AppTextStyles.headlineSmall` / `bodyMedium`，B2-t1 零漂移派生）。
+//     （本替身取等价的 `tokens.ink` + `AppFontSizes`，B2-t1 零漂移派生）。
 //
 // 最终观感来源（`lib/theme/app_theme.dart` 的 `dialogTheme` 覆写）：
 //   `elevation: 0` + `shape: RoundedRectangleBorder(_miuixRadiusLarge = 14×1.15 → 16)`；
@@ -163,7 +163,7 @@ class AppAlertDialog extends StatelessWidget {
           bottom: effective.bottom,
         ),
         child: DefaultTextStyle(
-          style: (tokens.text.headlineSmall ?? const TextStyle())
+          style: tokens.ink
               .copyWith(fontFamily: appFontFamilyOf(context)),
           textAlign: TextAlign.start,
           child: Semantics(container: true, child: title),
@@ -191,7 +191,7 @@ class AppAlertDialog extends StatelessWidget {
           bottom: effective.bottom,
         ),
         child: DefaultTextStyle(
-          style: (tokens.text.bodyMedium ?? const TextStyle())
+          style: tokens.ink
                 .copyWith(fontFamily: appFontFamilyOf(context)),
           child: Semantics(container: true, explicitChildNodes: true, child: content),
         ),
@@ -321,7 +321,7 @@ class AppSimpleDialog extends StatelessWidget {
               : effectiveTitlePadding.bottom,
         ),
         child: DefaultTextStyle(
-          style: (tokens.text.titleLarge ?? const TextStyle())
+          style: tokens.ink
                     .copyWith(fontFamily: appFontFamilyOf(context)),
           textAlign: TextAlign.start,
           child: Semantics(container: true, child: title),
@@ -345,7 +345,7 @@ class AppSimpleDialog extends StatelessWidget {
             bottom: effectiveContentPadding.bottom * paddingScaleFactor,
           ),
           child: DefaultTextStyle(
-            style: (tokens.text.bodyMedium ?? const TextStyle())
+            style: tokens.ink
                 .copyWith(fontFamily: appFontFamilyOf(context)),
             child: ListBody(children: children!),
           ),
