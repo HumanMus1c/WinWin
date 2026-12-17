@@ -4167,7 +4167,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   Widget _buildFavFolderCard(FavFolderInfo item) {
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
     return MiuixCard(
@@ -4353,7 +4353,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   Widget _buildBangumiCard(SpaceBangumiItem item) {
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
     return MiuixCard(

@@ -17,6 +17,7 @@ import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 视频卡片 - 垂直布局（高性能适配版）。
 ///
@@ -71,7 +72,7 @@ class VideoCardV extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = VideoCardData.from(videoItem);
-    final shapes = AppThemeHost.of(context).shapes;
+    const shapes = AppShapes.miuix;
     // 与 MiuixCard 默认圆角（16）对齐，避免封面顶角与卡片轮廓错位。
     final radius = shapes.large;
 

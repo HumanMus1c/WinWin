@@ -46,6 +46,7 @@ import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 稍后再看页面（移植自 PiliPlus `lib/pages/later/`，重构为自适应多列宫格排版）。
 void showToviewPage(BuildContext context) {
@@ -555,7 +556,7 @@ class _ToviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final duration = item.duration ?? 0;
     final progress = item.progress ?? 0;

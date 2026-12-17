@@ -1,10 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixColors, TeakPalette;
-
-import 'package:winwin/theme/app_chrome.dart';
-import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/theme/app_typography.dart';
-import 'package:winwin/theme/miuix_theme_bridge.dart';
+import 'package:teak_ui/teak_ui.dart' show TeakPalette;
 
 /// 应用文本样式面（取代 Material `textTheme` 读取）。
 ///
@@ -235,21 +230,15 @@ class AppPalette {
 
 /// 应用主题取用通道（MD3 库级退役的"主题宿主"替身）。
 ///
-/// 取代 `Theme.of(context).colorScheme` / `Theme.of(context).extension<X>()`
-/// 这两条 Material 通道：明暗、配色（[AppPalette]）、设计 Token
-/// （AppShapes/AppTypography/AppChrome）统一由 [AppThemeHost] 供给，
-/// 读取方一律走 `AppThemeHost.of(context)`。
-///
-/// 需要 flutter_miuix 专有配色语义（如 `windowDimming`）时用 [miuix]。
+/// 取代 `Theme.of(context).colorScheme` 通道：明暗、配色（[AppPalette]）与
+/// 文本样式面由 [AppThemeHost] 供给；形状 / 外壳 / 字距为**静态单例**，
+/// 直接读取 `AppShapes.miuix` / `AppChrome.miuix` / `AppTypography.miuix`，
+/// 不再进入 InheritedWidget。
 @immutable
 class AppTokens {
   const AppTokens({
     required this.brightness,
     required this.colors,
-    required this.miuix,
-    required this.shapes,
-    required this.typography,
-    required this.chrome,
     this.text = AppTextStyles.fallback,
   });
 
@@ -258,18 +247,6 @@ class AppTokens {
 
   /// 项目调色板（取代 `colorScheme`）。
   final AppPalette colors;
-
-  /// flutter_miuix 桥接配色（Miuix 专有语义入口）。
-  final MiuixColors miuix;
-
-  /// 形状 Token。
-  final AppShapes shapes;
-
-  /// 字体/文本 Token。
-  final AppTypography typography;
-
-  /// 外壳/层级 Token。
-  final AppChrome chrome;
 
   /// 文本样式面（取代 `textTheme`；B7-a 起为内联常量，见 [AppTextStyles]）。
   final AppTextStyles text;
@@ -282,15 +259,10 @@ class AppTokens {
       identical(this, other) ||
       other is AppTokens &&
           other.brightness == brightness &&
-          identical(other.colors, colors) &&
-          identical(other.miuix, miuix) &&
-          other.shapes == shapes &&
-          other.typography == typography &&
-          other.chrome == chrome;
+          identical(other.colors, colors);
 
   @override
-  int get hashCode =>
-      Object.hash(brightness, colors, miuix, shapes, typography, chrome);
+  int get hashCode => Object.hash(brightness, colors);
 }
 
 /// 主题宿主：把 [AppTokens] 注入整树（挂载于 Navigator 之上，覆盖全部路由）。
@@ -308,12 +280,6 @@ class AppThemeHost extends InheritedWidget {
         colors: (brightness == Brightness.dark && pureBlack)
             ? AppPalette.darkPureBlack
             : AppPalette.forBrightness(brightness),
-        miuix: brightness == Brightness.dark
-            ? miuixBridgeDarkColors()
-            : miuixBridgeLightColors(),
-        shapes: AppShapes.miuix,
-        typography: AppTypography.miuix,
-        chrome: AppChrome.miuix,
         text: AppTextStyles.forBrightness(brightness),
       );
 

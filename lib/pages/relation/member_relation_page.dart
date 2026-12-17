@@ -22,6 +22,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 关系列表类型：关注列表 / 粉丝列表。
 enum RelationType { followings, fans }
@@ -261,7 +262,7 @@ class _RelationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
     return MiuixCard(

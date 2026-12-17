@@ -2,7 +2,6 @@ import 'package:teak_ui/teak_ui.dart' show MiuixCard;
 import 'package:flutter/widgets.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// Skeleton placeholder for the vertical video card.
 ///
@@ -14,8 +13,7 @@ class VideoCardVSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.large;
     final blockColor = skeletonBlockColor(context);
 

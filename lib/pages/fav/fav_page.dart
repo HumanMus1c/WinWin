@@ -318,7 +318,7 @@ class _FavFolderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final hasCover = folder.cover.isNotEmpty;
 
@@ -720,7 +720,7 @@ class _FavVideoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final duration = item.duration ?? 0;
     final isInvalid = item.bvid == null || item.bvid!.isEmpty;

@@ -17,6 +17,7 @@ import 'package:winwin/theme/app_motion.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
 import 'components/frosted_bottom_bar.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_chrome.dart';
 
 /// 宽屏断点（≥ 此宽度启用侧边 [AppNavRail]，否则底部浮动栏）。
 const double kRailBreakpoint = AppShellMetrics.railBreakpoint;
@@ -170,7 +171,7 @@ class AppNavRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final chrome = tokens.chrome;
+    const chrome = AppChrome.miuix;
 
     return SafeArea(
       child: Container(

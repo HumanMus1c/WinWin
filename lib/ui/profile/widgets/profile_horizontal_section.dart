@@ -12,6 +12,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 个人页各内容分区的统一标题行（对齐 PiliPlus `ListTile` 标题规范）。
 class ProfileSectionHeader extends StatelessWidget {
@@ -174,7 +175,7 @@ class ProfileCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     // 阶段4D：骨架内容高度随宿主高度收缩（120/165/180 三种调用）。
     // 垂直可用 = height − ListView 上下内距 12；文字占位固定 40，
@@ -250,7 +251,7 @@ class ProfileEmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
 
     return SizedBox(
       height: 120,
@@ -333,7 +334,7 @@ class ProfileFavFolderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
     return MiuixPressable(
@@ -433,7 +434,7 @@ class ProfileVideoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
     return MiuixPressable(

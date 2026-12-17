@@ -28,10 +28,10 @@ export 'user_vip_badge.dart';
 
 /// 从 context 读取两套 Token 的便捷封装。
 class _Tokens {
-  _Tokens.of(BuildContext context)
-    : shapes = AppThemeHost.of(context).shapes,
-      chrome = AppThemeHost.of(context).chrome,
-      typo = AppThemeHost.of(context).typography;
+  const _Tokens()
+      : shapes = AppShapes.miuix,
+        chrome = AppChrome.miuix,
+        typo = AppTypography.miuix;
 
   final AppShapes shapes;
   final AppChrome chrome;
@@ -67,7 +67,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = _Tokens.of(context);
+    const t = _Tokens();
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
     final r = radius ?? t.shapes.medium.x;
@@ -105,7 +105,7 @@ class AppGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = _Tokens.of(context);
+    const t = _Tokens();
     final cs = AppThemeHost.of(context).colors;
     // 阶段5d-L1：M3 分支已移除；MiuixCard + squircle 裁角（防按压溢出）。
     final r = t.shapes.large.x;
@@ -804,7 +804,7 @@ class AppActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = _Tokens.of(context);
+    const t = _Tokens();
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
     // 阶段5d-L1：M3 分支已移除。

@@ -44,7 +44,6 @@ void main() {
     );
     // 测试环境默认平台亮度为浅色（无宿主时的回退口径）。
     expect(fallback.isDark, isFalse);
-    expect(fallback.shapes, isNotNull);
 
     late AppTokens provided;
     await tester.pumpWidget(

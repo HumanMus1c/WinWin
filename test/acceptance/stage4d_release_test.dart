@@ -133,6 +133,37 @@ void main() {
     });
   });
 
+  group('4D·Token 收敛', () {
+    test('静态 Token 不经 AppThemeHost', () {
+      final offenders = <String>[];
+      final pattern = RegExp(
+        r'(?:tokens|AppThemeHost\.of\(context\))\.(?:shapes|chrome|typography)\b',
+      );
+      for (final file in _dartFiles()) {
+        final lines = file.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (pattern.hasMatch(lines[i])) offenders.add('${_rel(file)}:${i + 1}');
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: '形状/外壳/字距请直接取 AppShapes/AppChrome/AppTypography：$offenders',
+      );
+    });
+
+    test('AppTokens 仅保留主题相关字段', () {
+      final source =
+          File('lib/core/shell/app_theme_host.dart').readAsStringSync();
+      expect(source.contains('MiuixColors miuix'), isFalse,
+          reason: 'AppTokens 不应再承载 flutter_miuix 桥配色');
+      expect(source.contains('AppShapes shapes'), isFalse);
+      expect(source.contains('AppTypography typography'), isFalse);
+      expect(source.contains('AppChrome chrome'), isFalse);
+      expect(AppShapes.miuix.small.x, 12);
+    });
+  });
+
   group('4D·版本与产物标识', () {
     test('pubspec 版本格式与产品名合法', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();

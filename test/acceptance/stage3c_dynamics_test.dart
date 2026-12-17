@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/http/dyn.dart';
@@ -76,8 +77,7 @@ void main() {
         isFalse,
         reason: '动态图片圆角应统一取 shapes.small（12），不再使用 6dp 的 Style.radiusSm',
       );
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
-      expect(tokens.shapes.small.x, 12);
+      expect(AppShapes.miuix.small.x, 12);
     });
   });
 

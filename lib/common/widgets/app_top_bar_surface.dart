@@ -7,6 +7,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/style.dart';
+import 'package:winwin/theme/app_chrome.dart';
 
 /// App 顶部**合并栏**毛玻璃容器的材质单一来源。
 ///
@@ -98,7 +99,7 @@ class AppTopBarSurface extends StatelessWidget {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
     final barColor = AppTopBarSurface.barColor(cs.surface);
-    final radius = tokens.chrome.containerRadius;
+    final radius = AppChrome.miuix.containerRadius;
     final borderRadius = BorderRadius.circular(radius);
     final advanced = AppMaterialNotifier.advanced.value;
 

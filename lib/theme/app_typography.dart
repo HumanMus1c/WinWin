@@ -47,7 +47,7 @@ abstract final class AppFontSizes {
 /// - **Material 3**：标准 M3 Typography，letterSpacing 0.15（规范间距）。
 /// - **Miuix**：Medium 字重，letterSpacing 0（扁平舒展）。
 ///
-/// 读取通道：`AppThemeHost.of(context).typography`（MD3 库级退役 B2 起）；
+/// 读取通道：`AppTypography.miuix`（静态单例，不经 InheritedWidget）；
 /// **B7-a 起为纯 Token 类**（已剥离 `ThemeExtension` 基类与 ThemeData 注册）。
 /// 仅提供与 M3 默认有差异的补充字段；基础字号仍由
 /// `ThemeData.textTheme` 提供。

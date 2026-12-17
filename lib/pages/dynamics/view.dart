@@ -51,7 +51,7 @@ void showDynamicsPage(BuildContext context) {
 
 /// 动态图片统一圆角：HyperOS 媒体圆角 12dp（`shapes.small`）。
 BorderRadius _mediaRadius(BuildContext context) =>
-    BorderRadius.circular(AppThemeHost.of(context).shapes.small.x);
+    BorderRadius.circular(AppShapes.miuix.small.x);
 
 /// 动态页（对齐 PiliPlus 与 BiliPai 响应式排版）。
 ///
@@ -777,7 +777,7 @@ class _DynVideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final archive = item.archive;
     final bvid = archive?.bvid;
@@ -927,7 +927,7 @@ class _DynPgcCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final pgc = item.pgc;
     final cover = pgc?.cover ?? item.archive?.cover;

@@ -33,6 +33,7 @@ import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 个人页 — 布局参照 PiliPlus `MinePage`，控件美术单轨 Miuix（阶段5d-L4-2）。
 ///
@@ -258,7 +259,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
     final isLogin = widget.isLogin;
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final typo = AppThemeHost.of(context).typography;
+    const typo = AppTypography.miuix;
 
     final levelInfo = info?.levelInfo;
     final hasLevel = levelInfo?.currentLevel != null;
@@ -613,7 +614,7 @@ class _SettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = AppThemeHost.of(context).colors;
-    final shapes = AppThemeHost.of(context).shapes;
+    const shapes = AppShapes.miuix;
     // 阶段5d-L1：M3 分支已移除。
     final r = Radius.circular(shapes.large.x);
 

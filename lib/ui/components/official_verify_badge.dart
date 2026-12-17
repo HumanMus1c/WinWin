@@ -4,6 +4,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 官方认证色调类型（个人 / 机构）。
 enum OfficialVerifyBadgeTone {
@@ -129,7 +130,7 @@ class OfficialVerifyBadge extends StatelessWidget {
       return OfficialVerifyAvatarBadge(badge: badge);
     }
 
-    final shapes = AppThemeHost.of(context).shapes;
+    const shapes = AppShapes.miuix;
 
     final (containerColor, contentColor) = switch (badge.tone) {
       OfficialVerifyBadgeTone.personal => (

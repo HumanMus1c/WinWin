@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
 import 'package:winwin/common/widgets/video_card/video_card_v.dart';
@@ -82,9 +83,8 @@ void main() {
       );
       await tester.pump();
 
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
       // 设计区间（D2-A）：避免把审美微调误判为回归，同时防止退回小圆角。
-      expect(tokens.shapes.large.x, inInclusiveRange(14, 20));
+      expect(AppShapes.miuix.large.x, inInclusiveRange(14, 20));
 
       final clipper = find.descendant(
         of: find.byType(VideoCardV),
@@ -92,7 +92,7 @@ void main() {
       );
       expect(clipper, findsWidgets, reason: '封面缺少圆角裁剪');
 
-      final expected = BorderRadius.all(tokens.shapes.large);
+      final expected = BorderRadius.all(AppShapes.miuix.large);
       final matched = clipper.evaluate().any(
             (e) => (e.widget as ClipRRect).borderRadius == expected,
           );

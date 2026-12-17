@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// 是否显示分割线。与 [AppShapes]（组件级圆角）互补：[AppShapes] 描述
 /// 单个控件的形状，[AppChrome] 描述承载多个控件的「外壳」。
 ///
-/// 读取通道：`AppThemeHost.of(context).chrome`（MD3 库级退役 B2 起）；
+/// 读取通道：`AppChrome.miuix`（静态单例，不经 InheritedWidget）；
 /// **B7-a 起为纯 Token 类**（已剥离 `ThemeExtension` 基类与 ThemeData 注册）。
 @immutable
 class AppChrome {

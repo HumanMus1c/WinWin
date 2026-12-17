@@ -15,6 +15,7 @@ import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 视频卡片 - 水平布局（高性能适配版）。
 ///
@@ -54,7 +55,7 @@ class VideoCardH extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = VideoCardData.from(videoItem);
     final tokens = AppThemeHost.of(context);
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final int duration = data.duration;
     final double? progress = data.progress;

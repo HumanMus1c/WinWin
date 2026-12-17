@@ -79,7 +79,6 @@ void main() {
     final light = AppThemeHost.tokensFor(Brightness.light);
     expect(light.isDark, isFalse);
     expect(identical(light.colors, AppPalette.light), isTrue);
-    expect(light.shapes, isNotNull);
 
     final dark = AppThemeHost.tokensFor(Brightness.dark);
     expect(dark.isDark, isTrue);

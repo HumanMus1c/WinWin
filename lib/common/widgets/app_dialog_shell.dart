@@ -30,6 +30,7 @@ import 'package:teak_ui/teak_ui.dart'
 
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 对话框外壳（替代 Material `Dialog` 的纯布局职责）。
 ///
@@ -84,7 +85,7 @@ class AppDialogShell extends StatelessWidget {
                 color: backgroundColor ?? tokens.colors.surfaceContainerHigh,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(
-                    borderRadius ?? tokens.shapes.large,
+                    borderRadius ?? AppShapes.miuix.large,
                   ),
                 ),
               ),

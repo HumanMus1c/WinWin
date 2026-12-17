@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// 参照 BiliPai 的 `BiliDesign.shapes`：iOS 连续曲率圆角，MD3 标准 M3
 /// 圆角 ×0.9 缩放，Miuix 扁平大圆角 ×1.15 缩放。
 ///
-/// 读取通道：`AppThemeHost.of(context).shapes`（MD3 库级退役 B2 起）；
+/// 读取通道：`AppShapes.miuix`（静态单例，不经 InheritedWidget）；
 /// **B7-a 起为纯 Token 类**（已剥离 `ThemeExtension` 基类与 ThemeData 注册）。
 ///
 /// 同时提供 [Radius] 与 [BorderRadius] / [RoundedRectangleBorder] 三种形式，

@@ -44,6 +44,7 @@ import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 历史记录页面（移植自 PiliPlus `lib/pages/history/`，重构为自适应多列宫格排版）。
 ///
@@ -814,7 +815,7 @@ class _HistoryCardState extends State<_HistoryCard> {
     final item = widget.item;
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final duration = item.duration ?? 0;
     final progress = item.progress ?? 0;

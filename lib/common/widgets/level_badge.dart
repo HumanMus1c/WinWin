@@ -6,6 +6,7 @@ import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_typography.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 export 'package:winwin/common/widgets/level_icon.dart';
 
@@ -91,7 +92,7 @@ class LevelExpBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final levelColor = LevelColors.forLevel(level, isSenior: isSenior);
 
     final isMax = level >= 6 || (nextExp == null && (currentExp ?? 0) > 0);

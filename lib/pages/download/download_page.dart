@@ -20,6 +20,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
+import 'package:winwin/theme/app_shapes.dart';
 
 /// 打开离线缓存页面。
 void showDownloadPage(BuildContext context) {
@@ -136,7 +137,7 @@ class _DownloadPageState extends State<DownloadPage> {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
 
     return AppScaffold(
       actions: [

@@ -75,7 +75,7 @@ class PBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final cs = tokens.colors;
-    final shapes = tokens.shapes;
+    const shapes = AppShapes.miuix;
     final isDark = tokens.isDark;
 
     if (type == PBadgeType.progress) {
@@ -165,7 +165,7 @@ class POverlayBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shapes = AppThemeHost.of(context).shapes;
+    const shapes = AppShapes.miuix;
     return Container(
       padding: padding ?? const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(

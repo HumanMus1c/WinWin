@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixHorizontalDivider;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/select_dialog.dart';
@@ -61,14 +62,13 @@ void main() {
       );
       await tester.pump();
 
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
       // 设计区间（D2-A）：防审美微调误报，同时防退回小圆角。
-      expect(tokens.shapes.large.x, inInclusiveRange(14, 20));
+      expect(AppShapes.miuix.large.x, inInclusiveRange(14, 20));
 
       final card = tester.widget<MiuixCard>(
         find.descendant(of: find.byType(AppGroup), matching: find.byType(MiuixCard)),
       );
-      expect(card.cornerRadius, tokens.shapes.large.x,
+      expect(card.cornerRadius, AppShapes.miuix.large.x,
           reason: '分组卡圆角未取 shapes.large');
       expect(
         find.descendant(
