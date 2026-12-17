@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_progress.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 列表底部「加载更多」槽位：**高度恒定**，只换内容。
 ///
@@ -53,7 +54,7 @@ class ListLoadFooter extends StatelessWidget {
     } else if (!hasMore) {
       child = Text(
         '没有更多了',
-        style: TextStyle(fontSize: 12, color: color),
+        style: TextStyle(fontSize: AppFontSizes.bodySmall, color: color),
       );
     } else {
       child = const SizedBox.shrink();
@@ -87,7 +88,7 @@ class _FooterRetry extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Text(
           text,
-          style: TextStyle(fontSize: 12, color: color),
+          style: TextStyle(fontSize: AppFontSizes.bodySmall, color: color),
         ),
       ),
     );

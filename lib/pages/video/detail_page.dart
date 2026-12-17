@@ -70,6 +70,7 @@ import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 详情页窄屏断点：窗口宽度低于该值时切换单列布局
 /// （对标 BiliPai Tablet/Phone 按宽度分发）。
@@ -1698,7 +1699,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             Text(
               _friendlyVideoError(code, errMsg),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: AppColors.white70),
+              style: const TextStyle(fontSize: AppFontSizes.bodyLarge, color: AppColors.white70),
             ),
             const SizedBox(height: Style.lg),
             MiuixButton(onPressed: _loadDetail, child: const Text('点击重试')),
@@ -1724,7 +1725,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           AppSelectableText(
             _friendlyVideoError(code, errMsg),
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSizes.bodyMedium,
               color: tokens.colors.onSurfaceVariant,
             ),
           ),
@@ -1732,7 +1733,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           AppSelectableText(
             '稿件信息加载失败，评论与互动暂不可用',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
@@ -1804,7 +1805,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             child: Text(
               '分P',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFontSizes.bodySmall,
                 fontWeight: FontWeight.w600,
                 color: cs.onSurfaceVariant,
               ),
@@ -1860,7 +1861,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppFontSizes.bodySmall,
                                   fontWeight: selected
                                       ? FontWeight.w600
                                       : FontWeight.normal,
@@ -1875,7 +1876,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                               Text(
                                 DurationUtils.formatDuration(page.duration),
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppFontSizes.labelMedium,
                                   color: selected
                                       ? cs.onPrimaryContainer.withValues(
                                           alpha: 0.7,
@@ -1924,7 +1925,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
               Text(
                 '选集',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                   fontWeight: FontWeight.w600,
                   color: cs.onSurfaceVariant,
                 ),
@@ -1965,7 +1966,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
     final stat = data.stat;
     final owner = data.owner;
     final grayStyle = TextStyle(
-      fontSize: 12,
+      fontSize: AppFontSizes.bodySmall,
       color: tokens.colors.onSurfaceVariant,
     );
     return _card(
@@ -1976,7 +1977,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             data.title ?? widget.bvid,
             maxLines: 2,
             style: tokens.text.titleMedium?.copyWith(
-              fontSize: 17,
+              fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ),
@@ -2036,7 +2037,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.text.titleSmall?.copyWith(
-                      fontSize: 15,
+                      fontSize: AppFontSizes.titleSmall,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -2087,7 +2088,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
       child: AppSelectableText(
         desc.isEmpty ? '简介为空' : desc,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: AppFontSizes.bodyMedium,
           height: 1.5,
           color: tokens.colors.onSurfaceVariant,
         ),
@@ -2131,7 +2132,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                   child: Text(
                     tag.tagName ?? '',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppFontSizes.bodySmall,
                       color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
@@ -2174,7 +2175,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
     final upMid = _detailState.dataOrNull?.owner?.mid;
     final isUp = upMid != null && (reply.mid == upMid || member?.mid == upMid);
     final grayStyle = TextStyle(
-      fontSize: 12,
+      fontSize: AppFontSizes.bodySmall,
       color: tokens.colors.onSurfaceVariant,
     );
     final rpid = reply.rpid;
@@ -2218,7 +2219,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppFontSizes.bodyLarge,
                                 fontWeight: FontWeight.w600,
                                 color: isUp
                                     ? biliPink
@@ -2245,7 +2246,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                             child: const Text(
                               'UP',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: AppFontSizes.caption,
                                 fontWeight: FontWeight.w600,
                                 color: biliPink,
                                 height: 1.1,
@@ -2266,7 +2267,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                             child: Text(
                               'LV$lvl',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: AppFontSizes.caption,
                                 fontWeight: FontWeight.bold,
                                 color: tokens.colors.onSurfaceVariant,
                                 height: 1.1,
@@ -2281,7 +2282,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     ReplyContentView(
                       content: reply.content,
                       textStyle: tokens.text.bodyMedium?.copyWith(
-                        fontSize: 15,
+                        fontSize: AppFontSizes.titleSmall,
                         height: 1.55,
                         color: tokens.colors.onSurface,
                       ),
@@ -2325,7 +2326,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                             child: const Text(
                               'UP主觉得很赞',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: AppFontSizes.labelSmall,
                                 color: biliPink,
                                 fontWeight: FontWeight.w500,
                                 height: 1.1,
@@ -2411,7 +2412,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                       padding: const EdgeInsets.only(top: Style.xs),
                       child: MiuixButton(onPressed: () => _loadSubReplies(reply), child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.expandMore(), size: appRowIconSize(context, 12)), const SizedBox(width: 6), Text(
                           '查看更多回复 ${reply.rcount != null ? "(${subReplies.length}/${reply.rcount})" : ""}',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: AppFontSizes.bodySmall),
                         )])),
                     ),
                 ],
@@ -2470,7 +2471,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppFontSizes.bodyMedium,
                             fontWeight: FontWeight.w600,
                             color: isSubUp ? biliPink : tokens.colors.primary,
                           ),
@@ -2495,7 +2496,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                         child: const Text(
                           'UP',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.w600,
                             color: biliPink,
                             height: 1.1,
@@ -2516,7 +2517,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                         child: Text(
                           'LV$lvl',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.bold,
                             color: tokens.colors.onSurfaceVariant,
                             height: 1.1,
@@ -2529,7 +2530,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
               Text(
                 _formatDate(sub.ctime),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFontSizes.labelMedium,
                   color: tokens.colors.onSurfaceVariant,
                 ),
               ),
@@ -2541,7 +2542,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             child: ReplyContentView(
               content: sub.content,
               textStyle: tokens.text.bodyMedium?.copyWith(
-                fontSize: 14,
+                fontSize: AppFontSizes.bodyLarge,
                 height: 1.5,
                 color: tokens.colors.onSurface,
               ),
@@ -2587,7 +2588,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     child: const Text(
                       'UP主觉得很赞',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: AppFontSizes.labelSmall,
                         color: biliPink,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
@@ -2706,7 +2707,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         child: Center(
           child: Text(
             '没有更多评论',
-            style: TextStyle(fontSize: 12, color: tokens.colors.onSurfaceVariant),
+            style: TextStyle(fontSize: AppFontSizes.bodySmall, color: tokens.colors.onSurfaceVariant),
           ),
         ),
       );
@@ -2849,7 +2850,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSizes.bodyMedium,
               fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               color: selected
                   ? tokens.colors.onSurface
@@ -3065,7 +3066,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     Text(
                       kDemoDisplayName,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFontSizes.bodyMedium,
                         color: AppThemeHost.of(context).colors.onSurfaceVariant,
                       ),
                     ),
@@ -3077,7 +3078,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                           1
                       ? '已关注'
                       : '关注',
-                  style: const TextStyle(fontSize: 13),
+                  style: const TextStyle(fontSize: AppFontSizes.bodyMedium),
                 )])),
             ],
           ),
@@ -3180,7 +3181,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
               const Expanded(
                 child: Skeleton(child: SkeletonLine(width: 100, height: 14)),
               ),
-              MiuixButton(onPressed: null, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 13)), const SizedBox(width: 6), const Text('关注', style: TextStyle(fontSize: 13))])),
+              MiuixButton(onPressed: null, child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.add(), size: appRowIconSize(context, 13)), const SizedBox(width: 6), const Text('关注', style: TextStyle(fontSize: AppFontSizes.bodyMedium))])),
             ],
           ),
           const SizedBox(
@@ -3414,7 +3415,7 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
               : AppIcon(icon, size: appRowIconSize(context, 13), color: color), const SizedBox(width: 6), Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSizes.bodyMedium,
               color: color,
               fontWeight: widget.isFollowed
                   ? FontWeight.w600
@@ -3620,7 +3621,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                     Text(
                                       'P${page.page ?? index + 1}',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppFontSizes.bodySmall,
                                         fontWeight: FontWeight.w600,
                                         color: selected
                                             ? cs.primary
@@ -3636,7 +3637,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 13,
+                                          fontSize: AppFontSizes.bodyMedium,
                                           fontWeight: selected
                                               ? FontWeight.w600
                                               : FontWeight.normal,
@@ -3652,7 +3653,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
                                         page.duration,
                                       ),
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: AppFontSizes.labelMedium,
                                         color: selected
                                             ? cs.onPrimaryContainer.withValues(
                                                 alpha: 0.7,

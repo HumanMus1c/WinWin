@@ -16,6 +16,7 @@ import 'package:winwin/common/widgets/app_sliver_header.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/skeleton/video_card_h.dart';
@@ -70,6 +71,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 动态类型筛选枚举。
 enum _DynFilterType {
@@ -109,12 +111,12 @@ const List<(int, String)> _kMedalColorOptions = [
 
 /// 演示模式粉丝牌预设配色值。
 const Map<int, Color> _kMedalColors = {
-  1: Color(0xFFFB7299),
-  2: Color(0xFF5C9CE6),
-  3: Color(0xFF42B8B0),
-  4: Color(0xFF9B6BE0),
-  5: Color(0xFFD9A03F),
-  6: Color(0xFFE05E5E),
+  1: AppDataColors.medalPink,
+  2: AppDataColors.medalBlue,
+  3: AppDataColors.medalTeal,
+  4: AppDataColors.medalPurple,
+  5: AppDataColors.medalGold,
+  6: AppDataColors.medalRed,
 };
 
 /// 演示模式下可编辑的粉丝牌（牌子名 / 等级 / 配色，仅演示期生效）。
@@ -314,7 +316,7 @@ class _DemoMedalDialogState extends State<_DemoMedalDialog> {
             children: [
               for (final (idx, label) in _kMedalColorOptions)
                 AppChoiceChip(
-                  label: Text(label, style: const TextStyle(fontSize: 12)),
+                  label: Text(label, style: const TextStyle(fontSize: AppFontSizes.bodySmall)),
                   selected: _colorIndex == idx,
                   onSelected: (_) => setState(() => _colorIndex = idx),
                 ),
@@ -2234,14 +2236,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   item.title ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.white),
+                  style: const TextStyle(fontSize: AppFontSizes.bodySmall, color: AppColors.white),
                 ),
                 if (item.subTitle != null && item.subTitle!.isNotEmpty)
                   Text(
                     item.subTitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.white),
+                    style: const TextStyle(fontSize: AppFontSizes.bodySmall, color: AppColors.white),
                   ),
               ],
             ),
@@ -2482,7 +2484,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     child: Text(
                       card?.officialVerify?.desc ?? card?.officialVerify?.spliceTitle ?? '',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFontSizes.bodySmall,
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                       ),
@@ -2521,7 +2523,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   title: 'UID',
                   builder: (context, v) => Text(
                     'UID: ${v?.round() ?? widget.mid}',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                   ),
                 )
               else
@@ -2529,14 +2531,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   onTap: () => _copyToClipboard(widget.mid.toString(), 'UID 已复制'),
                   child: Text(
                     'UID: ${widget.mid}',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                   ),
                 ),
               if (card?.spaceTags.isNotEmpty ?? false)
                 for (final tag in card!.spaceTags)
                   Text(
                     tag.title ?? '',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                   ),
             ],
           ),
@@ -2571,7 +2573,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         '${followedUpper.items.map((e) => e.name ?? '').join('、')} 等人也关注了 TA',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                        style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                       ),
                     ),
                     AppIcon(AppIcons.chevronForward(), size: 16, color: cs.onSurfaceVariant),
@@ -2595,7 +2597,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 children: [
                   AppIcon(AppIcons.block(), size: 16, color: AppColors.red),
                   SizedBox(width: Style.sm),
-                  Text('该账号当前处于封禁状态', style: TextStyle(color: AppColors.red, fontSize: 12)),
+                  Text('该账号当前处于封禁状态', style: TextStyle(color: AppColors.red, fontSize: AppFontSizes.bodySmall)),
                 ],
               ),
             ),
@@ -2860,7 +2862,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
         Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppFontSizes.bodySmall,
             color: tokens.colors.onSurfaceVariant,
           ),
         ),
@@ -2966,7 +2968,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           ? '共 ${_videos.length} 支视频'
                           : '共 -- 支视频'),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                     color: AppThemeHost.of(context).colors.onSurfaceVariant,
                   ),
                 ),
@@ -3228,7 +3230,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     if (meta.ptime != null)
                       Text(
                         '更新于 ${DateFormatUtils.dateFormat(meta.ptime!)}',
-                        style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                        style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                       ),
                     if (meta.description?.isNotEmpty ?? false) ...[
                       const SizedBox(height: 4),
@@ -3236,7 +3238,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         meta.description!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                        style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                       ),
                     ],
                   ],
@@ -3426,7 +3428,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                               const SizedBox(width: 4),
                               Text(
                                 author!.pubAction!,
-                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                                style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                               ),
                             ],
                           ],
@@ -3434,7 +3436,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                         if (item.pubTs != null)
                           Text(
                             DateFormatUtils.dateFormat(item.pubTs!),
-                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                            style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                           ),
                       ],
                     ),
@@ -3562,7 +3564,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 },
                 child: Text(
                   '@${origAuthor?.name}',
-                  style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600, fontSize: AppFontSizes.bodyMedium),
                 ),
               ),
             if (orig.text?.isNotEmpty ?? false) ...[
@@ -3634,7 +3636,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 13,
+                        fontSize: AppFontSizes.bodyMedium,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -3650,7 +3652,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                             const SizedBox(width: 2),
                             Text(
                               NumUtils.formatNum(archive.play),
-                              style: const TextStyle(fontSize: 11, color: AppColors.white70),
+                              style: const TextStyle(fontSize: AppFontSizes.labelMedium, color: AppColors.white70),
                             ),
                           ],
                         ],
@@ -3916,7 +3918,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           ),
                           child: const Text(
                             'LIVE',
-                            style: TextStyle(color: AppColors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: AppColors.white, fontSize: AppFontSizes.caption, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -3939,7 +3941,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     if (live.watchedShow?.isNotEmpty ?? false)
                       Text(
                         live.watchedShow!,
-                        style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                        style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                       ),
                   ],
                 ),
@@ -4031,7 +4033,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   Text(
                     item.price!,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFontSizes.labelMedium,
                       color: AppColors.orange700,
                       fontWeight: FontWeight.bold,
                     ),
@@ -4218,7 +4220,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           children: [
                             AppIcon(AppIcons.lock(), size: 10, color: AppColors.white),
                             SizedBox(width: 2),
-                            Text('私密', style: TextStyle(color: AppColors.white, fontSize: 10)),
+                            Text('私密', style: TextStyle(color: AppColors.white, fontSize: AppFontSizes.labelSmall)),
                           ],
                         ),
                       ),
@@ -4245,7 +4247,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFontSizes.labelMedium,
                       color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
@@ -4424,7 +4426,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFontSizes.labelMedium,
                       color: tokens.colors.onSurfaceVariant,
                     ),
                   ),
@@ -4575,7 +4577,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           builder: (context, v) => AppSelectableText(
                             '${v?.round() ?? widget.mid}',
                             style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w500),
+                                fontSize: AppFontSizes.bodyMedium, fontWeight: FontWeight.w500),
                           ),
                         )
                       : null,
@@ -4618,7 +4620,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
             width: 80,
             child: Text(
               label,
-              style: TextStyle(color: tokens.colors.onSurfaceVariant, fontSize: 13),
+              style: TextStyle(color: tokens.colors.onSurfaceVariant, fontSize: AppFontSizes.bodyMedium),
             ),
           ),
           Expanded(
@@ -4626,7 +4628,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                 (value != null
                     ? AppSelectableText(
                         value,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                        style: const TextStyle(fontSize: AppFontSizes.bodyMedium, fontWeight: FontWeight.w500),
                       )
                     : const Padding(
                         padding: EdgeInsets.only(top: 2),

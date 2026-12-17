@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
@@ -45,6 +46,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/app_anchored_popup.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// Duration 没有 clamp 方法，手动实现（用于 seek 位置限制）。
 Duration _clampDuration(Duration value, Duration min, Duration max) {
@@ -728,7 +730,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                       '${feedback.isForward ? '+' : '-'}${feedback.deltaSec}s',
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 18,
+                        fontSize: AppFontSizes.headlineSmall,
                         fontWeight: FontWeight.bold,
                       ),
                       shadows: ContrastStyle.boldGlyphShadows,
@@ -774,7 +776,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                       '倍速播放中',
                       style: TextStyle(
                         color: AppColors.white,
-                        fontSize: 13,
+                        fontSize: AppFontSizes.bodyMedium,
                         fontWeight: FontWeight.w600,
                       ),
                       shadows: ContrastStyle.glyphShadows,
@@ -826,7 +828,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                           '${isForward ? '+' : ''}${feedback.deltaSec}s',
                           style: const TextStyle(
                             color: biliPink,
-                            fontSize: 18,
+                            fontSize: AppFontSizes.headlineSmall,
                             fontWeight: FontWeight.bold,
                           ),
                           shadows: ContrastStyle.boldGlyphShadows,
@@ -836,7 +838,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                     const SizedBox(height: Style.xs),
                     ContrastText(
                       DurationUtils.formatDuration(feedback.target.inSeconds),
-                      style: const TextStyle(color: AppColors.white, fontSize: 13),
+                      style: const TextStyle(color: AppColors.white, fontSize: AppFontSizes.bodyMedium),
                       shadows: ContrastStyle.glyphShadows,
                     ),
                   ],
@@ -978,7 +980,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
   Widget _buildError(String message) {
     return Container(
       padding: const EdgeInsets.all(Style.lg),
-      color: const Color(0x99000000),
+      color: AppMediaColors.playerOverlayStrong,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -987,7 +989,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.white70, fontSize: 14),
+            style: const TextStyle(color: AppColors.white70, fontSize: AppFontSizes.bodyLarge),
           ),
           const SizedBox(height: Style.md),
           MiuixTextButton('重试', onPressed: () =>
@@ -1043,8 +1045,8 @@ class _PlayerPanelState extends State<PlayerPanel> {
             end: Alignment.topCenter,
             stops: [0.0, 0.55, 1.0],
             colors: [
-              Color(0x73000000), // 底部轻柔渐进压暗 (~45% 黑)
-              Color(0x28000000), // 中部微弱过渡暗色 (~16% 黑)
+              AppMediaColors.playerOverlayBottom, // 底部轻柔渐进压暗 (~45% 黑)
+              AppMediaColors.playerOverlayMid, // 中部微弱过渡暗色 (~16% 黑)
               AppColors.transparent, // 向上延伸至进度条上方平滑消隐至完全透明
             ],
           ),
@@ -1258,7 +1260,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                     text: pos,
                     style: const TextStyle(
                       color: AppColors.white,
-                      fontSize: 12,
+                      fontSize: AppFontSizes.bodySmall,
                       shadows: ContrastStyle.glyphShadows,
                     ),
                   ),
@@ -1266,7 +1268,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                     text: ' / $dur',
                     style: const TextStyle(
                       color: AppColors.white70,
-                      fontSize: 12,
+                      fontSize: AppFontSizes.bodySmall,
                       shadows: ContrastStyle.glyphShadows,
                     ),
                   ),
@@ -1346,7 +1348,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xF0181818),
+                              color: AppMediaColors.playerPanelDark,
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
                                 color: AppColors.white.withValues(alpha: 0.15),
@@ -1369,7 +1371,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                   ),
                                   style: const TextStyle(
                                     color: AppColors.white,
-                                    fontSize: 11,
+                                    fontSize: AppFontSizes.labelMedium,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1383,8 +1385,8 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                     child: Text(
                                       previewChapter.title,
                                       style: const TextStyle(
-                                        color: Color(0xFF00AEEC),
-                                        fontSize: 11,
+                                        color: biliBlue,
+                                        fontSize: AppFontSizes.labelMedium,
                                         fontWeight: FontWeight.w500,
                                       ),
                                       maxLines: 1,
@@ -1437,7 +1439,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                         bufferedBarColor: AppColors.white38,
                         progressBarColor: biliBlue,
                         thumbColor: biliBlue,
-                        thumbGlowColor: const Color(0x3300AEEC),
+                        thumbGlowColor: AppMediaColors.playerAccentGlow,
                         onDragStart: (details) {
                           setState(() {
                             _draggingProgress = true;
@@ -1526,7 +1528,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ),
             ],
             title: '画质',
-            itemTextStyle: const TextStyle(fontSize: 12),
+            itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
             onOpenChanged: _onMenuOpenChanged,
             child: AppTooltip(
               message: '画质',
@@ -1543,7 +1545,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                       : '画质',
                   style: TextStyle(
                     color: AppColors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                   ),
                   shadows: ContrastStyle.glyphShadows,
                 ),
@@ -1583,7 +1585,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               AppIcons.danmaku(active: enabled),
               size: 16.5,
               color: enabled
-                  ? const Color(0xFF00AEEC)
+                  ? biliBlue
                   : AppColors.white.withValues(alpha: 0.85),
               shadows: ContrastStyle.glyphShadows,
             ),
@@ -1592,9 +1594,9 @@ class _PlayerPanelState extends State<PlayerPanel> {
               enabled ? '开' : '关',
               style: TextStyle(
                 color: enabled
-                    ? const Color(0xFF00AEEC)
+                    ? biliBlue
                     : AppColors.white.withValues(alpha: 0.85),
-                fontSize: 12,
+                fontSize: AppFontSizes.bodySmall,
                 fontWeight: FontWeight.w600,
               ),
               shadows: ContrastStyle.glyphShadows,
@@ -1643,7 +1645,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   AppIcons.subtitle(active: isActive),
                   size: 16.5,
                   color: isActive
-                      ? const Color(0xFF00AEEC)
+                      ? biliBlue
                       : AppColors.white.withValues(alpha: 0.85),
                   shadows: ContrastStyle.glyphShadows,
                 ),
@@ -1652,9 +1654,9 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   '字幕',
                   style: TextStyle(
                     color: isActive
-                        ? const Color(0xFF00AEEC)
+                        ? biliBlue
                         : AppColors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                     fontWeight: FontWeight.w600,
                   ),
                   shadows: ContrastStyle.glyphShadows,
@@ -1725,7 +1727,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   codec,
                   style: TextStyle(
                     color: AppColors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                   ),
                   shadows: ContrastStyle.glyphShadows,
                 ),
@@ -1742,7 +1744,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                     ),
                     child: ContrastText(
                       quality.badgeLabel!,
-                      style: const TextStyle(color: biliPink, fontSize: 10),
+                      style: const TextStyle(color: biliPink, fontSize: AppFontSizes.labelSmall),
                       shadows: ContrastStyle.glyphShadows,
                     ),
                   ),
@@ -1756,7 +1758,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
         return MiuixPopupMenu(
           entries: entries,
           title: '音频设置',
-          itemTextStyle: const TextStyle(fontSize: 12),
+          itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
           onOpenChanged: _onMenuOpenChanged,
           child: label,
         );
@@ -1807,7 +1809,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.white,
-                  fontSize: 16 * scale,
+                  fontSize: AppFontSizes.titleMedium * scale,
                   height: 1.4,
                   fontWeight: fontWeight,
                   shadows: strokeWidth > 0
@@ -1924,7 +1926,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 title,
                 style: TextStyle(
                   color: contentColor,
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                   fontWeight: FontWeight.w600,
                 ),
                 shadows: ContrastStyle.glyphShadows,
@@ -2053,7 +2055,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                         '章节 (${chapters.length})',
                                         style: const TextStyle(
                                           color: AppColors.white,
-                                          fontSize: 15,
+                                          fontSize: AppFontSizes.titleSmall,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -2179,8 +2181,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                                                   .withValues(
                                                                     alpha: 0.35,
                                                                   ),
-                                                              fontSize:
-                                                                  12 *
+                                                              fontSize: AppFontSizes.bodySmall *
                                                                   _kChapterItemScale,
                                                               fontWeight:
                                                                   FontWeight
@@ -2227,8 +2228,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                                                         alpha:
                                                                             0.9,
                                                                       ),
-                                                            fontSize:
-                                                                13 *
+                                                            fontSize: AppFontSizes.bodyMedium *
                                                                 _kChapterItemScale,
                                                             fontWeight:
                                                                 isCurrent
@@ -2284,8 +2284,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                                                                           alpha:
                                                                               0.8,
                                                                         ),
-                                                              fontSize:
-                                                                  11 *
+                                                              fontSize: AppFontSizes.labelMedium *
                                                                   _kChapterItemScale,
                                                               fontWeight:
                                                                   isCurrent
@@ -2348,7 +2347,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ),
             ],
             title: '倍速',
-            itemTextStyle: const TextStyle(fontSize: 12),
+            itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
             onOpenChanged: _onMenuOpenChanged,
             child: AppTooltip(
               message: '倍速',
@@ -2364,8 +2363,8 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   style: TextStyle(
                     color: speed == 1.0
                         ? AppColors.white.withValues(alpha: 0.85)
-                        : const Color(0xFF00AEEC),
-                    fontSize: 12,
+                        : biliBlue,
+                    fontSize: AppFontSizes.bodySmall,
                     fontWeight:
                         speed == 1.0 ? FontWeight.normal : FontWeight.bold,
                   ),
@@ -2425,7 +2424,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
               style: TextStyle(
                 color: gain ? gainColor : tokens.colors.onSurface,
                 fontWeight: gain ? FontWeight.bold : FontWeight.normal,
-                fontSize: 12,
+                fontSize: AppFontSizes.bodySmall,
               ),
             );
           },
@@ -2716,7 +2715,7 @@ class _ScreenshotPreviewDialogState extends State<_ScreenshotPreviewDialog> {
                   child: Text(
                     '已保存：$_savedPath',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppFontSizes.bodySmall,
                       color: AppThemeHost.of(context).colors.onSurfaceVariant,
                     ),
                     maxLines: 2,

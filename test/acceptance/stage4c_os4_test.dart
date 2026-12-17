@@ -2,14 +2,15 @@
 //
 // 断言口径：
 //   ① 全库零裸 `Icon(Icons.*)`（图标一律走 AppIcons 语义层）；
-//   ② 全库 `fontSize` 只允许整数——半像素字号会让 100%/125%/150% 三档
-//      缩放下的基线不一致（OS4 字号阶梯为整数）；
+//   ② 全库 `fontSize` 必须走 `AppFontSizes` 字号阶梯——禁止裸数字；
+//      图标字形 `ParagraphStyle(fontSize: 460)` 为渲染尺寸，单独豁免；
 //   ③ 旧 `Style.radius*` 与 `AppShapes.miuix` 保持同一阶梯
 //      （6 / 12 / 14 / 16 / 23 / 32），防新代码引入阶梯外圆角。
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/theme/app_shapes.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 void main() {
   group('阶段4C·图标语义层', () {
@@ -30,24 +31,63 @@ void main() {
   });
 
   group('阶段4C·字号阶梯', () {
-    test('全库 fontSize 均为整数', () {
+    test('全库 fontSize 走 AppFontSizes（图标字形豁免）', () {
       final offenders = <String>[];
-      final half = RegExp(r'fontSize:\s*\d+\.\d+');
+      final raw = RegExp(r'fontSize:\s*\d');
 
       for (final entity in Directory('lib').listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final path = entity.path.replaceAll('\\', '/');
         final lines = entity.readAsLinesSync();
         for (var i = 0; i < lines.length; i++) {
-          if (half.hasMatch(lines[i])) {
-            offenders.add('${entity.path.replaceAll('\\', '/')}:${i + 1}');
+          if (!raw.hasMatch(lines[i])) continue;
+          // Token 定义本身与图标字形渲染尺寸（ParagraphStyle）豁免。
+          if (path.endsWith('theme/app_typography.dart')) continue;
+          if (path.endsWith('common/widgets/level_icon.dart') &&
+              lines[i].contains('460')) {
+            continue;
           }
+          offenders.add('$path:${i + 1}');
         }
       }
 
       expect(
         offenders,
         isEmpty,
-        reason: 'OS4 字号阶梯为整数；半像素字号请四舍五入到相邻整数：$offenders',
+        reason: '字号必须取 AppFontSizes.*，禁止裸数字：$offenders',
+      );
+      expect(AppFontSizes.overline, 8);
+      expect(AppFontSizes.caption, 9);
+      expect(AppFontSizes.labelSmall, 10);
+      expect(AppFontSizes.labelMedium, 11);
+      expect(AppFontSizes.bodySmall, 12);
+      expect(AppFontSizes.bodyMedium, 13);
+      expect(AppFontSizes.bodyLarge, appBaseFontSize);
+      expect(AppFontSizes.titleSmall, 15);
+      expect(AppFontSizes.titleMedium, 16);
+      expect(AppFontSizes.titleLarge, 17);
+      expect(AppFontSizes.headlineSmall, 18);
+      expect(AppFontSizes.headlineMedium, 19);
+    });
+  });
+
+  group('阶段4C·颜色来源', () {
+    test('theme 外零裸 Color(0x...)', () {
+      final offenders = <String>[];
+      for (final entity in Directory('lib').listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final path = entity.path.replaceAll('\\', '/');
+        if (path.startsWith('lib/theme/')) continue;
+        final lines = entity.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].contains('Color(0x')) offenders.add('$path:${i + 1}');
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: '硬编码颜色请登记到 AppDataColors / AppMediaColors / '
+            'AppColors / AppPalette：$offenders',
       );
     });
   });

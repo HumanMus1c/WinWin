@@ -14,13 +14,14 @@ import 'package:winwin/pages/whisper/msg_feed/reply_me_page.dart';
 import 'package:winwin/pages/whisper/msg_feed/sys_msg_page.dart';
 import 'package:winwin/pages/whisper/session/session_list_section.dart';
 import 'package:winwin/services/msg_unread_service.dart';
-import 'package:winwin/theme/colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 消息页（Phase 7.7.3）。
 ///
@@ -262,7 +263,7 @@ class _WhisperPageState extends State<WhisperPage>
             icon: AppIcon(AppIcons.reply()),
             label: '回复我的',
             count: Pref.demoMode ? 0 : _replyUnread,
-            color: iosBlue,
+            color: AppDataColors.msgReply,
             onTap: () {
               _clearFeedUnread('reply');
               showReplyMePage(context);
@@ -272,7 +273,7 @@ class _WhisperPageState extends State<WhisperPage>
             icon: AppIcon(AppIcons.atMe()),
             label: '艾特我的',
             count: Pref.demoMode ? 0 : _atUnread,
-            color: iosOrange,
+            color: AppDataColors.msgAt,
             onTap: () {
               _clearFeedUnread('at');
               showAtMePage(context);
@@ -282,7 +283,7 @@ class _WhisperPageState extends State<WhisperPage>
             icon: AppIcon(AppIcons.like(active: true)),
             label: '点赞我的',
             count: Pref.demoMode ? 0 : _likeUnread,
-            color: iosPink,
+            color: AppDataColors.msgLike,
             onTap: () {
               _clearFeedUnread('like');
               showLikeMePage(context);
@@ -292,7 +293,7 @@ class _WhisperPageState extends State<WhisperPage>
             icon: AppIcon(AppIcons.sysNotice()),
             label: '系统消息',
             count: Pref.demoMode ? 0 : _sysUnread,
-            color: iosTeal,
+            color: AppDataColors.msgSystem,
             onTap: () {
               _clearFeedUnread('system');
               showSysMsgPage(context);
@@ -394,7 +395,7 @@ class _EntryItem extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 10,
+                        fontSize: AppFontSizes.labelSmall,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -23,6 +23,7 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 用户合集/系列视频列表详情页面。
 class SeasonSeriesDetailPage extends StatefulWidget {
@@ -191,7 +192,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                             const SizedBox(height: 4),
                             Text(
                               '共 ${widget.total ?? _videos.length} 支视频',
-                              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                              style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                             ),
                             if (widget.description?.isNotEmpty ?? false) ...[
                               const SizedBox(height: 4),
@@ -199,7 +200,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                                 widget.description!,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                                style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                               ),
                             ],
                           ],
@@ -306,7 +307,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                   child: Text(
                     '$index',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppFontSizes.bodyLarge,
                       fontWeight: FontWeight.bold,
                       color: cs.onSurfaceVariant.withValues(alpha: 0.6),
                     ),
@@ -354,7 +355,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                         item.title ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, height: 1.3),
+                        style: const TextStyle(fontSize: AppFontSizes.bodyMedium, height: 1.3),
                       ),
                       Row(
                         children: [
@@ -362,13 +363,13 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(item.play),
-                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                            style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                           ),
                           if (item.pubdate != null) ...[
                             const Spacer(),
                             Text(
                               DateFormatUtils.dateFormat(item.pubdate!),
-                              style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+                              style: TextStyle(fontSize: AppFontSizes.labelSmall, color: cs.onSurfaceVariant),
                             ),
                           ],
                         ],

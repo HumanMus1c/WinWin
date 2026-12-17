@@ -691,7 +691,7 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
                                     overflow: TextOverflow.ellipsis,
                                     style: widget.hintStyle ??
                                         TextStyle(
-                                          fontSize: 13,
+                                          fontSize: AppFontSizes.bodyMedium,
                                           color:
                                               tokens.colors.onSurfaceVariant,
                                         ),

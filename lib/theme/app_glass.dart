@@ -46,6 +46,22 @@ abstract final class AppGlassTokens {
   static const Color mediaGlassHover = Color(0x38FFFFFF); // white 22%
   static const Color mediaControlHover = Color(0x24FFFFFF); // white 14%
 
+  /// 高对比度字形阴影（四向锐利微距，防止浅底吞没）。
+  static const List<Shadow> glyphShadows = [
+    Shadow(offset: Offset(0, 1.0), blurRadius: 3.0, color: Color(0xCC000000)),
+    Shadow(offset: Offset(0, -0.5), blurRadius: 2.0, color: Color(0x99000000)),
+    Shadow(offset: Offset(1.0, 0), blurRadius: 2.0, color: Color(0x80000000)),
+    Shadow(offset: Offset(-1.0, 0), blurRadius: 2.0, color: Color(0x80000000)),
+  ];
+
+  /// 强调型字形阴影（大尺寸反馈图标 / 重点提示）。
+  static const List<Shadow> boldGlyphShadows = [
+    Shadow(offset: Offset(0, 1.5), blurRadius: 4.0, color: Color(0xE6000000)),
+    Shadow(offset: Offset(0, -1.0), blurRadius: 3.0, color: Color(0xB3000000)),
+    Shadow(offset: Offset(1.5, 0), blurRadius: 3.0, color: Color(0x99000000)),
+    Shadow(offset: Offset(-1.5, 0), blurRadius: 3.0, color: Color(0x99000000)),
+  ];
+
   /// 浮层面板的 4px 下投影。
   static BoxShadow panelShadow({required bool isDark}) => BoxShadow(
         color: const Color(0xFF000000).withValues(alpha: isDark ? 0.35 : 0.15),

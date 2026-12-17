@@ -16,6 +16,7 @@ import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_motion.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
 import 'components/frosted_bottom_bar.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 宽屏断点（≥ 此宽度启用侧边 [AppNavRail]，否则底部浮动栏）。
 const double kRailBreakpoint = AppShellMetrics.railBreakpoint;
@@ -269,7 +270,7 @@ class AppNavRail extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: color,
-                                      fontSize: 11,
+                                      fontSize: AppFontSizes.labelMedium,
                                       // 固定行高：中文字体默认行高较大（≈2.0×），
                                       // 会使 56px 导航项底部溢出 2px。
                                       height: 1.25,

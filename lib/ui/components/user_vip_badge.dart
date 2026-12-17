@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/contrast_policy.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 
@@ -95,7 +96,7 @@ class UserVipBadge extends StatelessWidget {
     final cs = tokens.colors;
     final shapes = tokens.shapes;
 
-    final baseContainer = containerColor ?? const Color(0xFFFB7299);
+    final baseContainer = containerColor ?? AppDataColors.vipBadgeDefault;
     final baseContent = contentColor ?? AppColors.white;
 
     final accessible = resolveVipBadgeColors(

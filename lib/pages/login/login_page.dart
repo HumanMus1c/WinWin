@@ -24,6 +24,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 登录页（移植自 PiliPlus `lib/pages/login/`）。
 ///
@@ -861,7 +862,7 @@ class _QRLoginTabState extends State<_QRLoginTab> {
                   '剩余 ${_leftTime}s',
                   style: TextStyle(
                     color: cs.onSurfaceVariant,
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                   ),
                 ),
               ),
@@ -983,7 +984,7 @@ class _CookieLoginTabState extends State<_CookieLoginTab> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: cs.primary,
-              fontSize: 13,
+              fontSize: AppFontSizes.bodyMedium,
             ),
           ),
           const SizedBox(height: Style.lg),

@@ -30,6 +30,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 专栏文章阅读页面。
 ///
@@ -343,7 +344,7 @@ class _ArticlePageState extends State<ArticlePage> {
                         const SizedBox(width: 3),
                         Text(
                           NumUtils.formatNum(article.viewCount),
-                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                          style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                         ),
                         const SizedBox(width: 12),
                       ],
@@ -352,7 +353,7 @@ class _ArticlePageState extends State<ArticlePage> {
                         const SizedBox(width: 3),
                         Text(
                           NumUtils.formatNum(article.likeCount),
-                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                          style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                         ),
                       ],
                     ],
@@ -429,7 +430,7 @@ class _ArticlePageState extends State<ArticlePage> {
                           child: Text(
                             p.text ?? '',
                             style: tokens.text.bodyMedium?.copyWith(
-                              fontSize: 15,
+                              fontSize: AppFontSizes.titleSmall,
                               height: 1.8,
                               letterSpacing: 0.2,
                             ),
@@ -543,7 +544,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                         Text(
                                           _formatTime(reply.ctime!),
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: AppFontSizes.labelMedium,
                                             color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                                           ),
                                         ),
@@ -557,7 +558,7 @@ class _ArticlePageState extends State<ArticlePage> {
                                         Text(
                                           NumUtils.formatNum(reply.like),
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: AppFontSizes.labelMedium,
                                             color: cs.onSurfaceVariant,
                                           ),
                                         ),

@@ -30,6 +30,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 番剧二级分类枚举
 enum PgcSubTab {
@@ -213,7 +214,7 @@ class _DemoBangumiCard extends StatelessWidget {
                         child: Text(
                           badge,
                           style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: AppFontSizes.labelSmall,
                             color: AppColors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -235,7 +236,7 @@ class _DemoBangumiCard extends StatelessWidget {
                         child: Text(
                           '全 $epCount 话',
                           style: const TextStyle(
-                            fontSize: 9,
+                            fontSize: AppFontSizes.caption,
                             color: AppColors.white,
                           ),
                         ),
@@ -777,7 +778,7 @@ class _MyBangumiCard extends StatelessWidget {
                           child: Text(
                             badge!,
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: AppFontSizes.labelSmall,
                               color: AppColors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -800,7 +801,7 @@ class _MyBangumiCard extends StatelessWidget {
                           child: Text(
                             indexShow!,
                             style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: AppFontSizes.caption,
                               color: AppColors.white,
                             ),
                           ),
@@ -936,7 +937,7 @@ class _PgcCard extends StatelessWidget {
                           child: Text(
                             _badge!,
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: AppFontSizes.labelSmall,
                               color: AppColors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -959,7 +960,7 @@ class _PgcCard extends StatelessWidget {
                           child: Text(
                             _score!.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: AppFontSizes.labelSmall,
                               color: AppColors.white,
                               fontWeight: FontWeight.w600,
                             ),
@@ -982,7 +983,7 @@ class _PgcCard extends StatelessWidget {
                           child: Text(
                             _orderText!,
                             style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: AppFontSizes.caption,
                               color: AppColors.white,
                             ),
                           ),

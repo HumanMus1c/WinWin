@@ -40,6 +40,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 推送动态页。
 void showDynamicsPage(BuildContext context) {
@@ -604,7 +605,7 @@ class _DemoDynCard extends StatelessWidget {
                             Text(
                               kDemoDisplayName,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: AppFontSizes.bodyMedium,
                                 fontWeight: FontWeight.w600,
                                 color: cs.onSurfaceVariant,
                               ),
@@ -671,7 +672,7 @@ class _DemoDynActionBarState extends State<_DemoDynActionBar> {
             value: DemoOverrides.count(key, min: 10, max: 99999),
             builder: (context, v) => Text(
               NumUtils.formatNum(v?.toInt()),
-              style: TextStyle(fontSize: 11, color: color),
+              style: TextStyle(fontSize: AppFontSizes.labelMedium, color: color),
             ),
           ),
         ],
@@ -872,7 +873,7 @@ class _DynVideoCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppFontSizes.labelMedium,
                             color: tokens.colors.onSurfaceVariant,
                           ),
                         ),
@@ -888,7 +889,7 @@ class _DynVideoCard extends StatelessWidget {
                         Text(
                           NumUtils.formatNum(play),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                             color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
@@ -900,7 +901,7 @@ class _DynVideoCard extends StatelessWidget {
                         Text(
                           NumUtils.formatNum(danmaku),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                             color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
@@ -1011,7 +1012,7 @@ class _DynPgcCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppFontSizes.labelMedium,
                             color: tokens.colors.onSurfaceVariant,
                           ),
                         ),
@@ -1027,7 +1028,7 @@ class _DynPgcCard extends StatelessWidget {
                         Text(
                           NumUtils.formatNum(play),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                             color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                           ),
                         ),
@@ -1040,7 +1041,7 @@ class _DynPgcCard extends StatelessWidget {
                           Text(
                             NumUtils.formatNum(danmaku),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppFontSizes.bodySmall,
                               color: tokens.colors.onSurfaceVariant.withValues(alpha: 0.8),
                             ),
                           ),
@@ -1330,7 +1331,7 @@ class _DynCard extends StatelessWidget {
                   style: TextStyle(
                     color: cs.primary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: AppFontSizes.bodyMedium,
                   ),
                 ),
               ),
@@ -1450,7 +1451,7 @@ class _DynCard extends StatelessWidget {
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(pgc.play),
-                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                            style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                           ),
                         ],
                         if (pgc.danmaku != null) ...[
@@ -1459,7 +1460,7 @@ class _DynCard extends StatelessWidget {
                           const SizedBox(width: 2),
                           Text(
                             NumUtils.formatNum(pgc.danmaku),
-                            style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                            style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                           ),
                         ],
                       ],
@@ -1778,7 +1779,7 @@ class _DynCard extends StatelessWidget {
                                 isLiving ? (live.badge ?? 'LIVE') : '已结束',
                                 style: const TextStyle(
                                   color: AppColors.white,
-                                  fontSize: 9,
+                                  fontSize: AppFontSizes.caption,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1820,7 +1821,7 @@ class _DynCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: AppFontSizes.labelSmall,
                                   color: cs.onSecondaryContainer,
                                 ),
                               ),
@@ -1874,7 +1875,7 @@ class _DynCard extends StatelessWidget {
           Expanded(
             child: Text(
               none.tips ?? '动态内容已失效',
-              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
             ),
           ),
         ],
@@ -1932,7 +1933,7 @@ class _DynCard extends StatelessWidget {
                     Text(
                       item.price!,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFontSizes.labelMedium,
                         color: AppColors.orange700,
                         fontWeight: FontWeight.bold,
                       ),
@@ -2006,7 +2007,7 @@ class _DynCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 13,
+                        fontSize: AppFontSizes.bodyMedium,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -2030,7 +2031,7 @@ class _DynCard extends StatelessWidget {
                             Text(
                               NumUtils.formatNum(archive.play),
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: AppFontSizes.labelMedium,
                                 color: AppColors.white70,
                               ),
                             ),
@@ -2045,7 +2046,7 @@ class _DynCard extends StatelessWidget {
                             Text(
                               NumUtils.formatNum(archive.danmaku),
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: AppFontSizes.labelMedium,
                                 color: AppColors.white70,
                               ),
                             ),

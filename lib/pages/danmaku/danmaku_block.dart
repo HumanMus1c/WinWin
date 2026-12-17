@@ -20,6 +20,7 @@ import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 弹幕屏蔽规则管理页（移植自 PiliPlus `lib/pages/danmaku_block/view.dart`）。
 ///
@@ -334,7 +335,7 @@ class _RuleListSection extends StatelessWidget {
                           Text(r.filter),
                           if (type == DmBlockType.uid.serverType)
                             Text('midHash', style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFontSizes.labelMedium,
                               color: tokens.colors.onSurfaceVariant,
                             )),
                         ],

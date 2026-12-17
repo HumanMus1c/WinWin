@@ -13,6 +13,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 动态转发弹窗（对标 PiliPlus RepostPanel 的精简桌面版）：
 /// 展示被转发内容预览 + 转发理由输入，提交至 `/x/dynamic/feed/create/dyn`。
@@ -81,7 +82,7 @@ class _DynRepostDialogState extends State<DynRepostDialog> {
     return AppAlertDialog(
       title: const Text(
         '转发动态',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: AppFontSizes.titleMedium, fontWeight: FontWeight.w600),
       ),
       content: SizedBox(
         width: 420,
@@ -104,7 +105,7 @@ class _DynRepostDialogState extends State<DynRepostDialog> {
                     Text(
                       '@${target.author!.name}',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFontSizes.bodySmall,
                         color: cs.primary,
                         fontWeight: FontWeight.w600,
                       ),

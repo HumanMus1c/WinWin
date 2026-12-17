@@ -31,6 +31,7 @@ import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 番剧 / 影视详情主页（对标 BiliPai `BangumiDetailScreen` 与 PiliPlus）。
 ///
@@ -770,7 +771,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                       ),
                       child: Text(
                         detail.newEp!.desc,
-                        style: const TextStyle(fontSize: 10, color: AppColors.white),
+                        style: const TextStyle(fontSize: AppFontSizes.labelSmall, color: AppColors.white),
                       ),
                     ),
                   ),
@@ -787,7 +788,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
               AppSelectableText(
                 detail.title,
                 style: const TextStyle(
-                  fontSize: 19,
+                  fontSize: AppFontSizes.headlineMedium,
                   fontWeight: FontWeight.bold,
                   height: 1.3,
                 ),
@@ -797,7 +798,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                 const SizedBox(height: 4),
                 Text(
                   detail.seasonTitle ?? detail.subtitle ?? '',
-                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                 ),
               ],
               const SizedBox(height: 8),
@@ -810,7 +811,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                     Text(
                       detail.rating!.score.toStringAsFixed(1),
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: AppFontSizes.titleLarge,
                         fontWeight: FontWeight.bold,
                         color: AppColors.amber,
                       ),
@@ -818,7 +819,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                     const SizedBox(width: 6),
                     Text(
                       '(${NumUtils.formatNum(detail.rating!.count)}人评分)',
-                      style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                      style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -827,12 +828,12 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
               if (detail.stat != null) ...[
                 Text(
                   '${NumUtils.formatNum(detail.stat!.views)} 播放  ·  ${NumUtils.formatNum(detail.stat!.favorites)} 追番',
-                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${NumUtils.formatNum(detail.stat!.danmakus)} 弹幕  ·  ${NumUtils.formatNum(detail.stat!.coins)} 投币',
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                 ),
               ],
             ],
@@ -892,7 +893,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                 ),
                 child: Text(
                   st,
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                 ),
               );
             }).toList(),
@@ -934,14 +935,14 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           width: 42,
           child: Text(
             label,
-            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+            style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
           ),
         ),
         Expanded(
           child: AppSelectableText(
             value,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               color: cs.onSurfaceVariant,
               height: 1.35,
             ),
@@ -960,14 +961,14 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
       children: [
         const Text(
           '简介',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppFontSizes.bodyLarge, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
         AppSelectableText(
           detail.evaluate,
           maxLines: _descExpanded ? null : 4,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppFontSizes.bodyMedium,
             color: cs.onSurfaceVariant,
             height: 1.5,
           ),
@@ -982,7 +983,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
               child: Text(
                 _descExpanded ? '收起简介' : '展开全部简介',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                   color: cs.primary,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1002,7 +1003,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
       children: [
         const Text(
           '相关季度',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppFontSizes.bodyLarge, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         SingleChildScrollView(
@@ -1046,7 +1047,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
           children: [
             Text(
               '选集 ($totalCount话)',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: AppFontSizes.titleSmall, fontWeight: FontWeight.bold),
             ),
             Row(
               children: [
@@ -1386,7 +1387,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                 children: [
                   Text(
                     '${sec.title} (${sec.episodes.length})',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: AppFontSizes.bodyLarge, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(width: 8),
                   Container(
@@ -1398,7 +1399,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
                     child: Text(
                       _episodesDescending ? '倒序' : '正序',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFontSizes.labelMedium,
                         color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1495,7 +1496,7 @@ class _FollowButtonState extends State<_FollowButton> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                   color: color,
                   fontWeight:
                       widget.isFollowed ? FontWeight.w600 : FontWeight.normal,

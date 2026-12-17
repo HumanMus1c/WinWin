@@ -45,6 +45,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 稍后再看页面（移植自 PiliPlus `lib/pages/later/`，重构为自适应多列宫格排版）。
 void showToviewPage(BuildContext context) {
@@ -377,7 +378,7 @@ class _ToviewPageState extends State<ToviewPage> {
                       '播放全部',
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 15,
+                        fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

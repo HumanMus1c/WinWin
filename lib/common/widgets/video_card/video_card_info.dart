@@ -6,6 +6,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/utils/date_utils.dart';
 import 'package:winwin/utils/duration_utils.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 视频卡片时间 / 进度文案的唯一口径。
 ///
@@ -210,7 +211,7 @@ class VideoCardInfoColumn extends StatelessWidget {
   static TextStyle? _metaTextStyle(AppTokens tokens, AppPalette cs) =>
       tokens.text.labelSmall?.copyWith(
         color: cs.onSurfaceVariant,
-        fontSize: 11,
+        fontSize: AppFontSizes.labelMedium,
         height: 1.2,
       );
 }

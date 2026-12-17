@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/plugin/canvas_danmaku/models/danmaku_content_item.dart';
 
 abstract final class DmUtils {
@@ -74,7 +75,10 @@ abstract final class DmUtils {
 
     if (content.isColorful) {
       strokePaint.shader = const LinearGradient(
-        colors: [Color(0xFFF2509E), Color(0xFF308BCD)],
+        colors: [
+      AppMediaColors.danmakuStrokePink,
+      AppMediaColors.danmakuStrokeBlue,
+    ],
       ).createShader(const Rect.fromLTWH(0, 0, 300, 30));
     } else {
       strokePaint.color = AppColors.black;

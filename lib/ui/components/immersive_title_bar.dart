@@ -6,6 +6,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/core/window/desktop_fullscreen.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 沉浸式标题栏背景色覆写（null = 跟随主题 Scaffold 背景色）。
 ///
@@ -193,7 +194,7 @@ class _ImmersiveTitleBarShellState extends State<ImmersiveTitleBarShell>
                         // （壳层位于 Material 之外，与 app_messenger.dart 同款处理）。
                         DefaultTextStyle(
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                             height: 1.1,
                             fontWeight: FontWeight.w500,
                             color: foreground,

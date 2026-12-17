@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
+
 import 'eye_protection_plugin.dart';
 import 'eye_protection_policy.dart';
 
@@ -23,7 +26,7 @@ class EyeProtectionOverlay extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: ColoredBox(
-                  color: const Color(0xFFFFB266)
+                  color: AppDataColors.eyeProtectionWarm
                       .withValues(alpha: visual.warmth),
                 ),
               ),
@@ -31,8 +34,7 @@ class EyeProtectionOverlay extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: ColoredBox(
-                  color: const Color(0xFF000000)
-                      .withValues(alpha: visual.dim),
+                  color: AppColors.black.withValues(alpha: visual.dim),
                 ),
               ),
             ),

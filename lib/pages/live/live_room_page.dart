@@ -7,6 +7,8 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:fvp/mdk.dart' as mdk;
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
+import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
@@ -45,6 +47,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 桌面原生直播间播放页面。
 ///
@@ -767,10 +770,10 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       context: context,
       builder: (dialogCtx) {
         return AppAlertDialog(
-          backgroundColor: const Color(0xE61E1E1E),
+          backgroundColor: AppMediaColors.liveOverlay,
           title: const Text(
             '发送直播弹幕',
-            style: TextStyle(color: AppColors.white, fontSize: 16),
+            style: TextStyle(color: AppColors.white, fontSize: AppFontSizes.titleMedium),
           ),
           content: AppTextField(
             controller: ctrl,
@@ -899,7 +902,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                             displayTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 16),
+                            style: const TextStyle(fontSize: AppFontSizes.titleMedium),
                           ),
                         ),
                         MiuixIconButton(
@@ -1168,7 +1171,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.white,
-                  fontSize: 16,
+                  fontSize: AppFontSizes.titleMedium,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1184,7 +1187,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                   '已播 $_liveDurationText',
                   style: const TextStyle(
                     color: AppColors.white70,
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1277,8 +1280,8 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
               TextSpan(
                 text: '${dm.senderName}: ',
                 style: const TextStyle(
-                  color: Color(0xFF67E8F9),
-                  fontSize: 13,
+                  color: AppDataColors.liveDanmakuName,
+                  fontSize: AppFontSizes.bodyMedium,
                   fontWeight: FontWeight.w600,
                   shadows: [Shadow(blurRadius: 2, color: AppColors.black)],
                 ),
@@ -1288,7 +1291,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 dm.emots,
                 const TextStyle(
                   color: AppColors.white,
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                   shadows: [Shadow(blurRadius: 2, color: AppColors.black)],
                 ),
               ),
@@ -1365,7 +1368,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                     'LIVE',
                     style: TextStyle(
                       color: AppColors.white,
-                      fontSize: 10,
+                      fontSize: AppFontSizes.labelSmall,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1378,7 +1381,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 _liveDurationText,
                 style: const TextStyle(
                   color: AppColors.white,
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                   fontWeight: FontWeight.w500,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
@@ -1417,7 +1420,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             // 5. 画质/清晰度切换菜单（阶段5d-L1：M3 冻结分支已移除）
             MiuixPopupMenu(
                 title: '画质清晰度',
-                itemTextStyle: const TextStyle(fontSize: 12),
+                itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                 entries: [
                   MiuixDropdownEntry(
                     items: [
@@ -1447,7 +1450,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                           currentQnText,
                           style: const TextStyle(
                             color: AppColors.white,
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                           ),
                         ),
                         AppIcon(
@@ -1466,7 +1469,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             if (_streamLines.isNotEmpty)
               MiuixPopupMenu(
                   title: '推流线路/CDN',
-                  itemTextStyle: const TextStyle(fontSize: 12),
+                  itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                   entries: [
                     MiuixDropdownEntry(
                       items: [
@@ -1496,7 +1499,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                             '线路 ${_currentStreamIndex + 1}',
                             style: const TextStyle(
                               color: AppColors.white70,
-                              fontSize: 12,
+                              fontSize: AppFontSizes.bodySmall,
                             ),
                           ),
                           AppIcon(
@@ -1514,7 +1517,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             // 7. 画面比例模式切换（阶段5d-L1：M3 冻结分支已移除）
             MiuixPopupMenu(
                 title: '画面比例',
-                itemTextStyle: const TextStyle(fontSize: 12),
+                itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                 entries: [
                   MiuixDropdownEntry(
                     items: [
@@ -1627,7 +1630,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
     final IconData icon;
 
     if (_isLiving) {
-      badgeColor = const Color(0xFF10B981);
+      badgeColor = AppDataColors.liveStatusLiving;
       badgeText = _liveDurationText.isNotEmpty
           ? '直播中 · 已播 $_liveDurationText'
           : '直播中';
@@ -1660,7 +1663,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
           Text(
             badgeText,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppFontSizes.labelMedium,
               fontWeight: FontWeight.w600,
               color: badgeColor,
             ),
@@ -1699,7 +1702,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 const SizedBox(height: 12),
                 Text(
                   _errorMessage ?? offlineText,
-                  style: const TextStyle(color: AppColors.white70, fontSize: 14),
+                  style: const TextStyle(color: AppColors.white70, fontSize: AppFontSizes.bodyLarge),
                 ),
                 const SizedBox(height: 16),
                 MiuixButton(onPressed: _initLive, child: const Text('重试刷新')),
@@ -1790,7 +1793,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                         child: Text(
                           areaName,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppFontSizes.labelMedium,
                             color: cs.onSecondaryContainer,
                           ),
                         ),
@@ -1807,7 +1810,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                       Text(
                         heatText,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppFontSizes.labelMedium,
                           fontWeight: FontWeight.w600,
                           color: AppColors.orange700,
                         ),
@@ -1893,7 +1896,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 const SizedBox(width: 5),
                 Text(
                   _isLiving ? '连接就绪' : '未连接',
-                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                  style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -1911,7 +1914,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                   ? Center(
                       child: Text(
                         _isLiving ? '弹幕加载中，等待新发言...' : '直播未开启，暂无弹幕',
-                        style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+                        style: TextStyle(color: cs.onSurfaceVariant, fontSize: AppFontSizes.bodySmall),
                       ),
                     )
                   : ListView.builder(
@@ -1955,7 +1958,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       final medalColorInt = item.medalColor ?? 0;
       final Color medalColor = (medalColorInt > 0)
           ? Color(medalColorInt | 0xFF000000)
-          : const Color(0xFF5896DE);
+          : AppDataColors.medalDefaultBlue;
       inlineSpans.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
@@ -1973,7 +1976,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             child: Text(
               '$medalName ${item.medalLevel ?? 1}',
               style: TextStyle(
-                fontSize: 10,
+                fontSize: AppFontSizes.labelSmall,
                 color: medalColor,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
@@ -2003,7 +2006,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             child: Text(
               'UL $userLevel',
               style: TextStyle(
-                fontSize: 10,
+                fontSize: AppFontSizes.labelSmall,
                 color: cs.onSecondaryContainer,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
@@ -2019,7 +2022,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       TextSpan(
         text: '$uname: ',
         style: TextStyle(
-          fontSize: 12,
+          fontSize: AppFontSizes.bodySmall,
           fontWeight: FontWeight.w600,
           color: cs.primary,
         ),
@@ -2079,7 +2082,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
           Expanded(
             child: Text.rich(
               TextSpan(children: inlineSpans),
-              style: tokens.text.bodySmall?.copyWith(fontSize: 12),
+              style: tokens.text.bodySmall?.copyWith(fontSize: AppFontSizes.bodySmall),
             ),
           ),
         ],

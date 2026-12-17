@@ -24,6 +24,7 @@ import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 弹出多图画廊全屏浏览弹窗。
 ///
@@ -570,7 +571,7 @@ class _ImageGalleryViewerState extends State<ImageGalleryViewer>
                                 '${_currentIndex + 1} / $total',
                                 style: const TextStyle(
                                   color: AppColors.white,
-                                  fontSize: 13,
+                                  fontSize: AppFontSizes.bodyMedium,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1,
                                 ),
@@ -965,7 +966,7 @@ class _GalleryItemViewState extends State<_GalleryItemView>
                           '图片加载失败',
                           style: TextStyle(
                             color: AppColors.white70,
-                            fontSize: 13,
+                            fontSize: AppFontSizes.bodyMedium,
                           ),
                         ),
                       ],

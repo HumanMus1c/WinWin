@@ -5,31 +5,23 @@ import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 高对比度阴影与排版视觉常量规范。
 class ContrastStyle {
   const ContrastStyle._();
 
   /// 标准多向锐利微距阴影（四向覆盖，防止浅色/白底场景字形吞没）。
-  static const List<Shadow> glyphShadows = [
-    Shadow(offset: Offset(0, 1.0), blurRadius: 3.0, color: Color(0xCC000000)),
-    Shadow(offset: Offset(0, -0.5), blurRadius: 2.0, color: Color(0x99000000)),
-    Shadow(offset: Offset(1.0, 0), blurRadius: 2.0, color: Color(0x80000000)),
-    Shadow(offset: Offset(-1.0, 0), blurRadius: 2.0, color: Color(0x80000000)),
-  ];
+  static const List<Shadow> glyphShadows = AppGlassTokens.glyphShadows;
 
   /// 强调型粗体/大尺寸阴影（用于屏幕中央大尺寸反馈图标与重点提示）。
-  static const List<Shadow> boldGlyphShadows = [
-    Shadow(offset: Offset(0, 1.5), blurRadius: 4.0, color: Color(0xE6000000)),
-    Shadow(offset: Offset(0, -1.0), blurRadius: 3.0, color: Color(0xB3000000)),
-    Shadow(offset: Offset(1.5, 0), blurRadius: 3.0, color: Color(0x99000000)),
-    Shadow(offset: Offset(-1.5, 0), blurRadius: 3.0, color: Color(0x99000000)),
-  ];
+  static const List<Shadow> boldGlyphShadows =
+      AppGlassTokens.boldGlyphShadows;
 
   /// 默认高对比度文字样式。
   static const TextStyle labelStyle = TextStyle(
     color: AppColors.white,
-    fontSize: 12,
+    fontSize: AppFontSizes.bodySmall,
     fontWeight: FontWeight.w500,
     shadows: glyphShadows,
   );

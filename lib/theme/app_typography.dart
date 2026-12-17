@@ -7,6 +7,38 @@ import 'package:flutter/widgets.dart';
 /// （见 `theme/app_icons.dart` 的 `appRowIconSizeInherited`）。
 const double appBaseFontSize = 14;
 
+/// 应用字号阶梯（唯一真源）。
+///
+/// 4C 已把全库字号归一为整数；本类把这些整数收口为语义档位，
+/// `fontSize` 一律经此取用，禁止再写裸数字（`ParagraphStyle` 的图标字形除外）。
+///
+/// 档位与典型用途：
+/// - `overline` 8：极小角标
+/// - `caption` 9：辅助说明
+/// - `labelSmall` 10：紧凑标签
+/// - `labelMedium` 11：元信息 / 计数
+/// - `bodySmall` 12：次要正文
+/// - `bodyMedium` 13：正文（小）
+/// - `bodyLarge` 14：正文基准（= [appBaseFontSize]）
+/// - `titleSmall` 15：小标题
+/// - `titleMedium` 16：卡片标题
+/// - `titleLarge` 17：区块标题
+/// - `headlineSmall` 18：页面标题
+/// - `headlineMedium` 19：大标题
+abstract final class AppFontSizes {
+  static const double overline = 8;
+  static const double caption = 9;
+  static const double labelSmall = 10;
+  static const double labelMedium = 11;
+  static const double bodySmall = 12;
+  static const double bodyMedium = 13;
+  static const double bodyLarge = appBaseFontSize;
+  static const double titleSmall = 15;
+  static const double titleMedium = 16;
+  static const double titleLarge = 17;
+  static const double headlineSmall = 18;
+  static const double headlineMedium = 19;
+}
 
 /// 字体排印 Token — 字重 / 字间距体系（阶段5d-L4-2 单轨化）。
 ///

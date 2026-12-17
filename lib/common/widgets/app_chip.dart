@@ -42,7 +42,9 @@ import 'package:teak_ui/teak_ui.dart'
     show MiuixPressable, MiuixPressFeedbackType;
 
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 // ── M3 常量（`material_ui/lib/src/chip.dart`） ──
 const double _kChipHeight = 32.0;
@@ -65,7 +67,7 @@ const Duration _kDrawerReverseDuration = Duration(milliseconds: 50);
 /// 按钮内部文字下半截发虚/发白）。改由字体自然行高排版即消除；芯片几何
 /// 用的最小高度另见 [_kLabelHeightFactor]。
 const TextStyle _kLabelLargeM3 = TextStyle(
-  fontSize: 14,
+  fontSize: AppFontSizes.bodyLarge,
   fontWeight: FontWeight.w500,
   letterSpacing: 0.1,
   decoration: TextDecoration.none,
@@ -388,8 +390,8 @@ class _AppChipCoreState extends State<_AppChipCore>
         // ── 背景色（M3 flat：未选透明，选中 secondaryContainer；ActionChip 恒透明） ──
         final Color selectedBg = widget.selectedColor ?? cs.secondaryContainer;
         final Color background =
-            isAction ? const Color(0x00000000) : Color.lerp(
-              const Color(0x00000000),
+            isAction ? AppColors.transparent : Color.lerp(
+              AppColors.transparent,
               selectedBg,
               fade,
             )!;
@@ -399,7 +401,7 @@ class _AppChipCoreState extends State<_AppChipCore>
             ? true
             : (variant == _AppChipVariant.input ? !isSelected : !isSelected);
         final BorderSide side = BorderSide(
-          color: outlineShown ? cs.outlineVariant : const Color(0x00000000),
+          color: outlineShown ? cs.outlineVariant : AppColors.transparent,
         );
 
         // ── 文案样式（`textTheme.labelLarge` + 状态色） ──

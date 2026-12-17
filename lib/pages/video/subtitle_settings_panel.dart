@@ -15,6 +15,7 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 字幕选择 + 样式设置面板（Phase 4.4）。
 ///
@@ -352,7 +353,7 @@ class _SubtitleOptionTile extends StatelessWidget {
             child: Text(
               badge!,
               style: const TextStyle(
-                fontSize: 10,
+                fontSize: AppFontSizes.labelSmall,
                 color: biliPink,
                 fontWeight: FontWeight.bold,
               ),
@@ -416,7 +417,7 @@ class _SliderRow extends StatelessWidget {
                 valueLabel,
                 style: const TextStyle(
                   color: biliPink,
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                   fontWeight: FontWeight.bold,
                 ),
               ),

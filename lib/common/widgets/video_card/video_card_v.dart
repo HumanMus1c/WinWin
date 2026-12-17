@@ -333,7 +333,7 @@ class VideoCardV extends StatelessWidget {
                   maxLines: 1,
                   style: tokens.text.labelSmall?.copyWith(
                     color: tokens.colors.onSurfaceVariant,
-                    fontSize: 11,
+                    fontSize: AppFontSizes.labelMedium,
                     height: 1.2,
                   ),
                 ),

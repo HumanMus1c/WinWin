@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart' show MiuixMotion;
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_motion.dart';
 
 import 'app_transition.dart';
@@ -19,7 +20,7 @@ class AppDialogRoute<T> extends PopupRoute<T> {
   AppDialogRoute({
     required this.builder,
     this.barrierDismissible = true,
-    this.barrierColor = const Color(0x8A000000),
+    this.barrierColor = AppColors.black54,
     this.barrierLabel = '关闭',
     this.enableScale = true,
     super.settings,
@@ -91,7 +92,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
   AppSheetRoute({
     required this.builder,
     this.barrierDismissible = true,
-    this.barrierColor = const Color(0x8A000000),
+    this.barrierColor = AppColors.black54,
     this.barrierLabel = '关闭',
     this.isScrollControlled = false,
     this.backgroundColor,
@@ -195,7 +196,7 @@ Future<T?> showAppDialog<T>({
     AppDialogRoute<T>(
       builder: builder,
       barrierDismissible: barrierDismissible,
-      barrierColor: barrierColor ?? const Color(0x8A000000),
+      barrierColor: barrierColor ?? AppColors.black54,
       barrierLabel: barrierLabel ?? '关闭',
       enableScale: enableScale,
     ),
@@ -219,7 +220,7 @@ Future<T?> showAppSheet<T>({
     AppSheetRoute<T>(
       builder: builder,
       barrierDismissible: barrierDismissible,
-      barrierColor: barrierColor ?? const Color(0x8A000000),
+      barrierColor: barrierColor ?? AppColors.black54,
       barrierLabel: barrierLabel ?? '关闭',
       isScrollControlled: isScrollControlled,
       backgroundColor: backgroundColor,

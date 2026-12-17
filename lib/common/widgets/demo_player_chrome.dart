@@ -9,6 +9,7 @@ import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/core/demo/demo_player_presets.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
@@ -18,6 +19,7 @@ import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/glass_contrast_widgets.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 import 'package:winwin/utils/duration_utils.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 演示模式音量滑条轨道粗细范围（越小越细、越大越粗），对齐正常模式口径。
 const double _kDemoVolumeBarMinHeight = 14;
@@ -293,8 +295,8 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             end: Alignment.topCenter,
             stops: [0.0, 0.55, 1.0],
             colors: [
-              Color(0x73000000),
-              Color(0x28000000),
+              AppMediaColors.playerOverlayBottom,
+              AppMediaColors.playerOverlayMid,
               AppColors.transparent,
             ],
           ),
@@ -399,7 +401,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             text: posText,
             style: const TextStyle(
               color: AppColors.white,
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               shadows: ContrastStyle.glyphShadows,
             ),
           ),
@@ -407,7 +409,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             text: ' / $durText',
             style: const TextStyle(
               color: AppColors.white70,
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               shadows: ContrastStyle.glyphShadows,
             ),
           ),
@@ -434,7 +436,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             AppIcons.danmaku(active: enabled),
             size: 16.5,
             color: enabled
-                ? const Color(0xFF00AEEC)
+                ? biliBlue
                 : AppColors.white.withValues(alpha: 0.85),
             shadows: ContrastStyle.glyphShadows,
           ),
@@ -443,9 +445,9 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             enabled ? '开' : '关',
             style: TextStyle(
               color: enabled
-                  ? const Color(0xFF00AEEC)
+                  ? biliBlue
                   : AppColors.white.withValues(alpha: 0.85),
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               fontWeight: FontWeight.w600,
             ),
             shadows: ContrastStyle.glyphShadows,
@@ -485,7 +487,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
         ),
       ],
       title: '音频设置',
-      itemTextStyle: const TextStyle(fontSize: 12),
+      itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
       child: AppTooltip(
         message: '音频设置',
         child: HoverContainer(
@@ -499,7 +501,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                 quality.codec,
                 style: TextStyle(
                   color: AppColors.white.withValues(alpha: 0.85),
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                 ),
                 shadows: ContrastStyle.glyphShadows,
               ),
@@ -516,7 +518,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                   ),
                   child: ContrastText(
                     quality.badge!,
-                    style: const TextStyle(color: biliPink, fontSize: 10),
+                    style: const TextStyle(color: biliPink, fontSize: AppFontSizes.labelSmall),
                     shadows: ContrastStyle.glyphShadows,
                   ),
                 ),
@@ -544,7 +546,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
         ),
       ],
       title: '画质',
-      itemTextStyle: const TextStyle(fontSize: 12),
+      itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
       child: AppTooltip(
         message: '画质',
         child: HoverContainer(
@@ -555,7 +557,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             _qualitySteps[_qualityIndex],
             style: TextStyle(
               color: AppColors.white.withValues(alpha: 0.85),
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
             ),
             shadows: ContrastStyle.glyphShadows,
           ),
@@ -580,7 +582,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
         ),
       ],
       title: '倍速',
-      itemTextStyle: const TextStyle(fontSize: 12),
+      itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
       child: AppTooltip(
         message: '倍速',
         child: HoverContainer(
@@ -592,8 +594,8 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             style: TextStyle(
               color: _speed == 1.0
                   ? AppColors.white.withValues(alpha: 0.85)
-                  : const Color(0xFF00AEEC),
-              fontSize: 12,
+                  : biliBlue,
+              fontSize: AppFontSizes.bodySmall,
               fontWeight: _speed == 1.0 ? FontWeight.normal : FontWeight.bold,
             ),
             shadows: ContrastStyle.glyphShadows,
@@ -621,7 +623,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             AppIcons.chapter(active: isOpen),
             size: 16.5,
             color: isOpen
-                ? const Color(0xFF00AEEC)
+                ? biliBlue
                 : AppColors.white.withValues(alpha: 0.85),
             shadows: ContrastStyle.glyphShadows,
           ),
@@ -630,9 +632,9 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             '章节 (${chapters.length})',
             style: TextStyle(
               color: isOpen
-                  ? const Color(0xFF00AEEC)
+                  ? biliBlue
                   : AppColors.white.withValues(alpha: 0.85),
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               fontWeight: FontWeight.w600,
             ),
             shadows: ContrastStyle.glyphShadows,
@@ -661,7 +663,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             AppIcons.subtitle(active: isActive),
             size: 16.5,
             color: isActive
-                ? const Color(0xFF00AEEC)
+                ? biliBlue
                 : AppColors.white.withValues(alpha: 0.85),
             shadows: ContrastStyle.glyphShadows,
           ),
@@ -670,9 +672,9 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             '字幕',
             style: TextStyle(
               color: isActive
-                  ? const Color(0xFF00AEEC)
+                  ? biliBlue
                   : AppColors.white.withValues(alpha: 0.85),
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               fontWeight: FontWeight.w600,
             ),
             shadows: ContrastStyle.glyphShadows,
@@ -792,7 +794,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
             style: TextStyle(
               color: gain ? gainColor : tokens.colors.onSurface,
               fontWeight: gain ? FontWeight.bold : FontWeight.normal,
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
             ),
           ),
           icon: AppIcon(
@@ -1002,7 +1004,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                     filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xF2141414),
+                        color: AppMediaColors.playerChromeDark,
                         borderRadius: BorderRadius.only(
                           topLeft: Radius.circular(AppShapes.miuix.small.x),
                           bottomLeft: Radius.circular(AppShapes.miuix.small.x),
@@ -1049,7 +1051,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                                   '章节 (${chapters.length})',
                                   style: const TextStyle(
                                     color: AppColors.white,
-                                    fontSize: 15,
+                                    fontSize: AppFontSizes.titleSmall,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1122,7 +1124,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                                                   style: TextStyle(
                                                     color: AppColors.white
                                                         .withValues(alpha: 0.6),
-                                                    fontSize: 13,
+                                                    fontSize: AppFontSizes.bodyMedium,
                                                   ),
                                                 ),
                                         ),
@@ -1136,7 +1138,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                                               color: isCurrent
                                                   ? biliBlue
                                                   : AppColors.white,
-                                              fontSize: 13,
+                                              fontSize: AppFontSizes.bodyMedium,
                                               fontWeight: isCurrent
                                                   ? FontWeight.w600
                                                   : FontWeight.normal,
@@ -1150,7 +1152,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
                                             color: AppColors.white.withValues(
                                               alpha: 0.5,
                                             ),
-                                            fontSize: 12,
+                                            fontSize: AppFontSizes.bodySmall,
                                           ),
                                         ),
                                       ],
@@ -1314,7 +1316,7 @@ class _DemoSliderRow extends StatelessWidget {
                 valueLabel,
                 style: const TextStyle(
                   color: biliPink,
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                   fontWeight: FontWeight.bold,
                 ),
               ),

@@ -4,6 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart';
 
+import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/colors.dart';
+
 // ═══════════════════════════════════════════════════════════════════════════
 // 下拉刷新（B7-c5 刷新体系批）：零 `material_ui` 依赖的**自绘紧凑指示环**。
 //
@@ -39,10 +42,10 @@ const double _kRingPadding = 12.0;
 const double _kStrokeHeadInterval = 0.33;
 
 /// 无主题时的兜底前景色（= biliPink = Miuix 语义 primary）。
-const Color _kFallbackPrimary = Color(0xFFFA7298);
+const Color _kFallbackPrimary = biliPink;
 
 /// 无主题时的兜底底色。
-const Color _kFallbackSurface = Color(0xFFFFFFFF);
+const Color _kFallbackSurface = AppColors.white;
 
 /// 下拉越阈值后回调（与 material `RefreshCallback` 同义）。
 typedef RefreshCallback = Future<void> Function();
@@ -132,7 +135,7 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator>
 
     _scaleController = AnimationController(vsync: this);
     _scaleFactor = _scaleController.drive(_oneToZeroTween);
-    _valueColor = const AlwaysStoppedAnimation<Color>(Color(0x00000000));
+    _valueColor = const AlwaysStoppedAnimation<Color>(AppColors.transparent);
   }
 
   @override
@@ -504,7 +507,7 @@ class _AppRefreshRingState extends State<_AppRefreshRing>
           (1333 / 2 / _kIndeterminateCircularDuration);
     }
 
-    final Color rawColor = widget.valueColor.value ?? const Color(0xFF000000);
+    final Color rawColor = widget.valueColor.value ?? AppColors.black;
     final double opacity = rawColor.a;
     final Color paintedColor = rawColor.withValues(alpha: 1.0);
     final double arrowheadScale = value == null
@@ -529,7 +532,7 @@ class _AppRefreshRingState extends State<_AppRefreshRing>
             shape: BoxShape.circle,
             color: surface,
             elevation: 2.0,
-            shadowColor: const Color(0xFF000000),
+            shadowColor: AppColors.black,
             clipBehavior: Clip.none,
             child: Padding(
               padding: const EdgeInsets.all(_kRingPadding),

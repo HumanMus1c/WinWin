@@ -26,6 +26,7 @@ import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 直播二级分类导航条目。
 class LiveCategoryTab {
@@ -705,7 +706,7 @@ class _LiveCard extends StatelessWidget {
                               Text(
                                 '直播中',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: AppFontSizes.labelSmall,
                                   color: AppColors.white,
                                 ),
                               ),
@@ -738,7 +739,7 @@ class _LiveCard extends StatelessWidget {
                               Text(
                                 NumUtils.formatNum(item.online),
                                 style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: AppFontSizes.labelSmall,
                                   color: AppColors.white,
                                 ),
                               ),
@@ -808,7 +809,7 @@ class _LiveCard extends StatelessWidget {
                               child: Text(
                                 item.areaName!,
                                 style: TextStyle(
-                                  fontSize: 9,
+                                  fontSize: AppFontSizes.caption,
                                   color: cs.onSecondaryContainer,
                                 ),
                               ),

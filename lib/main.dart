@@ -35,9 +35,11 @@ import 'ui/app.dart';
 import 'utils/calc_window_position.dart';
 import 'utils/json_file_handler.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_fallback_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 全局路由观察器，供 VideoDetailPage 监听 push/pop 事件，
 /// 在页面被覆盖时暂停播放器、返回时恢复播放。
@@ -347,8 +349,9 @@ class _AgreementGateState extends State<AgreementGate> {
           ? '数据文件被锁定，可能由于另一个 WinWin 实例正在运行或上次未完全退出。\n请在任务管理器中结束残留的 winwin.exe 进程后重试。'
           : '资源载入失败：$errStr';
       return AppScaffold(
-        backgroundColor:
-            isDark ? const Color(0xFF18191C) : const Color(0xFFF1F2F5),
+        backgroundColor: isDark
+            ? AppFallbackColors.backgroundDark
+            : AppFallbackColors.backgroundLight,
         // 启动门禁面板（异常 / 加载）：无顶部安全行、无返回按钮，纯居中内容。
         reserveTopStrip: false,
         body: Center(
@@ -356,7 +359,7 @@ class _AgreementGateState extends State<AgreementGate> {
             constraints: const BoxConstraints(maxWidth: 440),
             padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 30),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF222429) : AppColors.white,
+              color: isDark ? AppFallbackColors.cardDark : AppColors.white,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -387,7 +390,7 @@ class _AgreementGateState extends State<AgreementGate> {
                 const Text(
                   '资源加载失败',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppFontSizes.titleMedium,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
                   ),
@@ -397,11 +400,11 @@ class _AgreementGateState extends State<AgreementGate> {
                   tip,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                     height: 1.5,
                     color: isDark
-                        ? const Color(0xFF9499A0)
-                        : const Color(0xFF61666D),
+                        ? AppFallbackColors.textMutedDark
+                        : AppFallbackColors.textMutedLight,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -417,15 +420,16 @@ class _AgreementGateState extends State<AgreementGate> {
     if (acked == null) {
       final isDark = AppThemeHost.of(context).isDark;
       return AppScaffold(
-        backgroundColor:
-            isDark ? const Color(0xFF18191C) : const Color(0xFFF1F2F5),
+        backgroundColor: isDark
+            ? AppFallbackColors.backgroundDark
+            : AppFallbackColors.backgroundLight,
         // 启动门禁面板（异常 / 加载）：无顶部安全行、无返回按钮，纯居中内容。
         reserveTopStrip: false,
         body: Center(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 30),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF222429) : AppColors.white,
+              color: isDark ? AppFallbackColors.cardDark : AppColors.white,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -460,7 +464,7 @@ class _AgreementGateState extends State<AgreementGate> {
                 const Text(
                   'WinWin',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppFontSizes.titleMedium,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
                   ),
@@ -469,10 +473,10 @@ class _AgreementGateState extends State<AgreementGate> {
                 Text(
                   '正在载入资源...',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFontSizes.bodySmall,
                     color: isDark
-                        ? const Color(0xFF9499A0)
-                        : const Color(0xFF61666D),
+                        ? AppFallbackColors.textMutedDark
+                        : AppFallbackColors.textMutedLight,
                   ),
                 ),
               ],

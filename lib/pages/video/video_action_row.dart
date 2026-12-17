@@ -11,6 +11,7 @@ import 'package:winwin/theme/colors.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 视频详情页互动行（对标 BiliPai
 /// `feature/video/ui/section/VideoActionSection.ActionButtonsRow`）。
@@ -261,7 +262,7 @@ class _VideoActionRowState extends State<VideoActionRow>
     final color =
         active ? biliPink : AppThemeHost.of(context).colors.onSurfaceVariant;
     final style = TextStyle(
-      fontSize: 11,
+      fontSize: AppFontSizes.labelMedium,
       color: color,
       fontWeight: active ? FontWeight.w500 : FontWeight.normal,
     );
@@ -351,7 +352,7 @@ class _ActionButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFontSizes.labelMedium,
                       color: color,
                       fontWeight:
                           isActive ? FontWeight.w500 : FontWeight.normal,

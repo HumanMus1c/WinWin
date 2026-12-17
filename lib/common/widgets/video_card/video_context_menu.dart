@@ -29,6 +29,7 @@ import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 String _errMsg(LoadingState state, [String fallback = '操作失败']) {
   if (state is Error) {
@@ -451,7 +452,7 @@ void _showDislikeReasonsDialog({
       Widget makeChip(Reason reason, {required bool isFeedback}) {
         return AppActionChip(
           label: Text(reason.name ?? '未知'),
-          labelStyle: const TextStyle(fontSize: 12),
+          labelStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           onPressed: () async {
             Navigator.pop(dialogCtx);
@@ -476,11 +477,11 @@ void _showDislikeReasonsDialog({
       }
 
       return AppSimpleDialog(
-        title: const Text('不感兴趣理由', style: TextStyle(fontSize: 16)),
+        title: const Text('不感兴趣理由', style: TextStyle(fontSize: AppFontSizes.titleMedium)),
         contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         children: [
           if (dislikeReasons.isNotEmpty) ...[
-            Text('我不想看', style: TextStyle(fontSize: 13, color: cs.primary)),
+            Text('我不想看', style: TextStyle(fontSize: AppFontSizes.bodyMedium, color: cs.primary)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -490,7 +491,7 @@ void _showDislikeReasonsDialog({
             const SizedBox(height: 12),
           ],
           if (feedbacks.isNotEmpty) ...[
-            Text('反馈问题', style: TextStyle(fontSize: 13, color: cs.primary)),
+            Text('反馈问题', style: TextStyle(fontSize: AppFontSizes.bodyMedium, color: cs.primary)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,

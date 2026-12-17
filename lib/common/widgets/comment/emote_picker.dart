@@ -11,6 +11,7 @@ import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 官方表情面板按钮（评论输入框 / 直播互动条共用）。
 ///
@@ -353,7 +354,7 @@ class _EmoteGridAreaState extends State<_EmoteGridArea> {
         child: Text(
           EmoteStore.instance.packages[i].text,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppFontSizes.bodySmall,
             fontWeight: active ? FontWeight.w600 : FontWeight.w400,
             color: active
                 ? tokens.colors.primary
@@ -432,7 +433,7 @@ class _EmoteGridAreaState extends State<_EmoteGridArea> {
               );
             },
             errorBuilder: (_, _, _) => Center(
-              child: Text(label, style: const TextStyle(fontSize: 10)),
+              child: Text(label, style: const TextStyle(fontSize: AppFontSizes.labelSmall)),
             ),
           ),
         ),
@@ -453,7 +454,7 @@ class _EmoteGridAreaState extends State<_EmoteGridArea> {
             text,
             maxLines: 1,
             overflow: TextOverflow.clip,
-            style: const TextStyle(fontSize: 10),
+            style: const TextStyle(fontSize: AppFontSizes.labelSmall),
           ),
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/colors.dart';
 import 'package:winwin/common/constants.dart';
 import 'package:winwin/core/account/accounts.dart';
 import 'package:winwin/core/log/app_logger.dart';
@@ -1026,7 +1027,7 @@ class MemberFansMedalDetail {
     );
   }
 
-  Color get parsedBackgroundColor => ColorUtils.parseHex(medalColor, fallback: const Color(0xFFFA7298));
+  Color get parsedBackgroundColor => ColorUtils.parseHex(medalColor, fallback: biliPink);
   Color get parsedTextColor => ColorUtils.parseHex(medalColorName, fallback: AppColors.white);
 }
 
@@ -1356,11 +1357,14 @@ class SpaceSsMeta {
 
 /// 颜色解析工具。
 abstract final class ColorUtils {
-  static Color parseHex(dynamic value, {Color fallback = const Color(0xFFFA7298)}) {
+  /// 不透明 alpha 掩码（24 位色值补齐为 32 位 ARGB）。
+  static const int _opaque = 0xFF000000;
+
+  static Color parseHex(dynamic value, {Color fallback = biliPink}) {
     if (value == null) return fallback;
     if (value is Color) return value;
     if (value is int) {
-      if (value <= 0xFFFFFF) return Color(0xFF000000 | value);
+      if (value <= 0xFFFFFF) return Color(_opaque | value);
       return Color(value);
     }
     final str = value.toString().trim();
@@ -1371,7 +1375,7 @@ abstract final class ColorUtils {
         final directDecimal = int.tryParse(str);
         if (directDecimal != null) {
           if (directDecimal <= 0xFFFFFF) {
-            return Color(0xFF000000 | directDecimal);
+            return Color(_opaque | directDecimal);
           }
           return Color(directDecimal);
         }
@@ -1382,18 +1386,18 @@ abstract final class ColorUtils {
         hex = hex.substring(2);
       }
       if (hex.length == 6) {
-        return Color(0xFF000000 | int.parse(hex, radix: 16));
+        return Color(_opaque | int.parse(hex, radix: 16));
       } else if (hex.length == 8) {
         return Color(int.parse(hex, radix: 16));
       } else if (hex.length == 3) {
         final r = hex[0];
         final g = hex[1];
         final b = hex[2];
-        return Color(0xFF000000 | int.parse('$r$r$g$g$b$b', radix: 16));
+        return Color(_opaque | int.parse('$r$r$g$g$b$b', radix: 16));
       }
       final parsedInt = int.tryParse(hex);
       if (parsedInt != null) {
-        return Color(0xFF000000 | (parsedInt & 0xFFFFFF));
+        return Color(_opaque | (parsedInt & 0xFFFFFF));
       }
     } catch (_) {}
     return fallback;

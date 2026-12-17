@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/semantics.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// 哔哩哔哩官方风格等级图标（纯 Canvas 矢量自绘）。
@@ -102,12 +103,12 @@ class RenderLevel extends RenderBox {
 
   static Color lookupBackgroundColor(int level) {
     return switch (level) {
-      0 || 1 => const Color(0xFFC0C0C0),
-      2 => const Color(0xFF8BD29B),
-      3 => const Color(0xFF7BCDEF),
-      4 => const Color(0xFFFEBB8B),
-      5 => const Color(0xFFEE672A),
-      _ => const Color(0xFFF04C49),
+      0 || 1 => AppDataColors.level1,
+      2 => AppDataColors.level2,
+      3 => AppDataColors.level3,
+      4 => AppDataColors.level4,
+      5 => AppDataColors.level5,
+      _ => AppDataColors.level6,
     };
   }
 }

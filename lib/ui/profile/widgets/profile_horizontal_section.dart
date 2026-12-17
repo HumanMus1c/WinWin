@@ -11,6 +11,7 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 个人页各内容分区的统一标题行（对齐 PiliPlus `ListTile` 标题规范）。
 class ProfileSectionHeader extends StatelessWidget {
@@ -503,7 +504,7 @@ class ProfileVideoCard extends StatelessWidget {
               subtitle ?? author ?? '',
               style: tokens.text.labelSmall?.copyWith(
                 color: cs.onSurfaceVariant,
-                fontSize: 11,
+                fontSize: AppFontSizes.labelMedium,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

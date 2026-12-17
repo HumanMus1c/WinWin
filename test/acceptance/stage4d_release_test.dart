@@ -2,9 +2,10 @@
 //
 // 把 3A–4C 锁定的全部规范收进一个可执行矩阵，作为发布前最后一道静态闸门：
 //   ① 依赖出口：lib 零 flutter_miuix 直连、teak_ui 转出；
-//   ② 颜色语义：零 outline 前景色（描边豁免）、surface == background；
+//   ② 颜色语义：零 outline 前景色（描边豁免）、surface == background、
+//      theme 外零裸 Color(0x...)；
 //   ③ 图标语义：零裸 Icon(Icons.*)；
-//   ④ 字号阶梯：fontSize 全为整数；
+//   ④ 字号阶梯：fontSize 走 AppFontSizes（裸数字零残留）；
 //   ⑤ 圆角阶梯：AppShapes 6/12/14/16/23/32，Style.radius* 同值；
 //   ⑥ 版本与产物标识：pubspec 版本格式合法、应用名 WinWin。
 import 'dart:io';
@@ -13,6 +14,7 @@ import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_shapes.dart';
+import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/ui/profile/widgets/profile_horizontal_section.dart';
 
 import '../support/app_test_host.dart';
@@ -72,6 +74,15 @@ void main() {
       expect(AppPalette.light.surface, AppPalette.light.background);
       expect(AppPalette.dark.surface, AppPalette.dark.background);
     });
+
+    test('theme 外零裸 Color(0x...)', () {
+      final offenders = _dartFiles()
+          .where((f) => !_rel(f).startsWith('lib/theme/'))
+          .where((f) => f.readAsStringSync().contains('Color(0x'))
+          .map(_rel)
+          .toList();
+      expect(offenders, isEmpty, reason: '硬编码颜色未登记 Token：$offenders');
+    });
   });
 
   group('4D·图标与字号', () {
@@ -83,16 +94,25 @@ void main() {
       expect(offenders, isEmpty, reason: '图标未走语义层：$offenders');
     });
 
-    test('fontSize 全为整数', () {
+    test('fontSize 走 AppFontSizes（裸数字零残留）', () {
       final offenders = <String>[];
-      final decimal = RegExp(r'fontSize:\s*\d+\.\d+');
+      final raw = RegExp(r'fontSize:\s*\d');
       for (final file in _dartFiles()) {
+        final path = _rel(file);
         final lines = file.readAsLinesSync();
         for (var i = 0; i < lines.length; i++) {
-          if (decimal.hasMatch(lines[i])) offenders.add('${_rel(file)}:${i + 1}');
+          if (!raw.hasMatch(lines[i])) continue;
+          if (path.endsWith('theme/app_typography.dart')) continue;
+          if (path.endsWith('common/widgets/level_icon.dart') &&
+              lines[i].contains('460')) {
+            continue;
+          }
+          offenders.add('$path:${i + 1}');
         }
       }
-      expect(offenders, isEmpty, reason: '存在非整数字号：$offenders');
+      expect(offenders, isEmpty, reason: '字号未走 Token：$offenders');
+      expect(AppFontSizes.bodyLarge, appBaseFontSize);
+      expect(AppFontSizes.headlineMedium, 19);
     });
   });
 

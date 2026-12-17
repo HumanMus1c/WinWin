@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:teak_ui/teak_ui.dart' show MiuixIconButton;
 
@@ -52,7 +53,7 @@ const Duration _kSearchMorphDuration = Duration(milliseconds: 220);
 ///
 /// 常态 / 搜索态两档阴影的数值口径见 [AppTopBarSurface]（单一来源，消息中心合并栏共用）。
 const BoxShadow _kSearchBarShadowOff = BoxShadow(
-  color: Color(0x00000000),
+  color: AppColors.transparent,
   blurRadius: 0,
   spreadRadius: 0,
   offset: Offset.zero,

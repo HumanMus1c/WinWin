@@ -13,6 +13,7 @@ import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 顶层导航页面枚举。
 enum AppPage { home, dynamic, history, whisper, profile }
@@ -152,7 +153,7 @@ class NavDestinationIcon extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: AppFontSizes.labelSmall,
                   color: cs.onError,
                   fontWeight: FontWeight.bold,
                 ),

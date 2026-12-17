@@ -8,6 +8,7 @@ import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/models/search/result.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 两列网格热搜（对齐上游 PiliPlus `_HotKeywordGrid` 的新排版）。
 ///
@@ -131,7 +132,7 @@ class _HotKeywordCell extends StatelessWidget {
     final name = item.displayName;
     final icon = item.icon;
     final reason = item.recommendReason;
-    final nameStyle = TextStyle(fontSize: 14, height: 1.2, color: cs.onSurface);
+    final nameStyle = TextStyle(fontSize: AppFontSizes.bodyLarge, height: 1.2, color: cs.onSurface);
 
     // 占位格：与真身**同一套布局**，只把名称透明化并盖上骨架块 —— 行盒由真实
     // `Text` 撑起（含字体/DPR/textScaler 与整像素取整），故高度逐像素一致。
@@ -184,7 +185,7 @@ class _HotKeywordCell extends StatelessWidget {
             reason,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 14, height: 1.2, color: cs.onSurfaceVariant),
+            style: TextStyle(fontSize: AppFontSizes.bodyLarge, height: 1.2, color: cs.onSurfaceVariant),
           ),
         ),
       );
@@ -238,7 +239,7 @@ class _LiveTag extends StatelessWidget {
       ),
       child: Text(
         '直播',
-        style: TextStyle(fontSize: 10, height: 1.1, color: cs.primary),
+        style: TextStyle(fontSize: AppFontSizes.labelSmall, height: 1.1, color: cs.primary),
       ),
     );
   }

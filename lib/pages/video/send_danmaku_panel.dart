@@ -3,6 +3,7 @@ import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
@@ -20,6 +21,7 @@ import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 弹幕发送面板（移植自 BiliPai `DanmakuSendDialog` + `DanmakuComposerPolicy`）。
 ///
@@ -53,9 +55,15 @@ Future<void> showSendDanmakuPanel(
 /// 发送时转换为 colorful=true + color=60001（见 DanmakuHttp.shootDanmaku）。
 const int _vipGradualColor = -1;
 
+/// 不透明 alpha 掩码（24 位色值补齐为 32 位 ARGB）。
+const int _opaque = 0xFF000000;
+
 /// 会员渐变色的渲染渐变（对标 BiliPai VIP 色块 DD94DA→72B2EA）。
 const LinearGradient _vipGradient = LinearGradient(
-  colors: [Color(0xFFDD94DA), Color(0xFF72B2EA)],
+  colors: [
+    AppDataColors.danmakuVipGradientStart,
+    AppDataColors.danmakuVipGradientEnd,
+  ],
 );
 
 /// 颜色选项（移植自 BiliPai danmakuSendColorOptions）。
@@ -287,10 +295,10 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
                 hint: _danmakuPlaceholder(Accounts.main.isLogin),
                 hintStyle: TextStyle(
                   color: tokens.colors.onSurfaceVariant,
-                  fontSize: 15,
+                  fontSize: AppFontSizes.titleSmall,
                 ),
                 inputFormatters: [LengthLimitingTextInputFormatter(100)],
-                fillColor: const Color(0x00000000),
+                fillColor: AppColors.transparent,
                 insideMargin: EdgeInsets.zero,
               ),
             ),
@@ -301,7 +309,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
               child: Text(
                 '${_textController.text.length}/100',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFontSizes.bodySmall,
                   color: _textController.text.length > 90
                       ? tokens.colors.error
                       : tokens.colors.onSurfaceVariant,
@@ -348,7 +356,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
                         : const Text(
                             '发送',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: AppFontSizes.titleMedium,
                               fontWeight: FontWeight.w500,
                             ),
                           )),
@@ -530,7 +538,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: isVip ? _vipGradient : null,
-          color: isVip ? null : Color(0xFF000000 | option.value),
+          color: isVip ? null : Color(_opaque | option.value),
           border: isSelected
               ? Border.all(width: 2, color: biliPink)
               : null,
@@ -540,7 +548,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
                 child: Text(
                   'VIP',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: AppFontSizes.caption,
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
                   ),
@@ -617,7 +625,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
         child: Text(
           option.label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppFontSizes.bodySmall,
             color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
           ),
         ),

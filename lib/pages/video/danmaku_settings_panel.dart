@@ -15,6 +15,7 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 弹幕设置面板（移植自 PiliPlus `lib/pages/video/widgets/header_mixin.dart`
 /// 中的弹幕设置区）。
@@ -434,7 +435,7 @@ class _SliderRow extends StatelessWidget {
                 valueLabel,
                 style: TextStyle(
                   color: biliPink,
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                   fontWeight: FontWeight.bold,
                 ),
               ),

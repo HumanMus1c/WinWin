@@ -30,6 +30,7 @@ import 'package:winwin/pages/search/widgets/hot_keyword.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/image_utils.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 搜索内容面板 —— 搜索态的**唯一**内容实现（P4：概念只在一处定义）。
 ///
@@ -409,7 +410,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
                 const SizedBox(width: 6),
                 Text(
                   kDemoDisplayName,
-                  style: TextStyle(fontSize: 12, color: cs.onSurface),
+                  style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurface),
                 ),
               ],
             ),
@@ -489,7 +490,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
                       user.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: cs.onSurface),
+                      style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurface),
                     ),
                   ),
                 ],
@@ -592,7 +593,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
                 children: [
                   Text(
                     '完整榜单',
-                    style: TextStyle(fontSize: 13, color: cs.primary),
+                    style: TextStyle(fontSize: AppFontSizes.bodyMedium, color: cs.primary),
                   ),
                   AppIcon(
                     AppIcons.chevronForward(),
@@ -625,7 +626,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
                   const SizedBox(width: Style.xs),
                   Text(
                     '刷新',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
                   ),
                 ],
               ),

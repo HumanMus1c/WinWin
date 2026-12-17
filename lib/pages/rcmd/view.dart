@@ -23,6 +23,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
 import 'package:teak_ui/teak_ui.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// Recommended videos feed — ported from PiliPlus's RcmdPage.
 class RcmdPage extends StatefulWidget {
@@ -210,13 +211,13 @@ class _RcmdPageState extends State<RcmdPage>
                     '上次看到这里',
                     style: TextStyle(
                       color: colorScheme.onSurfaceVariant,
-                      fontSize: 12,
+                      fontSize: AppFontSizes.bodySmall,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '点击刷新',
-                    style: TextStyle(color: colorScheme.primary, fontSize: 12),
+                    style: TextStyle(color: colorScheme.primary, fontSize: AppFontSizes.bodySmall),
                   ),
                 ],
               ),

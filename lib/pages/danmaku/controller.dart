@@ -12,6 +12,7 @@ import 'package:winwin/http/danmaku.dart';
 import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/models/danmaku/danmaku_rule.dart';
 import 'package:winwin/pages/danmaku/danmaku_options.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/plugin/canvas_danmaku/canvas_danmaku.dart';
 import 'package:winwin/plugin/rules/rule_plugin_manager.dart';
 import 'package:winwin/utils/crc32.dart';
@@ -207,7 +208,7 @@ class WinWinDanmakuController {
       final isVipColor = e.colorful == DmColorfulType.VipGradualColor;
       // 彩色屏蔽：强制白色；否则取弹幕原色。
       final color = blockColorful
-          ? const Color(0xFFFFFFFF)
+          ? AppColors.white
           : DmUtils.decimalToColor(e.color);
       // 高级弹幕（mode 7）目前按滚动简化处理（高级弹幕需要特殊解析，
       // 后续可接入 SpecialDanmakuContentItem.fromList）。

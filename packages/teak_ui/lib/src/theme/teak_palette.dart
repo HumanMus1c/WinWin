@@ -23,32 +23,81 @@ abstract final class TeakPalette {
   static Color pageBackground({required bool dark}) =>
       dark ? const Color(0xFF000000) : const Color(0xFFF3F3F3);
 
+  // ── HyperOS 角色常量（AppPalette 唯一取值来源）──
+  // 迁移自 winwin `theme/colors.dart` 的 `miuixLight*/miuixDark*` 镜像；
+  // 与本文件 `hyperLightColors` / `hyperDarkColors` 的逐字段取值保持一致。
+
+  static const Color hyperLightPrimary = acPink;
+  static const Color hyperLightOnPrimary = Color(0xFFFFFFFF);
+  static const Color hyperLightPrimaryContainer = Color(0xFFFFD9E3);
+  static const Color hyperLightOnPrimaryContainer = Color(0xFF5A2735);
+  static const Color hyperLightSecondary = Color(0xFF6F6F6F);
+  static const Color hyperLightSecondaryContainer = Color(0xFFF0F0F0);
+  static const Color hyperLightTertiary = Color(0xFF6F6F6F);
+  static const Color hyperLightTertiaryContainer = Color(0xFFE8E8E8);
+  static const Color hyperLightSurface = Color(0xFFFFFFFF);
+  static const Color hyperLightSurfaceContainerLow = Color(0xFFF8F8F8);
+  static const Color hyperLightSurfaceContainer = Color(0xFFFFFFFF);
+  static const Color hyperLightSurfaceContainerHighest = Color(0xFFE8E8E8);
+  static const Color hyperLightBackground = Color(0xFFF3F3F3);
+  static const Color hyperLightOnSurface = Color(0xFF191919);
+  static const Color hyperLightOnSurfaceVariant = Color(0xFF6F6F6F);
+  static const Color hyperLightOutline = Color(0xFFD9D9D9);
+  static const Color hyperLightOutlineVariant = Color(0xFFE0E0E0);
+  static const Color hyperLightError = Color(0xFFE94634);
+  static const Color hyperLightInverseSurface = Color(0xFF242424);
+  static const Color hyperLightOnInverseSurface = Color(0xFFF2F2F2);
+
+  static const Color hyperDarkPrimary = acPink;
+  static const Color hyperDarkOnPrimary = Color(0xFFFFFFFF);
+  static const Color hyperDarkPrimaryContainer = Color(0xFF7D2945);
+  static const Color hyperDarkOnPrimaryContainer = Color(0xFFFFD9E2);
+  static const Color hyperDarkSecondary = Color(0xFFA6A6A6);
+  static const Color hyperDarkSecondaryContainer = Color(0xFF434343);
+  static const Color hyperDarkTertiary = Color(0xFFA6A6A6);
+  static const Color hyperDarkTertiaryContainer = Color(0xFF2D2D2D);
+  static const Color hyperDarkSurface = Color(0xFF000000);
+  static const Color hyperDarkSurfaceContainerLow = Color(0xFF121212);
+  static const Color hyperDarkSurfaceContainer = Color(0xFF242424);
+  static const Color hyperDarkSurfaceContainerHighest = Color(0xFF2D2D2D);
+  static const Color hyperDarkBackground = Color(0xFF000000);
+  static const Color hyperDarkOnSurface = Color(0xFFF2F2F2);
+  static const Color hyperDarkOnSurfaceVariant = Color(0xFFA6A6A6);
+  static const Color hyperDarkOutline = Color(0xFF404040);
+  static const Color hyperDarkOutlineVariant = Color(0xFF393939);
+  static const Color hyperDarkError = Color(0xFFF12522);
+  static const Color hyperDarkInverseSurface = Color(0xFFF2F2F2);
+  static const Color hyperDarkOnInverseSurface = Color(0xFF191919);
+
+  /// 遮罩色（对话框 / 弹层 barrier）。
+  static const Color scrim = Color(0xFF000000);
+
   /// HyperOS 浅色配色（与 bdFun `hyperLightColors` 逐字段一致）。
   static MiuixColors hyperLightColors(Color brand) => lightColorScheme().copy(
         primary: brand,
-        onPrimary: const Color(0xFFFFFFFF),
+        onPrimary: hyperLightOnPrimary,
         primaryVariant: brand,
-        onPrimaryVariant: const Color(0xFF5A2735),
+        onPrimaryVariant: hyperLightOnPrimaryContainer,
         secondaryVariant: brand,
-        onSecondaryVariant: const Color(0xFFFFFFFF),
-        background: const Color(0xFFF3F3F3),
-        onBackground: const Color(0xFF191919),
-        onBackgroundVariant: const Color(0xFF6F6F6F),
-        surface: const Color(0xFFF3F3F3),
-        onSurface: const Color(0xFF191919),
+        onSecondaryVariant: hyperLightOnPrimary,
+        background: hyperLightBackground,
+        onBackground: hyperLightOnSurface,
+        onBackgroundVariant: hyperLightOnSurfaceVariant,
+        surface: hyperLightBackground,
+        onSurface: hyperLightOnSurface,
         surfaceVariant: const Color(0xFFECECEC),
-        onSurfaceSecondary: const Color(0xFF191919).withValues(alpha: 0.8),
-        onSurfaceVariantSummary: const Color(0xFF6F6F6F),
-        disabledOnSurface: const Color(0xFF6F6F6F).withValues(alpha: 0.5),
-        surfaceContainer: const Color(0xFFFFFFFF),
-        onSurfaceContainer: const Color(0xFF191919),
-        onSurfaceContainerVariant: const Color(0xFF6F6F6F),
-        surfaceContainerHigh: const Color(0xFFE8E8E8),
-        onSurfaceContainerHigh: const Color(0xFF191919),
-        surfaceContainerHighest: const Color(0xFFE8E8E8),
-        onSurfaceContainerHighest: const Color(0xFF191919),
-        outline: const Color(0xFFD9D9D9),
-        dividerLine: const Color(0xFFE0E0E0),
+        onSurfaceSecondary: hyperLightOnSurface.withValues(alpha: 0.8),
+        onSurfaceVariantSummary: hyperLightOnSurfaceVariant,
+        disabledOnSurface: hyperLightOnSurfaceVariant.withValues(alpha: 0.5),
+        surfaceContainer: hyperLightSurfaceContainer,
+        onSurfaceContainer: hyperLightOnSurface,
+        onSurfaceContainerVariant: hyperLightOnSurfaceVariant,
+        surfaceContainerHigh: hyperLightSurfaceContainerHighest,
+        onSurfaceContainerHigh: hyperLightOnSurface,
+        surfaceContainerHighest: hyperLightSurfaceContainerHighest,
+        onSurfaceContainerHighest: hyperLightOnSurface,
+        outline: hyperLightOutline,
+        dividerLine: hyperLightOutlineVariant,
       );
 
   /// HyperOS 深色配色（与 bdFun `hyperDarkColors` 逐字段一致）。
@@ -60,23 +109,23 @@ abstract final class TeakPalette {
         onPrimaryVariant: const Color(0xFFFFD9E3),
         secondaryVariant: brandDeep,
         onSecondaryVariant: const Color(0xFFFFFFFF),
-        background: const Color(0xFF000000),
-        onBackground: const Color(0xFFF2F2F2),
-        onBackgroundVariant: const Color(0xFFA6A6A6),
-        surface: const Color(0xFF000000),
-        onSurface: const Color(0xFFF2F2F2),
+        background: hyperDarkBackground,
+        onBackground: hyperDarkOnSurface,
+        onBackgroundVariant: hyperDarkOnSurfaceVariant,
+        surface: hyperDarkBackground,
+        onSurface: hyperDarkOnSurface,
         surfaceVariant: const Color(0xFF333333),
-        onSurfaceSecondary: const Color(0xFFF2F2F2).withValues(alpha: 0.8),
-        onSurfaceVariantSummary: const Color(0xFFA6A6A6),
-        disabledOnSurface: const Color(0xFFA6A6A6).withValues(alpha: 0.5),
-        surfaceContainer: const Color(0xFF242424),
-        onSurfaceContainer: const Color(0xFFF2F2F2),
-        onSurfaceContainerVariant: const Color(0xFFA6A6A6),
-        surfaceContainerHigh: const Color(0xFF242424),
-        onSurfaceContainerHigh: const Color(0xFFF2F2F2),
-        surfaceContainerHighest: const Color(0xFF2D2D2D),
-        onSurfaceContainerHighest: const Color(0xFFF2F2F2),
-        outline: const Color(0xFF404040),
-        dividerLine: const Color(0xFF393939),
+        onSurfaceSecondary: hyperDarkOnSurface.withValues(alpha: 0.8),
+        onSurfaceVariantSummary: hyperDarkOnSurfaceVariant,
+        disabledOnSurface: hyperDarkOnSurfaceVariant.withValues(alpha: 0.5),
+        surfaceContainer: hyperDarkSurfaceContainer,
+        onSurfaceContainer: hyperDarkOnSurface,
+        onSurfaceContainerVariant: hyperDarkOnSurfaceVariant,
+        surfaceContainerHigh: hyperDarkSurfaceContainer,
+        onSurfaceContainerHigh: hyperDarkOnSurface,
+        surfaceContainerHighest: hyperDarkSurfaceContainerHighest,
+        onSurfaceContainerHighest: hyperDarkOnSurface,
+        outline: hyperDarkOutline,
+        dividerLine: hyperDarkOutlineVariant,
       );
 }

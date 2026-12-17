@@ -40,6 +40,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 动态详情页面。
 ///
@@ -639,7 +640,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                           Text(
                                             _formatTime(reply.ctime!),
                                             style: TextStyle(
-                                              fontSize: 11,
+                                              fontSize: AppFontSizes.labelMedium,
                                               color: cs.onSurfaceVariant
                                                   .withValues(alpha: 0.7),
                                             ),
@@ -656,7 +657,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                                           Text(
                                             NumUtils.formatNum(reply.like),
                                             style: TextStyle(
-                                              fontSize: 11,
+                                              fontSize: AppFontSizes.labelMedium,
                                               color: cs.onSurfaceVariant,
                                             ),
                                           ),
@@ -859,7 +860,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.white,
-                          fontSize: 14,
+                          fontSize: AppFontSizes.bodyLarge,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -883,7 +884,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                               Text(
                                 NumUtils.formatNum(archive.play),
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppFontSizes.labelMedium,
                                   color: AppColors.white70,
                                 ),
                               ),
@@ -1124,7 +1125,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                     Text(
                       isLiving ? '● 正在直播中' : '已结束',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFontSizes.bodySmall,
                         color: isLiving ? AppColors.redAccent : cs.onSurfaceVariant,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1173,7 +1174,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
                 style: TextStyle(
                   color: cs.primary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: AppFontSizes.bodyMedium,
                 ),
               ),
             ),

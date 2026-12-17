@@ -28,6 +28,7 @@ import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 私信会话列表入口（阶段 C）。
 ///
@@ -427,7 +428,7 @@ class _SessionTile extends StatelessWidget {
                 ),
                 child: Text(
                   unread > 99 ? '99+' : '$unread',
-                  style: const TextStyle(color: AppColors.white, fontSize: 10),
+                  style: const TextStyle(color: AppColors.white, fontSize: AppFontSizes.labelSmall),
                 ),
               ),
             ),
@@ -496,7 +497,7 @@ class _SessionTile extends StatelessWidget {
         color: c.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(2),
       ),
-      child: Text(text, style: TextStyle(fontSize: 10, color: c)),
+      child: Text(text, style: TextStyle(fontSize: AppFontSizes.labelSmall, color: c)),
     );
   }
 

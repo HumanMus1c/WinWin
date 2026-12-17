@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixColors;
+import 'package:teak_ui/teak_ui.dart' show MiuixColors, TeakPalette;
 
 import 'package:winwin/theme/app_chrome.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_typography.dart';
-import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 
 /// 应用文本样式面（取代 Material `textTheme` 读取）。
@@ -39,18 +38,18 @@ class AppTextStyles {
   final TextStyle? labelSmall;
   final TextStyle? headlineSmall;
 
-  /// 浅色墨色（= colors.dart 的 miuixLightOnSurface；取自过渡期派生值实测）。
+  /// 浅色墨色（= `TeakPalette.hyperLightOnSurface`；取自过渡期派生值实测）。
   static const TextStyle _inkLight = TextStyle(
-    color: miuixLightOnSurface,
+    color: TeakPalette.hyperLightOnSurface,
     decoration: TextDecoration.none,
-    decorationColor: miuixLightOnSurface,
+    decorationColor: TeakPalette.hyperLightOnSurface,
   );
 
-  /// 深色墨色（= colors.dart 的 miuixDarkOnSurface）。
+  /// 深色墨色（= `TeakPalette.hyperDarkOnSurface`）。
   static const TextStyle _inkDark = TextStyle(
-    color: miuixDarkOnSurface,
+    color: TeakPalette.hyperDarkOnSurface,
     decoration: TextDecoration.none,
-    decorationColor: miuixDarkOnSurface,
+    decorationColor: TeakPalette.hyperDarkOnSurface,
   );
 
   /// 未指定时的兜底（空样式；正常路径由 [AppTokens] 按明暗取 [light]/[dark]）。
@@ -94,8 +93,9 @@ class AppTextStyles {
 /// 字段名与 `ColorScheme` **一一对齐**，便于迁移期做纯机械替换：
 /// `Theme.of(context).colorScheme.X` → `AppThemeHost.of(context).colors.X`。
 ///
-/// 取值**全部来自项目调色板常量**（theme/colors.dart 的 `miuixLight*/miuixDark*`，
-/// 与过渡期 ThemeData 的 ColorScheme 同源）→ 迁移零视觉漂移。
+/// 取值**全部来自 `TeakPalette` 的 HyperOS 角色常量**
+/// （`hyperLight*` / `hyperDark*`，与过渡期 ThemeData 的 ColorScheme 同源）
+/// → 迁移零视觉漂移。
 @immutable
 class AppPalette {
   const AppPalette({
@@ -159,70 +159,70 @@ class AppPalette {
   final Color scrim;
 
   static const AppPalette light = AppPalette(
-    primary: miuixLightPrimary,
-    onPrimary: miuixLightOnPrimary,
-    primaryContainer: miuixLightPrimaryContainer,
-    onPrimaryContainer: miuixLightOnPrimaryContainer,
-    secondary: miuixLightSecondary,
-    secondaryContainer: miuixLightSecondaryContainer,
+    primary: TeakPalette.hyperLightPrimary,
+    onPrimary: TeakPalette.hyperLightOnPrimary,
+    primaryContainer: TeakPalette.hyperLightPrimaryContainer,
+    onPrimaryContainer: TeakPalette.hyperLightOnPrimaryContainer,
+    secondary: TeakPalette.hyperLightSecondary,
+    secondaryContainer: TeakPalette.hyperLightSecondaryContainer,
     // HyperOS 中性：选中容器上的可读前景
-    onSecondaryContainer: Color(0xFF191919),
-    tertiary: miuixLightTertiary,
-    tertiaryContainer: miuixLightTertiaryContainer,
+    onSecondaryContainer: TeakPalette.hyperLightOnSurface,
+    tertiary: TeakPalette.hyperLightTertiary,
+    tertiaryContainer: TeakPalette.hyperLightTertiaryContainer,
     // 阶段3F 语义统一：`surface` = **页面底色**（与 MiuixColors.surface 同义）；
     // 卡片/面板白面一律用 `surfaceContainer`。
-    surface: miuixLightBackground,
+    surface: TeakPalette.hyperLightBackground,
     // HyperOS 派生：页底与白卡之间的低层级容器
-    surfaceContainerLow: Color(0xFFF8F8F8),
-    surfaceContainer: miuixLightSurfaceContainer,
+    surfaceContainerLow: TeakPalette.hyperLightSurfaceContainerLow,
+    surfaceContainer: TeakPalette.hyperLightSurfaceContainer,
     // HyperOS surfaceContainerHigh
-    surfaceContainerHigh: Color(0xFFE8E8E8),
-    surfaceContainerHighest: miuixLightSurfaceContainerHighest,
-    onSurface: miuixLightOnSurface,
-    onSurfaceVariant: miuixLightOnSurfaceVariant,
-    outline: miuixLightOutline,
-    outlineVariant: miuixLightOutlineVariant,
-    background: miuixLightBackground,
-    onBackground: miuixLightOnSurface,
-    error: miuixLightError,
-    onError: miuixLightOnPrimary,
+    surfaceContainerHigh: TeakPalette.hyperLightSurfaceContainerHighest,
+    surfaceContainerHighest: TeakPalette.hyperLightSurfaceContainerHighest,
+    onSurface: TeakPalette.hyperLightOnSurface,
+    onSurfaceVariant: TeakPalette.hyperLightOnSurfaceVariant,
+    outline: TeakPalette.hyperLightOutline,
+    outlineVariant: TeakPalette.hyperLightOutlineVariant,
+    background: TeakPalette.hyperLightBackground,
+    onBackground: TeakPalette.hyperLightOnSurface,
+    error: TeakPalette.hyperLightError,
+    onError: TeakPalette.hyperLightOnPrimary,
     // HyperOS 反色卡（Toast）：亮色主题用深卡
-    inverseSurface: Color(0xFF242424),
-    onInverseSurface: Color(0xFFF2F2F2),
-    scrim: Color(0xFF000000),
+    inverseSurface: TeakPalette.hyperLightInverseSurface,
+    onInverseSurface: TeakPalette.hyperLightOnInverseSurface,
+    scrim: TeakPalette.scrim,
   );
 
   static const AppPalette dark = AppPalette(
-    primary: miuixDarkPrimary,
-    onPrimary: miuixDarkOnPrimary,
-    primaryContainer: miuixDarkPrimaryContainer,
-    onPrimaryContainer: miuixDarkOnPrimaryContainer,
-    secondary: miuixDarkSecondary,
-    secondaryContainer: miuixDarkSecondaryContainer,
+    primary: TeakPalette.hyperDarkPrimary,
+    onPrimary: TeakPalette.hyperDarkOnPrimary,
+    primaryContainer: TeakPalette.hyperDarkPrimaryContainer,
+    onPrimaryContainer: TeakPalette.hyperDarkOnPrimaryContainer,
+    secondary: TeakPalette.hyperDarkSecondary,
+    secondaryContainer: TeakPalette.hyperDarkSecondaryContainer,
     // HyperOS 中性：选中容器上的可读前景
-    onSecondaryContainer: Color(0xFFF2F2F2),
-    tertiary: miuixDarkTertiary,
-    tertiaryContainer: miuixDarkTertiaryContainer,
+    onSecondaryContainer: TeakPalette.hyperDarkOnSurface,
+    tertiary: TeakPalette.hyperDarkTertiary,
+    tertiaryContainer: TeakPalette.hyperDarkTertiaryContainer,
     // 阶段3F 语义统一：`surface` = 页面底色（深色为纯黑），卡片用 surfaceContainer。
-    surface: miuixDarkBackground,
+    surface: TeakPalette.hyperDarkBackground,
     // HyperOS 派生：纯黑页底与 #242424 卡片之间的低层级容器
-    surfaceContainerLow: Color(0xFF121212),
-    surfaceContainer: miuixDarkSurfaceContainer,
+    surfaceContainerLow: TeakPalette.hyperDarkSurfaceContainerLow,
+    surfaceContainer: TeakPalette.hyperDarkSurfaceContainer,
     // HyperOS surfaceContainerHigh
-    surfaceContainerHigh: Color(0xFF242424),
-    surfaceContainerHighest: miuixDarkSurfaceContainerHighest,
-    onSurface: miuixDarkOnSurface,
-    onSurfaceVariant: miuixDarkOnSurfaceVariant,
-    outline: miuixDarkOutline,
-    outlineVariant: miuixDarkOutlineVariant,
-    background: miuixDarkBackground,
-    onBackground: miuixDarkOnSurface,
-    error: miuixDarkError,
-    onError: miuixDarkOnPrimary,
+    surfaceContainerHigh: TeakPalette.hyperDarkSurfaceContainer,
+    surfaceContainerHighest: TeakPalette.hyperDarkSurfaceContainerHighest,
+    onSurface: TeakPalette.hyperDarkOnSurface,
+    onSurfaceVariant: TeakPalette.hyperDarkOnSurfaceVariant,
+    outline: TeakPalette.hyperDarkOutline,
+    outlineVariant: TeakPalette.hyperDarkOutlineVariant,
+    background: TeakPalette.hyperDarkBackground,
+    onBackground: TeakPalette.hyperDarkOnSurface,
+    error: TeakPalette.hyperDarkError,
+    onError: TeakPalette.hyperDarkOnPrimary,
     // HyperOS 反色卡（Toast）：深色主题用亮卡
-    inverseSurface: Color(0xFFF2F2F2),
-    onInverseSurface: Color(0xFF191919),
-    scrim: Color(0xFF000000),
+    inverseSurface: TeakPalette.hyperDarkInverseSurface,
+    onInverseSurface: TeakPalette.hyperDarkOnInverseSurface,
+    scrim: TeakPalette.scrim,
   );
 
   /// 纯黑主题的深色变体：HyperOS 深色已恒为纯黑背景，故与 [dark] 同源。

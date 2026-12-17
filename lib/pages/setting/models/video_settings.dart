@@ -12,6 +12,7 @@ import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 音视频设置项列表。
 ///
@@ -76,7 +77,7 @@ List<SettingsModel> get videoSettings => [
           type: PBadgeType.error,
           backgroundColor: AppColors.red,
           textColor: AppColors.white,
-          fontSize: 11,
+          fontSize: AppFontSizes.labelMedium,
           padding: EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         ),
         getSubtitle: () =>

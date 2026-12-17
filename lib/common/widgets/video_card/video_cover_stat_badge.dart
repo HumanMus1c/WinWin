@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -25,7 +26,7 @@ class VideoCoverStatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const TextStyle style = TextStyle(
-      fontSize: 10,
+      fontSize: AppFontSizes.labelSmall,
       color: AppColors.white,
       height: 1.2,
     );
@@ -75,13 +76,13 @@ class VideoCoverStatBar extends StatelessWidget {
   final bool showStat;
 
   /// 播放量：低饱和柔蓝（深色胶囊上仍可辨，不抢画面）。
-  static const Color playColor = Color(0xFF8FB4CC);
+  static const Color playColor = AppDataColors.coverStatPlay;
 
   /// 弹幕数：低饱和柔青绿。
-  static const Color danmakuColor = Color(0xFF9AC4A8);
+  static const Color danmakuColor = AppDataColors.coverStatDanmaku;
 
   /// 点赞数：低饱和柔玫红。
-  static const Color likeColor = Color(0xFFD9A8BA);
+  static const Color likeColor = AppDataColors.coverStatLike;
 
   /// 两枚胶囊之间的最小安全间距。
   static const double _minGap = 8.0;

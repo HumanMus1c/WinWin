@@ -32,6 +32,7 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 搜索面板 — 单个 Tab 对应的结果列表。
 ///
@@ -361,7 +362,7 @@ class _SearchPanelState extends State<SearchPanel>
                               'Lv${item.level}',
                               style: const TextStyle(
                                   color: AppColors.white,
-                                  fontSize: 10,
+                                  fontSize: AppFontSizes.labelSmall,
                                   fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -374,7 +375,7 @@ class _SearchPanelState extends State<SearchPanel>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                          fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                     ),
                     if (item.verifyInfo != null &&
                         item.verifyInfo!.isNotEmpty)
@@ -383,7 +384,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                            fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                       ),
                   ],
                 ),
@@ -399,7 +400,7 @@ class _SearchPanelState extends State<SearchPanel>
                   ),
                   child: const Text(
                     '直播中',
-                    style: TextStyle(color: AppColors.white, fontSize: 10),
+                    style: TextStyle(color: AppColors.white, fontSize: AppFontSizes.labelSmall),
                   ),
                 ),
             ],
@@ -481,7 +482,7 @@ class _SearchPanelState extends State<SearchPanel>
                           child: Text(
                             '${NumUtils.formatNum(item.online)}人气',
                             style: const TextStyle(
-                                color: AppColors.white, fontSize: 10),
+                                color: AppColors.white, fontSize: AppFontSizes.labelSmall),
                           ),
                         ),
                       ),
@@ -512,7 +513,7 @@ class _SearchPanelState extends State<SearchPanel>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 12, color: tokens.colors.onSurfaceVariant),
+                                fontSize: AppFontSizes.bodySmall, color: tokens.colors.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -524,7 +525,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                            fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                   ],
@@ -603,7 +604,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                            fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -615,7 +616,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                            fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                       ),
                     const Spacer(),
                     if (item.indexShow != null)
@@ -624,7 +625,7 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: AppFontSizes.labelMedium,
                             color: biliPink,
                             fontWeight: FontWeight.w500),
                       ),
@@ -714,14 +715,14 @@ class _SearchPanelState extends State<SearchPanel>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                            fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                       ),
                     ],
                     const Spacer(),
                     Text(
                       '${NumUtils.formatNum(item.view)}阅读 · ${NumUtils.formatNum(item.like)}喜欢',
                       style: TextStyle(
-                          fontSize: 11, color: tokens.colors.onSurfaceVariant),
+                          fontSize: AppFontSizes.labelMedium, color: tokens.colors.onSurfaceVariant),
                     ),
                   ],
                 ),

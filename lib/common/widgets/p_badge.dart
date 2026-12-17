@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 自适应角标组件（对齐 PiliPlus 与哔哩哔哩官方美术规范）。
 ///
@@ -246,7 +248,9 @@ class _ThemedBadge extends StatelessWidget {
 
     switch (type) {
       case PBadgeType.highlight:
-        bgColor = isDark ? const Color(0xFFD66011) : const Color(0xFFFF7F24);
+        bgColor = isDark
+            ? AppDataColors.pBadgeHighlightDark
+            : AppDataColors.pBadgeHighlightLight;
         fgColor = AppColors.white;
         break;
       case PBadgeType.followed:
@@ -337,7 +341,7 @@ class _ProgressBadge extends StatelessWidget {
       ),
       child: Text(
         '${(progress * 100).round()}%',
-        style: const TextStyle(fontSize: 9, color: AppColors.white, height: 1.2),
+        style: const TextStyle(fontSize: AppFontSizes.caption, color: AppColors.white, height: 1.2),
       ),
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 官方认证色调类型（个人 / 机构）。
 enum OfficialVerifyBadgeTone {
@@ -131,12 +133,12 @@ class OfficialVerifyBadge extends StatelessWidget {
 
     final (containerColor, contentColor) = switch (badge.tone) {
       OfficialVerifyBadgeTone.personal => (
-          const Color(0xFFFFF3CD),
-          const Color(0xFF7A4B00),
+          AppDataColors.officialPersonalBackground,
+          AppDataColors.officialPersonalForeground,
         ),
       OfficialVerifyBadgeTone.organization => (
-          const Color(0xFFDCEBFF),
-          const Color(0xFF174EA6),
+          AppDataColors.officialOrgBackground,
+          AppDataColors.officialOrgForeground,
         ),
     };
 
@@ -154,7 +156,7 @@ class OfficialVerifyBadge extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: AppFontSizes.labelSmall,
             height: 1.2,
             fontWeight: FontWeight.w600,
             color: contentColor,
@@ -180,8 +182,8 @@ class OfficialVerifyAvatarBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppThemeHost.of(context);
     final iconColor = switch (badge.tone) {
-      OfficialVerifyBadgeTone.personal => const Color(0xFFFFCC00),
-      OfficialVerifyBadgeTone.organization => const Color(0xFF40C4FF),
+      OfficialVerifyBadgeTone.personal => AppDataColors.officialStarPersonal,
+      OfficialVerifyBadgeTone.organization => AppDataColors.officialStarOrg,
     };
 
     return Semantics(

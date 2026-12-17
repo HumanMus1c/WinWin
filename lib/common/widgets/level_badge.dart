@@ -4,19 +4,21 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/common/widgets/level_icon.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_data_colors.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 export 'package:winwin/common/widgets/level_icon.dart';
 
 /// B 站等级对应颜色。
 abstract final class LevelColors {
-  static const Color lv0 = Color(0xFFC0C0C0);
-  static const Color lv1 = Color(0xFFC0C0C0);
-  static const Color lv2 = Color(0xFF8BD29B);
-  static const Color lv3 = Color(0xFF7BCDEF);
-  static const Color lv4 = Color(0xFFFEBB8B);
-  static const Color lv5 = Color(0xFFEE672A);
-  static const Color lv6 = Color(0xFFF04C49);
-  static const Color senior = Color(0xFFFF7A00);
+  static const Color lv0 = AppDataColors.level0;
+  static const Color lv1 = AppDataColors.level1;
+  static const Color lv2 = AppDataColors.level2;
+  static const Color lv3 = AppDataColors.level3;
+  static const Color lv4 = AppDataColors.level4;
+  static const Color lv5 = AppDataColors.level5;
+  static const Color lv6 = AppDataColors.level6;
+  static const Color senior = AppDataColors.levelSenior;
 
   static Color forLevel(int level, {bool isSenior = false}) {
     if (isSenior) return senior;
@@ -117,14 +119,14 @@ class LevelExpBar extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LevelBadge(level: level, isSenior: isSenior, height: 14, fontSize: 9),
+              LevelBadge(level: level, isSenior: isSenior, height: 14, fontSize: AppFontSizes.caption),
               const SizedBox(width: 6),
               Text(
                 isMax
                     ? '已达到最高等级 (EXP ${NumUtils.formatNum(currentExp)})'
                     : 'EXP ${currentExp ?? 0} / ${nextExp ?? 0}',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFontSizes.labelMedium,
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),

@@ -59,6 +59,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 番剧播放页面（对标 BiliPai `BangumiPlayerScreen` 与 PiliPlus PGC 播放体系）。
 ///
@@ -1362,7 +1363,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             children: [
               Text(
                 '选集 (${_episodes.length})',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                style: const TextStyle(fontSize: AppFontSizes.bodyMedium, fontWeight: FontWeight.bold),
               ),
               MiuixButton(onPressed: () {
                   Pref.setBangumiEpisodesDescending(!_episodesDescending);
@@ -1431,7 +1432,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                       child: Text(
                                         ep.badge!,
                                         style: const TextStyle(
-                                          fontSize: 8,
+                                          fontSize: AppFontSizes.overline,
                                           color: AppColors.white,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -1463,7 +1464,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFontSizes.bodyMedium,
                                   fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
                                   color: isCurrent ? cs.primary : cs.onSurface,
                                 ),
@@ -1472,7 +1473,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                                 const SizedBox(height: 2),
                                 Text(
                                   ep.formattedDuration,
-                                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                                  style: TextStyle(fontSize: AppFontSizes.labelMedium, color: cs.onSurfaceVariant),
                                 ),
                               ],
                             ],
@@ -1531,7 +1532,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFontSizes.bodyMedium,
               fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               color: selected
                   ? tokens.colors.onSurface
@@ -1551,7 +1552,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
           // 未拿到服务端总数时才退回已加载条数（总数未知的兜底，不伪装成总量）。
           '共 ${NumUtils.formatNum(_replyTotal ?? _replies.length)} 条',
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppFontSizes.bodySmall,
             color: tokens.colors.onSurfaceVariant,
           ),
         ),
@@ -1600,7 +1601,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     final tokens = AppThemeHost.of(context);
     final member = reply.member;
     final grayStyle = TextStyle(
-      fontSize: 12,
+      fontSize: AppFontSizes.bodySmall,
       color: tokens.colors.onSurfaceVariant,
     );
     final rpid = reply.rpid;
@@ -1645,7 +1646,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppFontSizes.bodyLarge,
                                 fontWeight: FontWeight.w600,
                                 color: (member?.level != null &&
                                         member!.level! >= 6)
@@ -1669,7 +1670,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                             child: Text(
                               'LV$lvl',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: AppFontSizes.caption,
                                 fontWeight: FontWeight.bold,
                                 color: tokens.colors.onSurfaceVariant,
                                 height: 1.1,
@@ -1684,7 +1685,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                     ReplyContentView(
                       content: reply.content,
                       textStyle: tokens.text.bodyMedium?.copyWith(
-                        fontSize: 15,
+                        fontSize: AppFontSizes.titleSmall,
                         height: 1.55,
                         color: tokens.colors.onSurface,
                       ),
@@ -1728,7 +1729,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                             child: const Text(
                               'UP主觉得很赞',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: AppFontSizes.labelSmall,
                                 color: biliPink,
                                 fontWeight: FontWeight.w500,
                                 height: 1.1,
@@ -1811,7 +1812,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                       padding: const EdgeInsets.only(top: Style.xs),
                       child: MiuixButton(onPressed: () => _loadSubReplies(reply), child: Row(mainAxisSize: MainAxisSize.min, children: [AppIcon(AppIcons.expandMore(), size: 16), const SizedBox(width: 6), Text(
                           '查看更多回复 ${reply.rcount != null ? "(${subReplies.length}/${reply.rcount})" : ""}',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: AppFontSizes.bodySmall),
                         )])),
                     ),
                 ],
@@ -1867,7 +1868,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppFontSizes.bodyMedium,
                             fontWeight: FontWeight.w600,
                             color: tokens.colors.primary,
                           ),
@@ -1888,7 +1889,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                         child: Text(
                           'LV$lvl',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: AppFontSizes.caption,
                             fontWeight: FontWeight.bold,
                             color: tokens.colors.onSurfaceVariant,
                             height: 1.1,
@@ -1901,7 +1902,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
               Text(
                 _formatDate(sub.ctime),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFontSizes.labelMedium,
                   color: tokens.colors.onSurfaceVariant,
                 ),
               ),
@@ -1913,7 +1914,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             child: ReplyContentView(
               content: sub.content,
               textStyle: tokens.text.bodyMedium?.copyWith(
-                fontSize: 14,
+                fontSize: AppFontSizes.bodyLarge,
                 height: 1.5,
                 color: tokens.colors.onSurface,
               ),
@@ -1959,7 +1960,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                     child: const Text(
                       'UP主觉得很赞',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: AppFontSizes.labelSmall,
                         color: biliPink,
                         fontWeight: FontWeight.w500,
                         height: 1.1,
@@ -2041,7 +2042,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
           child: Text(
             '没有更多评论',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFontSizes.bodySmall,
               color: tokens.colors.onSurfaceVariant,
             ),
           ),
@@ -2189,7 +2190,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   Widget _buildInfoSection(AppPalette cs) {
     final tokens = AppThemeHost.of(context);
     final stat = widget.detail.stat;
-    final grayStyle = TextStyle(fontSize: 12, color: cs.onSurfaceVariant);
+    final grayStyle = TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant);
     final epStat = VideoStat(
       like: stat?.likes,
       coin: _coinNum,
@@ -2207,7 +2208,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: tokens.text.titleMedium?.copyWith(
-              fontSize: 17,
+              fontSize: AppFontSizes.titleLarge,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ),
@@ -2274,7 +2275,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: tokens.text.titleSmall?.copyWith(
-                                fontSize: 15,
+                                fontSize: AppFontSizes.titleSmall,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -2292,7 +2293,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                             Text(
                               widget.detail.rating!.score.toStringAsFixed(1),
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: AppFontSizes.bodySmall,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.amber,
                               ),
@@ -2357,7 +2358,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
               maxLines: _descExpanded ? null : 3,
               overflow: _descExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppFontSizes.bodyMedium,
                 height: 1.5,
                 color: grayColor,
               ),
@@ -2375,20 +2376,20 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
           if (_descExpanded && (hasActors || hasStaff)) ...[
             const SizedBox(height: Style.lg, child: Center(child: MiuixHorizontalDivider())),
             if (hasActors) ...[
-              const Text('声优 / 演员', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text('声优 / 演员', style: TextStyle(fontSize: AppFontSizes.bodyMedium, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               AppSelectableText(
                 widget.detail.actors,
-                style: TextStyle(fontSize: 12, color: grayColor, height: 1.4),
+                style: TextStyle(fontSize: AppFontSizes.bodySmall, color: grayColor, height: 1.4),
               ),
               const SizedBox(height: Style.sm),
             ],
             if (hasStaff) ...[
-              const Text('制作人员', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text('制作人员', style: TextStyle(fontSize: AppFontSizes.bodyMedium, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               AppSelectableText(
                 widget.detail.staff,
-                style: TextStyle(fontSize: 12, color: grayColor, height: 1.4),
+                style: TextStyle(fontSize: AppFontSizes.bodySmall, color: grayColor, height: 1.4),
               ),
             ],
           ],
@@ -2414,7 +2415,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
             ),
             child: Text(
               tag,
-              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              style: TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant),
             ),
           );
         }).toList(),

@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/widgets.dart';
 import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:winwin/theme/app_colors.dart';
 
 /// 项目自有滚动条（零 material、零 flutter_miuix 依赖，自绘 painter）。
 ///
@@ -798,7 +799,7 @@ class _ScrollBarPainter extends CustomPainter {
     if (!canScroll) return;
 
     final base =
-        deepen ? Color.lerp(onSurface, const Color(0xFF000000), 0.25)! : onSurface;
+        deepen ? Color.lerp(onSurface, AppColors.black, 0.25)! : onSurface;
     final thumbColor = base.withValues(alpha: alpha);
     final pad = AppScrollBar.edgePadding;
     final radius = Radius.circular(thickness / 2);

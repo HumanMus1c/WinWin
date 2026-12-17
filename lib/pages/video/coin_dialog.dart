@@ -11,6 +11,7 @@ import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_anchored_popup.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 投币浮层（对标 B 站官方网页投币弹层）。
 ///
@@ -177,7 +178,7 @@ class _CoinPopup extends StatelessWidget {
             Text(
               '$count 枚',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFontSizes.bodySmall,
                 color: selected ? biliPink : cs.onSurface,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               ),

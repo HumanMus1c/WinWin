@@ -40,6 +40,7 @@ import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixCheckboxPreference, M
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/theme/app_typography.dart';
 
 /// 收藏夹页面（移植自 PiliPlus `lib/pages/fav/`，重构为自适应宫格排版）。
 void showFavPage(BuildContext context) {
@@ -557,7 +558,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
                       '播放全部',
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 15,
+                        fontSize: AppFontSizes.titleSmall,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -685,7 +686,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
                         child: Text(
                           '创建者：${upper.name}',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFontSizes.bodySmall,
                             color: cs.primary,
                           ),
                         ),
