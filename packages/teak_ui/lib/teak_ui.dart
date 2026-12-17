@@ -4,6 +4,7 @@
 /// 与 flutter_miuix 并存，待前端重构完成后再移除过渡依赖。
 library;
 
+export 'src/components/components.dart';
 export 'src/theme/teak_palette.dart';
 export 'src/theme/teak_style.dart';
 export 'src/theme/teak_theme.dart';

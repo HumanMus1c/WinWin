@@ -1,4 +1,5 @@
-import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixHorizontalDivider, MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart'
+    show TeakTheme, TeakTokens, TeakHorizontalDivider, TeakIconButton;
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -134,7 +135,7 @@ class AboutPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      MiuixIconButton(
+                      TeakIconButton(
 
                         onPressed: () => Navigator.pop(dialogCtx),
 
@@ -143,7 +144,7 @@ class AboutPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const MiuixHorizontalDivider(),
+                const TeakHorizontalDivider(),
                 const Flexible(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
