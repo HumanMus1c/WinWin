@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/level_icon.dart';
 import 'package:winwin/utils/num_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/app_shapes.dart';
@@ -90,7 +89,7 @@ class LevelExpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
     final levelColor = LevelColors.forLevel(level, isSenior: isSenior);

@@ -8,7 +8,6 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/common/widgets/miuix_context_menu.dart';
@@ -254,7 +253,7 @@ class _DemoInlineEditNumberState extends State<DemoInlineEditNumber> {
   Widget build(BuildContext context) {
     if (!Pref.demoMode) return widget.builder(context, widget.value);
     if (_editing) {
-      final style = AppThemeHost.of(context).ink;
+      final style = TeakTheme.of(context).ink;
       return SizedBox(
         width: 72,
         child: _InlineEditField(
@@ -295,7 +294,7 @@ class _DemoEditShellState extends State<_DemoEditShell> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppTooltip(
       message: '演示模式：点击编辑',
       child: MouseRegion(
@@ -410,7 +409,7 @@ class _DemoChoiceDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppSimpleDialog(
       title: Text(title),
       children: [
@@ -500,7 +499,7 @@ class _InlineEditFieldState extends State<_InlineEditField> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final focused = widget.focusNode.hasFocus;
     return DecoratedBox(
       decoration: BoxDecoration(

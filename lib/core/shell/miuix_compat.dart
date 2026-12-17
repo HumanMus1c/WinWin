@@ -2,7 +2,7 @@ import 'package:flutter/material.dart' as legacy;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// SDK 材料桥接容器（自建版，取代 material_ui 的
 /// `MaterialUiCompatibilityBridge`）。
@@ -13,7 +13,7 @@ import 'app_theme_host.dart';
 /// 2. SDK `ThemeData`（文本/光标/选择色默认值）；
 /// 3. SDK `MaterialLocalizations`（release 下缺失会空断言崩溃 → 渲染成大灰块）。
 ///
-/// 本类用 [AppTokens] 的配色构造最小 SDK ThemeData，并以 `Localizations.override`
+/// 本类用 [TeakTokens] 的配色构造最小 SDK ThemeData，并以 `Localizations.override`
 /// 注入 Global* 本地化（与旧桥的 delegates 一致），作用域仅包住需要的子树。
 ///
 /// L0 阶段：本文件仍允许 import SDK material（flutter_miuix 的实现细节），
@@ -35,7 +35,7 @@ class MiuixCompat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final brightness = tokens.brightness;
     final delegates = this.delegates ?? _defaultDelegates;
     // `Localizations.override` 依赖祖先 Localizations 合并 delegates：

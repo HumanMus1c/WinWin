@@ -1,10 +1,9 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixIconButton;
 
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_motion.dart';
@@ -247,7 +246,7 @@ class GlobalBackButton extends StatelessWidget {
       child: ListenableBuilder(
         listenable: controller,
         builder: (BuildContext context, Widget? _) {
-          final tokens = AppThemeHost.of(context);
+          final tokens = TeakTheme.of(context);
           final BackButtonSpec spec = controller.spec;
           final bool visible = controller.visible;
           final bool isClose = controller.isFullscreenDialogRoute;
@@ -357,7 +356,7 @@ class FrostedCircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final Color effectiveColor = color ?? tokens.colors.onSurfaceVariant;
     final double radius = GlobalBackButton.boxSize / 2;
     return DecoratedBox(

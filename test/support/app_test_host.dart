@@ -4,12 +4,12 @@ import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/input/app_escape_scope.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_shell.dart' show AppScrollBehavior;
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 
 /// B1b · 统一测试宿主（test 面去 `package:material_ui`）。
 ///
-/// 复刻 `main.dart` / `AppShell` 的**环境装配**（`AppThemeHost` +
+/// 复刻 `main.dart` / `AppShell` 的**环境装配**（`TeakTheme` +
 /// `MiuixThemeScope` + `MiuixToastHost` + `AppEscapeScope` + `DefaultTextStyle`
 /// + 全局滚动行为），使 widget 测试不再以 `MaterialApp` / `Scaffold` 为宿主、
 /// 也不再直接依赖 material_ui。
@@ -50,13 +50,13 @@ Widget _buildHost({
   List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[],
 }) {
   final Brightness brightness = dark ? Brightness.dark : Brightness.light;
-  final AppTokens tokens = AppThemeHost.tokensFor(brightness);
+  final TeakTokens tokens = TeakTheme.tokensFor(brightness);
   final GlobalKey<NavigatorState> key =
       navigatorKey ?? GlobalKey<NavigatorState>();
   final AppEscapeNavigatorObserver observer =
       escapeObserver ?? AppEscapeNavigatorObserver();
 
-  return AppThemeHost(
+  return TeakTheme(
     tokens: tokens,
     child: ScrollConfiguration(
       behavior: const AppScrollBehavior(),

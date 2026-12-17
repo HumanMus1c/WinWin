@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixBasicComponent, MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/ui/components/app_tab_view.dart';
@@ -14,7 +14,6 @@ import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/crc32.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_components.dart';
@@ -178,7 +177,7 @@ class _DanmakuBlockDialogState extends State<_DanmakuBlockDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return AppDialogShell(
       insetPadding: const EdgeInsets.symmetric(
         horizontal: Style.lg,
@@ -276,7 +275,7 @@ class _RuleListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final hint = switch (type) {
       0 => '输入关键词',
       1 => '输入正则（如 \\d+）',

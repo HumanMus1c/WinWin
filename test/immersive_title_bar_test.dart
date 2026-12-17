@@ -9,7 +9,7 @@ import 'package:winwin/core/input/app_escape_scope.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_shell.dart';
 import 'package:winwin/core/shell/global_back_button.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_transition.dart';
 import 'package:winwin/ui/components/immersive_title_bar.dart';
 
@@ -108,10 +108,10 @@ void main() {
   });
 }
 
-/// 标题条底色（B2 起标题条改读 Token 通道：`AppTokens.colors.background`，
-/// 取值即 [AppPalette.light] 的应用背景色）。
+/// 标题条底色（B2 起标题条改读 Token 通道：`TeakTokens.colors.background`，
+/// 取值即 [TeakColorScheme.light] 的应用背景色）。
 final String _stripHex = () {
-  final argb = AppPalette.light.background.toARGB32().toRadixString(16);
+  final argb = TeakColorScheme.light.background.toARGB32().toRadixString(16);
   return argb.length >= 8 ? argb.substring(2) : argb.padLeft(6, '0');
 }();
 

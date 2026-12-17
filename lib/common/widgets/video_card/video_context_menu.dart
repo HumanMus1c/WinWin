@@ -2,7 +2,7 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixTextButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixHorizontalDivider, MiuixIconButton, MiuixTextButton, MiuixButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_chip.dart';
@@ -23,7 +23,6 @@ import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/utils/id_utils.dart';
 import 'package:winwin/utils/utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
@@ -281,7 +280,7 @@ class VideoPopupMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return SizedBox(
@@ -328,7 +327,7 @@ void showVideoCoverDialog({
   showAppDialog(
     context: context,
     builder: (dialogCtx) {
-      final tokens = AppThemeHost.of(dialogCtx);
+      final tokens = TeakTheme.of(dialogCtx);
       final dialogWidth = (MediaQuery.sizeOf(dialogCtx).width * 0.5).clamp(360.0, 560.0);
 
       return AppDialogShell(
@@ -446,7 +445,7 @@ void _showDislikeReasonsDialog({
   showAppDialog(
     context: context,
     builder: (dialogCtx) {
-      final tokens = AppThemeHost.of(dialogCtx);
+      final tokens = TeakTheme.of(dialogCtx);
       final cs = tokens.colors;
 
       Widget makeChip(Reason reason, {required bool isFeedback}) {

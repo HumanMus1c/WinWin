@@ -12,7 +12,6 @@ import 'package:winwin/pages/video/player_controller.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -114,7 +113,7 @@ class _DanmakuSettingsDialogState extends State<_DanmakuSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
 
     return MiuixDialogShell(
       constraints: const BoxConstraints(maxWidth: 480, maxHeight: 640),
@@ -146,7 +145,7 @@ class _DanmakuSettingsDialogState extends State<_DanmakuSettingsDialog> {
     );
   }
 
-  Widget _buildList(AppTokens tokens) {
+  Widget _buildList(TeakTokens tokens) {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: Style.sm),
       children: [
@@ -349,7 +348,7 @@ class _DanmakuSettingsDialogState extends State<_DanmakuSettingsDialog> {
   }
 
   /// 屏蔽类型多选（滚动/顶部/底部/高级/彩色）。
-  Widget _buildBlockTypeChips(AppTokens tokens) {
+  Widget _buildBlockTypeChips(TeakTokens tokens) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Column(
@@ -429,7 +428,7 @@ class _SliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).ink),
+              Text(label, style: TeakTheme.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,
@@ -450,7 +449,7 @@ class _SliderRow extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.refresh(),
                       size: 15,
-                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                      color: TeakTheme.of(context).colors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -495,7 +494,7 @@ class _SwitchRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Row(
         children: [
-          Text(label, style: AppThemeHost.of(context).ink),
+          Text(label, style: TeakTheme.of(context).ink),
           const Spacer(),
           // 阶段5d-L1：M3 分支已移除。
           MiuixSwitch(value: value, onChanged: onChanged),

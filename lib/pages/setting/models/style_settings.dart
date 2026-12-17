@@ -18,7 +18,6 @@ import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/theme/system_font_scanner.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
@@ -266,7 +265,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
                   children: [
                     Text(
                       '应用字体',
-                      style: AppThemeHost.of(context).ink,
+                      style: TeakTheme.of(context).ink,
                     ),
                     const Spacer(),
                     MiuixIconButton(
@@ -411,8 +410,8 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: AppThemeHost.of(context).ink.copyWith(
-                  color: AppThemeHost.of(context).colors.onSurfaceVariant,
+            style: TeakTheme.of(context).ink.copyWith(
+                  color: TeakTheme.of(context).colors.onSurfaceVariant,
                 ),
           ),
         ],

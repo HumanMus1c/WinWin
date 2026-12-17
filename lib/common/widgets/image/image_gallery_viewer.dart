@@ -9,13 +9,12 @@ import 'package:flutter/gestures.dart'
         PointerDeviceKind,
         PointerScrollEvent,
         PointerSignalEvent;
-import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixBasicComponent, MiuixIconButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/log/app_logger.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_transparent_host.dart';
 import 'package:winwin/http/init.dart';
 import 'package:winwin/utils/image_utils.dart';
@@ -328,7 +327,7 @@ class _ImageGalleryViewerState extends State<ImageGalleryViewer>
       context: context,
       backgroundColor: AppColors.transparent,
       builder: (ctx) {
-        final cs = AppThemeHost.of(ctx).colors;
+        final cs = TeakTheme.of(ctx).colors;
         return Container(
           decoration: BoxDecoration(
             color: cs.background,

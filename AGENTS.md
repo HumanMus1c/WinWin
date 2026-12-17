@@ -57,9 +57,9 @@
 ## HyperOS 迁移进度与当前基线（2026-12-14 封板）
 - 主线：前端 UI/UX 从 Miuix 通用观感迁往 bdFun 式 HyperOS 4；`flutter_miuix` 经 `teak_ui` barrel 过渡共存（lib 零直连）。
 - 阶段 0–4 全部 ✅：依赖共存 → Token 收口 → 双形态壳层 → 高频页 5 面 + 语义统一 → 收尾与发布；3A–4D 验收门禁全绿，发布清单已封板。
-- 闸门现状：`lib` 直连 `flutter_miuix` 0 文件、`material_ui` 0 文件、`outline` 前景色 0 处、裸 `Icon(Icons.*)` 0 处、旧 `Style.radius*` 0 处、字号裸数字 0（图标字形 `ParagraphStyle` 豁免 1）、`theme` 外裸 `Color(0x...)` 0 处；全量无头测试通过；Windows debug/release 双编译通过。
+- 闸门现状：`lib` 直连 `flutter_miuix` 0 文件、`material_ui` 0 文件、`outline` 前景色 0 处、裸 `Icon(Icons.*)` 0 处、旧 `Style.radius*` 0 处、字号裸数字 0（图标字形 `ParagraphStyle` 豁免 1）、`theme` 外裸 `Color(0x...)` 0 处、app 侧主题宿主 0 文件（已迁 `teak_ui`）；全量无头测试通过；Windows debug/release 双编译通过。
 - 每阶段验收一条命令：`pwsh -File tool/acceptance.ps1 -Stage <x>`（静态 → 无头 → 实机 → 会话日志）。
-- 刻意保留 / 后续立项：`AppThemeHost` 剩余 108 文件的颜色 Token 收敛（静态/文本 Token 已于 2026-12-17 剥离，`AppTokens` 仅剩 brightness/colors）、自绘 miuix 组件与 `teak_ui` 二选一、`flutter_miuix` 物理移除（含 `miuix_compat` 退出）；逐条理由见 `docs/HyperOS迁移遗留项清理与处置表-2026-12-14.md`。
+- 刻意保留 / 后续立项：自绘 miuix 重复组件与 `teak_ui` 二选一、`flutter_miuix` 物理移除（含 `miuix_compat` 退出）；`TeakTheme` / `TeakColorScheme` / `TeakTokens` 已由 `teak_ui` 全量接管。逐条理由见 `docs/HyperOS迁移遗留项清理与处置表-2026-12-14.md`。
 - 进度与细节以 `docs/HyperOS迁移进度追踪-2026-12-13.md` 为准；MD3 退役归档见 `docs/MD3库级退役进度追踪-2026-10-07.md`。
 
 

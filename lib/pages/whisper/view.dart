@@ -19,7 +19,7 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/theme/app_typography.dart';
 
@@ -151,7 +151,7 @@ class _WhisperPageState extends State<WhisperPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final selectedFilter =
         kSessionFilterCategories.indexWhere((c) => c.type == _sessionType);
     // 面板高度由内容自撑，用预算常量估高/估矮都会露馅：首帧后实测回填
@@ -227,7 +227,7 @@ class _WhisperPageState extends State<WhisperPage>
   ///
   /// 结构对齐首页「搜索框 + 分类器」：两类内容都在**同一容器内**、只有一层轮廓
   /// 与一层投影；分类条不再自带悬浮容器（见 [SessionFilterBar]）。
-  Widget _buildFrostedHeader(AppTokens tokens) {
+  Widget _buildFrostedHeader(TeakTokens tokens) {
     return AppTopBarSurface(
       // 合并栏「整体悬浮」投影：与首页常态同档（单一来源，含深色分档）。
       shadow: [AppTopBarSurface.floatingShadow(isDark: tokens.isDark)],
@@ -254,7 +254,7 @@ class _WhisperPageState extends State<WhisperPage>
     );
   }
 
-  Widget _buildEntries(AppTokens tokens) {
+  Widget _buildEntries(TeakTokens tokens) {
     return ListenableBuilder(
       listenable: MsgUnreadService(),
       builder: (context, _) {
@@ -353,7 +353,7 @@ class _EntryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     // hover 反馈：以条目强调色 8% 底衬显示可点击外形（复测反馈）。
     return HoverContainer(
       onTap: onTap,

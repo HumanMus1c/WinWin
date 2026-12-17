@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixIconButton, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -16,7 +16,6 @@ import 'package:winwin/pages/video/player_controller.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
@@ -241,7 +240,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
   /// 弹窗模式（对标 BiliPai DanmakuSendDialog）：标题栏 + 输入卡片 +
   /// 计数 + 「颜色、位置、大小」折叠设置区 + 全宽发送按钮。
   Widget _buildSheet() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Container(
       constraints: const BoxConstraints(maxWidth: 560),
       decoration: BoxDecoration(
@@ -374,7 +373,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
   /// 内联模式：统一到共享 CommentInputBar（容器/字段口径一致；保留弹幕样式设置钮）。
   /// 设置面板（颜色/位置/大小）通过点击设置按钮展开。
   Widget _buildInline() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: _sending,
       builder: (context, sending, _) => CommentInputBar(
@@ -394,7 +393,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
 
   /// 内联模式设置按钮：点击展开弹幕样式设置面板。
   /// 尺寸收敛到 34 与输入框/发送键同高（B7-b 实机反馈：内联条整体协调）。
-  Widget _buildInlineSettingsButton(AppTokens tokens) {
+  Widget _buildInlineSettingsButton(TeakTokens tokens) {
     return Builder(
       builder: (ctx) => MiuixIconButton(
         minWidth: 34,
@@ -426,7 +425,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
 
     _settingsOverlay = OverlayEntry(
       builder: (context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
         // 面板在按钮正上方，右对齐按钮右边缘
         final panelWidth = 340.0;
         final panelLeft = (buttonPosition.dx + buttonSize.width - panelWidth)
@@ -495,7 +494,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
 
   /// 颜色区：圆形色块 32px，选中 2px primary 描边；VIP 渐变色块带
   /// 「VIP」白字（对标 BiliPai 颜色选择器）。
-  Widget _buildColorSection(AppTokens tokens) {
+  Widget _buildColorSection(TeakTokens tokens) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -559,7 +558,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
 
   /// 位置/字号 FilterChip 区（对标 BiliPai：选中 primaryContainer）。
   Widget _buildChipSection(
-    AppTokens tokens,
+    TeakTokens tokens,
     String title,
     List<({int value, String label})> options,
     ValueNotifier<int> notifier,
@@ -581,7 +580,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
               children: [
                 for (final option in options)
                   _buildOptionChip(
-                      AppThemeHost.of(context), option, selected == option.value,
+                      TeakTheme.of(context), option, selected == option.value,
                       () => notifier.value = option.value),
               ],
             );
@@ -592,7 +591,7 @@ class _SendDanmakuPanelState extends State<SendDanmakuPanel>
   }
 
   Widget _buildOptionChip(
-    AppTokens tokens,
+    TeakTokens tokens,
     ({int value, String label}) option,
     bool selected,
     VoidCallback onTap,

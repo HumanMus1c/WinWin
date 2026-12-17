@@ -3,7 +3,6 @@ import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -147,7 +146,7 @@ class _CoinPopup extends StatelessWidget {
 
   /// 单个金币磁贴：金币图形 + 枚数（选中态用强调色描边与底色）。
   Widget _coinTile(BuildContext context, int count) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final selected = coinCount == count;
     return MiuixPressable(
       feedbackType: MiuixPressFeedbackType.sink,

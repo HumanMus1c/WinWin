@@ -9,11 +9,11 @@
 //
 // 运行：flutter test integration_test/acceptance/stage3b_settings_test.dart -d windows
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixCard;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:winwin/theme/app_shapes.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/main.dart' show appNavigatorKey;
 import 'package:winwin/pages/setting/appearance_notifier.dart';
 import 'package:winwin/pages/setting/setting_page.dart';
@@ -58,11 +58,10 @@ void main() {
     final groupCount = groups.evaluate().length;
 
     // ② 分组卡圆角与 Token 同源。
-    final tokens = AppThemeHost.tokensFor(Brightness.light);
     final card = tester.widget<MiuixCard>(
       find.descendant(of: groups.first, matching: find.byType(MiuixCard)).first,
     );
-    expect(card.cornerRadius, tokens.shapes.large.x,
+    expect(card.cornerRadius, AppShapes.miuix.large.x,
         reason: '分组卡圆角未取 shapes.large');
 
     // ③ 分类切换：点「播放器」→ 右侧内容重建。

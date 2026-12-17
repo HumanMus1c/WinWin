@@ -2,7 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 
@@ -95,7 +95,7 @@ class MiuixFrostedSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final isDark = tokens.isDark;
     final advanced = AppMaterialNotifier.advanced.value;
     final baseColor = color ??

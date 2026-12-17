@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixMotion;
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixMotion;
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_motion.dart';
 
@@ -150,7 +149,7 @@ class AppSheetRoute<T> extends PopupRoute<T> {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           child: ColoredBox(
             color: backgroundColor ??
-                AppThemeHost.of(context).colors.surfaceContainerLow,
+                TeakTheme.of(context).colors.surfaceContainerLow,
             child: AppTransparentHost(child: builder(context)),
           ),
         ),

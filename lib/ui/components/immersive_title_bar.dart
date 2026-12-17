@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'package:winwin/theme/app_colors.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/core/window/desktop_fullscreen.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
@@ -132,7 +132,7 @@ class _ImmersiveTitleBarShellState extends State<ImmersiveTitleBarShell>
         valueListenable: titleBarBackdrop,
         builder: (context, backdrop, _) {
           final stripColor =
-              backdrop ?? AppThemeHost.of(context).colors.background;
+              backdrop ?? TeakTheme.of(context).colors.background;
           return ColoredBox(
             color: stripColor,
             child: Column(

@@ -7,7 +7,6 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
 import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/core/demo/demo_player_presets.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
@@ -225,7 +224,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final fraction = _total.inSeconds == 0
         ? 0.0
         : (_pos.inSeconds / _total.inSeconds).clamp(0.0, 1.0);
@@ -771,7 +770,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
   Widget _buildVolumePopup() {
     final anchor = _anchorOf(_volumeKey);
     if (anchor == null) return const SizedBox.shrink();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const gainColor = AppColors.orange700;
     final gain = _volume > 100;
     final activeColor = gain ? gainColor : tokens.colors.primary;
@@ -833,7 +832,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
   Widget _buildDanmakuSettingsPopup() {
     final anchor = _anchorOf(_danmakuKey);
     if (anchor == null) return const SizedBox.shrink();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixAnchoredPopup(
       visible: _danmakuPanelOpen,
       anchor: anchor,
@@ -896,7 +895,7 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
   Widget _buildSubtitleSettingsPopup() {
     final anchor = _anchorOf(_subtitleKey);
     if (anchor == null) return const SizedBox.shrink();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixAnchoredPopup(
       visible: _subtitlePanelOpen,
       anchor: anchor,
@@ -1310,7 +1309,7 @@ class _DemoSliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).ink),
+              Text(label, style: TeakTheme.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,
@@ -1356,7 +1355,7 @@ class _DemoSwitchRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Row(
         children: [
-          Text(label, style: AppThemeHost.of(context).ink),
+          Text(label, style: TeakTheme.of(context).ink),
           const Spacer(),
           MiuixSwitch(value: value, onChanged: onChanged),
         ],

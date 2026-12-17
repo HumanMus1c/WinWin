@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/list_load_footer.dart';
@@ -17,7 +17,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/grid.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -208,7 +207,7 @@ class _MemberRelationPageState extends State<MemberRelationPage> {
   }
 
   Widget _buildEmptyView() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -261,7 +260,7 @@ class _RelationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 

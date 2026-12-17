@@ -3,7 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/widgets.dart';
 
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/style.dart';
@@ -64,7 +64,7 @@ class AppTopBarSurface extends StatelessWidget {
   /// 深色取 `surfaceContainer`（比页面背景亮一级，避免深色下玻璃与背景
   /// 同色而失去层次）；浅色取 `surface`。不透明度见
   /// [floatingSurfaceAlpha]，由 `MiuixFrostedSurface.surfaceAlpha` 承担。
-  static Color floatingBarColor(AppPalette cs, {required bool isDark}) =>
+  static Color floatingBarColor(TeakColorScheme cs, {required bool isDark}) =>
       isDark ? cs.surfaceContainer : cs.surface;
 
   /// 容器内容（须自带尺寸；顶栏内容由调用方决定）。
@@ -96,7 +96,7 @@ class AppTopBarSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final barColor = AppTopBarSurface.barColor(cs.surface);
     final radius = AppChrome.miuix.containerRadius;

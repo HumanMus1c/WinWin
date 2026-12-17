@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 通用滑块设置对话框（字体大小 / 界面缩放 / 缓冲大小 / 缓冲时长共用）。
 ///
@@ -55,7 +54,7 @@ class _AppSliderDialogState extends State<AppSliderDialog> {
   @override
   Widget build(BuildContext context) {
     // 阶段5d-L1：M3 分支已移除。
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixDialogShell(
         constraints: const BoxConstraints(minWidth: 320, maxWidth: 360),
         child: Padding(

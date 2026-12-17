@@ -15,7 +15,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/grid.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
 import 'package:teak_ui/teak_ui.dart';
 
@@ -120,7 +119,7 @@ class _HotPageState extends State<HotPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final colorScheme = AppThemeHost.of(context).colors;
+    final colorScheme = TeakTheme.of(context).colors;
     return AppScrollBar(
       controller: controller.scrollController,
       child: AppRefreshIndicator(
@@ -162,7 +161,7 @@ class _HotPageState extends State<HotPage>
   );
 
   Widget _buildBody(
-    AppPalette colorScheme,
+    TeakColorScheme colorScheme,
     LoadingState<List<dynamic>?> loadingState,
   ) {
     // 演示模式：完全使用本地生成的卡片（滚动追加一行，不拉取云端）。
@@ -241,7 +240,7 @@ class _HotPageState extends State<HotPage>
     );
   }
 
-  Widget _buildError(AppPalette colorScheme, [String? errMsg]) {
+  Widget _buildError(TeakColorScheme colorScheme, [String? errMsg]) {
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Column(

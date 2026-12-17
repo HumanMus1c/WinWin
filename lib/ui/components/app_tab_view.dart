@@ -5,12 +5,10 @@ import 'package:flutter/gestures.dart'
     show GestureBinding, PointerSignalEvent, PointerScrollEvent;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixTabRow, MiuixTabRowColors, MiuixTabRowDefaults, MiuixTheme;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakColorScheme, MiuixTabRow, MiuixTabRowColors, MiuixTabRowDefaults, MiuixTheme;
 
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/style.dart';
 
@@ -385,7 +383,7 @@ class _TabFloatingSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -568,7 +566,7 @@ class _AppTabRailState extends State<_AppTabRail> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppThemeHost.of(context).colors;
+    final palette = TeakTheme.of(context).colors;
     return SizedBox(
       height: widget.height,
       child: Listener(
@@ -596,7 +594,7 @@ class _AppTabRailState extends State<_AppTabRail> {
     );
   }
 
-  Widget _buildItem(AppPalette palette, int index) {
+  Widget _buildItem(TeakColorScheme palette, int index) {
     final selected = index == widget.selectedIndex;
     final hovered = _hoverIndex == index || _pressIndex == index;
     final pressed = _pressIndex == index;
@@ -836,7 +834,7 @@ class _AppWideTabRowState extends State<_AppWideTabRow> {
   }
 
   Widget _buildSurface(BuildContext context, double width, EdgeInsets padding) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final count = widget.tabs.length;
     final selected = count == 0 ? 0 : widget.selectedIndex.clamp(0, count - 1);
     // 高亮层常驻（透明度切换）以获得淡入淡出；按压优先于 hover。

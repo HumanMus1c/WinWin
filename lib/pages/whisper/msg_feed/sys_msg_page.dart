@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixBasicComponent, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/refresh_indicator.dart';
@@ -12,7 +12,6 @@ import 'package:winwin/pages/whisper/msg_feed/msg_feed_page.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -166,7 +165,7 @@ class _SysMsgTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final title = item['title']?.toString() ?? '';
     final content = item['content']?.toString() ?? '';
     final timeAt = item['time_at']?.toString() ?? '';

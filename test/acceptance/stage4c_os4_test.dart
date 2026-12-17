@@ -87,7 +87,7 @@ void main() {
         offenders,
         isEmpty,
         reason: '硬编码颜色请登记到 AppDataColors / AppMediaColors / '
-            'AppColors / AppPalette：$offenders',
+            'AppColors / TeakColorScheme：$offenders',
       );
     });
   });

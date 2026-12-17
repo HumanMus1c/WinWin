@@ -39,7 +39,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/glass_contrast_widgets.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 import 'package:winwin/utils/duration_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -2401,7 +2400,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
     // 触发按钮尚未布局（极端首帧）时不渲染，避免弹层落到屏幕角落；
     // 收起动画期间锚点仍在，故关闭过程仍能正常渲染。
     if (anchor == null) return const SizedBox.shrink();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     // 增益态的强调色：深橙 orange700。原亮黄 amberAccent(#FFD740) 压在浅色
     // 毛玻璃面板上过亮刺眼、明度又接近底衬导致对比不足（实机"看不清"）。
     const gainColor = AppColors.orange700;
@@ -2695,7 +2694,7 @@ class _ScreenshotPreviewDialogState extends State<_ScreenshotPreviewDialog> {
             children: [
               Row(
                 children: [
-                  Text('截图预览', style: AppThemeHost.of(context).ink),
+                  Text('截图预览', style: TeakTheme.of(context).ink),
                   const Spacer(),
                   MiuixIconButton(
 
@@ -2716,7 +2715,7 @@ class _ScreenshotPreviewDialogState extends State<_ScreenshotPreviewDialog> {
                     '已保存：$_savedPath',
                     style: TextStyle(
                       fontSize: AppFontSizes.bodySmall,
-                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                      color: TeakTheme.of(context).colors.onSurfaceVariant,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

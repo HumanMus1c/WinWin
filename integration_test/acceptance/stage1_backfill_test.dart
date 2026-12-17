@@ -10,7 +10,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:teak_ui/teak_ui.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 import 'package:winwin/ui/main_layout.dart';
@@ -31,7 +30,7 @@ void main() {
     expect(shellReady, isTrue, reason: '主壳层 90s 内未渲染');
 
     // ① 应用侧 Token（HyperOS 浅色）。
-    final light = AppThemeHost.tokensFor(Brightness.light).colors;
+    final light = TeakTheme.tokensFor(Brightness.light).colors;
     expect(light.background, const Color(0xFFF3F3F3));
     expect(light.surfaceContainer, const Color(0xFFFFFFFF));
     expect(light.surfaceContainerHighest, const Color(0xFFE8E8E8));
@@ -41,7 +40,7 @@ void main() {
     expect(light.outlineVariant, const Color(0xFFE0E0E0));
 
     // ① 应用侧 Token（HyperOS 深色：纯黑页底 / #242424 卡片 / #2D2D2D 最高容器）。
-    final dark = AppThemeHost.tokensFor(Brightness.dark).colors;
+    final dark = TeakTheme.tokensFor(Brightness.dark).colors;
     expect(dark.background, const Color(0xFF000000));
     expect(dark.surfaceContainer, const Color(0xFF242424));
     expect(dark.surfaceContainerHighest, const Color(0xFF2D2D2D));

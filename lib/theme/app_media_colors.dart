@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 /// 播放器 / 弹幕 / 媒体覆盖层专用色。
 ///
 /// 这些颜色压在视频纹理或媒体控件上，不参与 HyperOS 主题角色切换：
-/// 保留在独立 Token 中，避免和 `AppPalette` / `AppDataColors` 混用。
+/// 保留在独立 Token 中，避免和 `TeakColorScheme` / `AppDataColors` 混用。
 abstract final class AppMediaColors {
   /// 播放器底部轻柔渐进压暗（~60% 黑）。
   static const Color playerOverlayStrong = Color(0x99000000);

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_shapes.dart';
 
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
@@ -17,7 +17,7 @@ class PluginDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     return AppScaffold(
       title: plugin.name,

@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixButtonDefaults, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixButtonDefaults, MiuixTextButton;
 
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/models/video/rec_video_item.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/select_dialog.dart';
@@ -441,7 +439,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(
         left: Style.lg,

@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -36,7 +36,6 @@ import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
@@ -574,7 +573,7 @@ class _DemoDynCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return ClipPath(clipper: ShapeBorderClipper(shape: MiuixSquircleBorder(cornerRadius: MiuixCardDefaults.cornerRadius)), child: MiuixCard(
       child: MiuixPressable(
         feedbackType: MiuixPressFeedbackType.sink,
@@ -659,7 +658,7 @@ class _DemoDynActionBarState extends State<_DemoDynActionBar> {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppThemeHost.of(context).colors.onSurfaceVariant;
+    final muted = TeakTheme.of(context).colors.onSurfaceVariant;
     Widget item(Widget icon, String key, {bool active = false}) {
       final color = active ? biliPink : muted;
       return Row(
@@ -716,7 +715,7 @@ class _DynCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppThemeHost.of(context).colors.onInverseSurface;
+    final color = TeakTheme.of(context).colors.onInverseSurface;
     return MiuixCard(
       child: Padding(
         padding: const EdgeInsets.all(Style.md),
@@ -776,7 +775,7 @@ class _DynVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final archive = item.archive;
@@ -926,7 +925,7 @@ class _DynPgcCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final pgc = item.pgc;
@@ -1137,7 +1136,7 @@ class _DynCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final author = item.author;
 
@@ -1296,7 +1295,7 @@ class _DynCard extends StatelessWidget {
 
   /// 转发动态内容渲染（嵌套原动态卡片，递归深度 ≤ 1）。
   Widget _buildForwardContent(BuildContext context, DynItemModel orig) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final origAuthor = orig.author;
 
@@ -1384,7 +1383,7 @@ class _DynCard extends StatelessWidget {
 
   /// 追番剧集动态卡片预览。
   Widget _buildPgcPreview(BuildContext context, DynPgc pgc) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = pgc.cover;
 
@@ -1566,7 +1565,7 @@ class _DynCard extends StatelessWidget {
 
   /// Opus 新版图文/文章卡片渲染。
   Widget _buildOpusCard(BuildContext context, DynOpus opus) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1602,7 +1601,7 @@ class _DynCard extends StatelessWidget {
 
   /// 专栏卡片渲染。
   Widget _buildArticleCard(BuildContext context, DynArticle article) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = article.covers.isNotEmpty ? article.covers.first : null;
 
@@ -1697,7 +1696,7 @@ class _DynCard extends StatelessWidget {
 
   /// 直播卡片渲染（UP主开播或直播推荐）。
   Widget _buildLiveCard(BuildContext context, DynLive live) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final isLiving = live.liveStatus == 1 || live.badge == '直播中';
 
@@ -1859,7 +1858,7 @@ class _DynCard extends StatelessWidget {
 
   /// 失效/空动态卡片渲染。
   Widget _buildNoneCard(BuildContext context, DynNone none) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     return Container(
       width: double.infinity,
@@ -1887,7 +1886,7 @@ class _DynCard extends StatelessWidget {
   Widget _buildGoodsCard(BuildContext context, DynAdditional additional) {
     if (additional.goodsItems.isEmpty) return const SizedBox.shrink();
     final item = additional.goodsItems.first;
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return MiuixPressable(

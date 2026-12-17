@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 
-import 'app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// `Material(type: MaterialType.transparency)` 的零 material 等价替身。B7-c7 第二批。
 ///
@@ -10,7 +10,7 @@ import 'app_theme_host.dart';
 /// 对子树，透明 `Material` 只做三件事，逐项等价如下：
 ///
 /// 1. `AnimatedDefaultTextStyle(style: widget.textStyle ?? Theme.of(context).textTheme.bodyMedium!)`
-///    → **改写子树默认文本样式**。本替身以 `AppTokens.ink` 复刻（B2-t1 零漂移派生：
+///    → **改写子树默认文本样式**。本替身以 `TeakTokens.ink` 复刻（B2-t1 零漂移派生：
 ///      仅 `color` + `decoration`，字号由调用点 / 外层 `DefaultTextStyle` 提供）。
 ///      原实现为动画版，本替身用固定 `DefaultTextStyle`——主题切换时的样式插值是过渡期产物，
 ///      退役后不再保留（稳态视觉一致）。
@@ -43,7 +43,7 @@ class AppTransparentHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return DefaultTextStyle(
       style: tokens.ink
           .copyWith(fontFamily: appFontFamilyOf(context)),

@@ -20,7 +20,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/grid.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/home/home_chrome_metrics.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -128,7 +127,7 @@ class _RcmdPageState extends State<RcmdPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final colorScheme = AppThemeHost.of(context).colors;
+    final colorScheme = TeakTheme.of(context).colors;
     return AppScrollBar(
       controller: controller.scrollController,
       child: AppRefreshIndicator(
@@ -170,7 +169,7 @@ class _RcmdPageState extends State<RcmdPage>
   );
 
   Widget _buildBody(
-    AppPalette colorScheme,
+    TeakColorScheme colorScheme,
     LoadingState<List<dynamic>?> loadingState,
   ) {
     // 演示模式：完全使用本地生成的卡片（滚动追加一行，不拉取云端）。
@@ -186,7 +185,7 @@ class _RcmdPageState extends State<RcmdPage>
   }
 
   /// 推荐卡片网格；刷新保留旧内容时，在旧内容起点插入「上次看到这里」分隔卡。
-  Widget _buildFeedGrid(AppPalette colorScheme, List<dynamic> response) {
+  Widget _buildFeedGrid(TeakColorScheme colorScheme, List<dynamic> response) {
     _schedulePrefill(response.length);
     final int? tipAt = controller.lastRefreshAt;
     final bool showTip = tipAt != null && tipAt > 0 && tipAt < response.length;
@@ -293,7 +292,7 @@ class _RcmdPageState extends State<RcmdPage>
   }
 
   /// Empty / error state with a reload button.
-  Widget _buildError(AppPalette colorScheme, [String? errMsg]) {
+  Widget _buildError(TeakColorScheme colorScheme, [String? errMsg]) {
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Column(

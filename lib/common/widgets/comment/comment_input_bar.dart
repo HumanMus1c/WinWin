@@ -6,7 +6,6 @@ import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/common/widgets/comment/emote_picker.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
 
@@ -165,7 +164,7 @@ class CommentInputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         Style.safeSpace,

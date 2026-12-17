@@ -12,7 +12,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/ui/profile/widgets/profile_horizontal_section.dart';
@@ -71,8 +71,8 @@ void main() {
     });
 
     test('surface == background（页面底色同义）', () {
-      expect(AppPalette.light.surface, AppPalette.light.background);
-      expect(AppPalette.dark.surface, AppPalette.dark.background);
+      expect(TeakColorScheme.light.surface, TeakColorScheme.light.background);
+      expect(TeakColorScheme.dark.surface, TeakColorScheme.dark.background);
     });
 
     test('theme 外零裸 Color(0x...)', () {
@@ -134,10 +134,10 @@ void main() {
   });
 
   group('4D·Token 收敛', () {
-    test('静态 Token 不经 AppThemeHost', () {
+    test('静态 Token 不经 TeakTheme', () {
       final offenders = <String>[];
       final pattern = RegExp(
-        r'(?:tokens|AppThemeHost\.of\(context\))\.(?:shapes|chrome|typography)\b',
+        r'(?:tokens|TeakTheme\.of\(context\))\.(?:shapes|chrome|typography)\b',
       );
       for (final file in _dartFiles()) {
         final lines = file.readAsLinesSync();
@@ -152,15 +152,24 @@ void main() {
       );
     });
 
-    test('AppTokens 仅保留主题相关字段', () {
-      final source =
-          File('lib/core/shell/app_theme_host.dart').readAsStringSync();
+    test('TeakTokens 仅保留主题相关字段', () {
+      final source = File(
+        'packages/teak_ui/lib/src/theme/teak_theme.dart',
+      ).readAsStringSync();
+      expect(source.contains('class TeakColorScheme'), isTrue);
+      expect(source.contains('class TeakTokens'), isTrue);
+      expect(source.contains('class TeakTheme'), isTrue);
       expect(source.contains('MiuixColors miuix'), isFalse,
-          reason: 'AppTokens 不应再承载 flutter_miuix 桥配色');
+          reason: 'TeakTokens 不应承载 flutter_miuix 桥配色');
       expect(source.contains('AppShapes shapes'), isFalse);
       expect(source.contains('AppTypography typography'), isFalse);
       expect(source.contains('AppChrome chrome'), isFalse);
       expect(source.contains('AppTextStyles'), isFalse);
+      expect(
+        File('lib/core/shell/app_theme_host.dart').existsSync(),
+        isFalse,
+        reason: 'App 侧主题宿主应已迁入 teak_ui',
+      );
       expect(AppShapes.miuix.small.x, 12);
     });
 

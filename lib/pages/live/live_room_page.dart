@@ -40,7 +40,6 @@ import 'package:winwin/utils/bilibili_emotes.dart';
 import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/utils/num_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -814,7 +813,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       );
 
   Widget _buildRoom(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final displayTitle = Pref.demoMode
         ? '直播间'
@@ -1718,8 +1717,8 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   Widget _buildHostInfo(
     String hostName,
     String? hostAvatar,
-    AppPalette cs,
-    AppTokens tokens,
+    TeakColorScheme cs,
+    TeakTokens tokens,
   ) {
     final areaName = _roomInfo?.areaName;
     final online = _roomInfo?.online;
@@ -1857,7 +1856,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   /// 实时互动面板（含云端与实时弹幕列表 + 底部发送弹幕输入交互条）
-  Widget _buildChatPanel(AppPalette cs, AppTokens tokens) {
+  Widget _buildChatPanel(TeakColorScheme cs, TeakTokens tokens) {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface.withValues(alpha: 0.50),
@@ -1942,8 +1941,8 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   /// 单条弹幕渲染（含头像、粉丝牌、UL等级、用户名及官方表情图文混排）
   Widget _buildDanmakuItem(
     LiveDanmakuMessage item,
-    AppPalette cs,
-    AppTokens tokens,
+    TeakColorScheme cs,
+    TeakTokens tokens,
   ) {
     final avatar = item.userAvatar;
     final medalName = item.medalName;

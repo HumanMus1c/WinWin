@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/plugin/api/plugin_capability.dart';
 import 'package:winwin/plugin/api/plugin_manager.dart';
@@ -50,7 +50,7 @@ class HomeFeedAnonymizerPlugin extends BuiltinPlugin {
 
   @override
   Widget buildSettings(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

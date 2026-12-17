@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -9,7 +9,6 @@ import 'package:winwin/models/video/video_detail.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/utils/num_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
 
@@ -148,7 +147,7 @@ class _VideoActionRowState extends State<VideoActionRow>
               size: 24,
               color: widget.hasLike
                   ? biliPink
-                  : AppThemeHost.of(context).colors.onSurfaceVariant,
+                  : TeakTheme.of(context).colors.onSurfaceVariant,
             ),
               text: NumUtils.formatNum(stat?.like),
               textWidget: _demoCountWidget('video.like.count', widget.hasLike),
@@ -169,7 +168,7 @@ class _VideoActionRowState extends State<VideoActionRow>
                 size: 24,
                 color: widget.coinNum > 0
                     ? biliPink
-                    : AppThemeHost.of(context).colors.onSurfaceVariant,
+                    : TeakTheme.of(context).colors.onSurfaceVariant,
               ),
               text: NumUtils.formatNum(stat?.coin),
               textWidget:
@@ -190,7 +189,7 @@ class _VideoActionRowState extends State<VideoActionRow>
                 size: 24,
                 color: widget.hasFav
                     ? biliPink
-                    : AppThemeHost.of(context).colors.onSurfaceVariant,
+                    : TeakTheme.of(context).colors.onSurfaceVariant,
               ),
               text: NumUtils.formatNum(stat?.favorite),
               textWidget: _demoCountWidget('video.fav.count', widget.hasFav),
@@ -208,7 +207,7 @@ class _VideoActionRowState extends State<VideoActionRow>
               size: 24,
               color: widget.hasDislike
                   ? biliPink
-                  : AppThemeHost.of(context).colors.onSurfaceVariant,
+                  : TeakTheme.of(context).colors.onSurfaceVariant,
             ),
             text: widget.hasDislike ? '已点踩' : '点踩',
             isActive: widget.hasDislike,
@@ -223,7 +222,7 @@ class _VideoActionRowState extends State<VideoActionRow>
             icon: AppIcon(
               AppIcons.share(),
               size: 24,
-              color: AppThemeHost.of(context).colors.onSurfaceVariant,
+              color: TeakTheme.of(context).colors.onSurfaceVariant,
             ),
             text: (stat?.share ?? 0) > 0
                 ? NumUtils.formatNum(stat?.share)
@@ -244,7 +243,7 @@ class _VideoActionRowState extends State<VideoActionRow>
               size: 24,
               color: inWatchLater
                   ? biliPink
-                  : AppThemeHost.of(context).colors.onSurfaceVariant,
+                  : TeakTheme.of(context).colors.onSurfaceVariant,
             ),
             text: inWatchLater ? '已添加' : '稍后看',
             isActive: inWatchLater,
@@ -260,7 +259,7 @@ class _VideoActionRowState extends State<VideoActionRow>
   Widget? _demoCountWidget(String key, bool active) {
     if (!Pref.demoMode) return null;
     final color =
-        active ? biliPink : AppThemeHost.of(context).colors.onSurfaceVariant;
+        active ? biliPink : TeakTheme.of(context).colors.onSurfaceVariant;
     final style = TextStyle(
       fontSize: AppFontSizes.labelMedium,
       color: color,
@@ -305,7 +304,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final inactive = tokens.colors.onSurfaceVariant;
     final color = isActive ? biliPink : inactive;
     Widget iconWidget = icon;

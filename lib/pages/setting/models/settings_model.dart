@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/set_switch_item.dart';
 
@@ -34,7 +34,7 @@ class NormalModel extends SettingsModel {
   final String? title;
   final ValueGetter<String>? getTitle;
   final ValueGetter<String>? getSubtitle;
-  final Widget Function(AppTokens tokens)? getTrailing;
+  final Widget Function(TeakTokens tokens)? getTrailing;
   final void Function(BuildContext context, VoidCallback setState)? onTap;
 
   /// 是否可用；false 时整行置灰且不可点击（功能尚未实现）。

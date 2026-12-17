@@ -8,7 +8,6 @@ import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/player/sponsorblock_usecase.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/pages/video/player_controller.dart';
 import 'package:winwin/plugin/api/plugin_manager.dart';
 import 'package:winwin/plugin/builtin/sponsor_block/sponsor_block_plugin.dart';
@@ -208,7 +207,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixDialogShell(
       constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680),
       child: Padding(
@@ -387,7 +386,7 @@ class _SponsorBlockPanelState extends State<_SponsorBlockPanel> {
     );
   }
 
-  Widget _sectionTitle(AppTokens tokens, String text, {Widget? trailing}) {
+  Widget _sectionTitle(TeakTokens tokens, String text, {Widget? trailing}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Style.sm),
       child: Row(
@@ -498,7 +497,7 @@ class _SegmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Column(
@@ -554,7 +553,7 @@ class _SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Row(
       children: [
         Expanded(

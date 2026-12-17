@@ -1,11 +1,6 @@
 import 'dart:async';
 
-import 'package:teak_ui/teak_ui.dart'
-    show
-        MiuixHorizontalDivider,
-        MiuixIconButton,
-        MiuixPressFeedbackType,
-        MiuixPressable, MiuixTextButton, MiuixButton, MiuixSmallTopAppBar;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixHorizontalDivider, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton, MiuixButton, MiuixSmallTopAppBar;
 import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -62,7 +57,6 @@ import 'package:winwin/ui/components/app_empty_state.dart';
 import 'package:winwin/ui/components/immersive_title_bar.dart';
 import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/utils/num_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -135,7 +129,7 @@ class _DemoReplyTileState extends State<_DemoReplyTile> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final outline = tokens.colors.onSurfaceVariant;
     final key = 'demo.reply.${widget.bvid}.${widget.seed}';
     final subCount = DemoOverrides.count('$key.sub', min: 0, max: 5);
@@ -1711,7 +1705,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
 
   /// 错误态的简介占位卡片：展示 bvid 与错误原因，说明评论区不可用。
   Widget _buildDetailErrorCard(int? code, String? errMsg) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1794,7 +1788,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 分P 切换条（多分P稿件专用）：弹幕发送栏下方一行横向胶囊，
   /// 当前播放分P 高亮并以播放图标标识；点选即换源播放。
   Widget _buildPageSelector(List<VideoPage> pages) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final currentCid = playerController?.cid;
     return Padding(
       padding: const EdgeInsets.only(top: Style.sm),
@@ -1904,7 +1898,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
 
   /// 分P 胶囊组末尾的固定展开按钮（不跟随横向滚动）：打开「选集」弹层。
   Widget _buildPageExpandButton(List<VideoPage> pages) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppTooltip(
       message: '展开选集',
       child: MiuixPressable(
@@ -1951,7 +1945,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
     showAppSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppThemeHost.of(context).colors.surfaceContainer,
+      backgroundColor: TeakTheme.of(context).colors.surfaceContainer,
       builder: (_) => _PageSelectorSheet(
         pages: pages,
         currentCid: playerController?.cid,
@@ -1962,7 +1956,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
 
   /// 标题 + 数据行 + UP 行。
   Widget _buildInfoSection(VideoDetailData data) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final stat = data.stat;
     final owner = data.owner;
     final grayStyle = TextStyle(
@@ -2081,7 +2075,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
 
   /// 简介卡片：完整展开显示（已禁用点击展开/收起，也不再提供展开按钮）。
   Widget _buildDescSection(VideoDetailData data) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final desc = (data.desc ?? '').trim();
     return _card(
       margin: const EdgeInsets.only(top: Style.md),
@@ -2099,7 +2093,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 稿件标签行（对标 BiliPai VideoTagsRow：最多取 10 个，
   /// 14dp 圆角 chip + surfaceVariant 底色，点击按标签名搜索）。
   Widget _buildTagsSection() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: Style.md),
       child: Wrap(
@@ -2157,7 +2151,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         children: [
           Text(
             count != null ? '评论 ${NumUtils.formatNum(count)}' : '评论',
-            style: AppThemeHost.of(
+            style: TeakTheme.of(
               context,
             ).ink.copyWith(fontWeight: FontWeight.w600),
           ),
@@ -2170,7 +2164,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   }
 
   Widget _buildReplyTile(ReplyItemModel reply) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final member = reply.member;
     final upMid = _detailState.dataOrNull?.owner?.mid;
     final isUp = upMid != null && (reply.mid == upMid || member?.mid == upMid);
@@ -2431,7 +2425,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
     int? upMid,
     bool isLast = false,
   }) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final isSubUp =
         upMid != null && (sub.mid == upMid || sub.member?.mid == upMid);
     final subMember = sub.member;
@@ -2694,14 +2688,14 @@ class _VideoDetailPageState extends State<VideoDetailPage>
           child: Text(
             '还没有评论',
             style: TextStyle(
-              color: AppThemeHost.of(context).colors.onSurfaceVariant,
+              color: TeakTheme.of(context).colors.onSurfaceVariant,
             ),
           ),
         ),
       );
     }
     if (_replyEnd) {
-      final tokens = AppThemeHost.of(context);
+      final tokens = TeakTheme.of(context);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: Style.lg),
         child: Center(
@@ -2839,7 +2833,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 评论排序行（对标 BiliPai CommentSortHeader）：
   /// 最热(3) / 最新(2) 文本切换，选中项加粗强调。
   Widget _buildCommentSortRow() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     Widget sortBtn(String label, int mode) {
       final selected = _replyMode == mode;
       return MiuixPressable(
@@ -2968,7 +2962,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   /// 相关推荐 sliver 段落（窄屏单列布局追加在左栏滚动视图尾部，
   /// 数据复用 [_relatedState]，不重新请求）。
   List<Widget> _buildRelatedSlivers() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return [
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -3060,14 +3054,14 @@ class _VideoDetailPageState extends State<VideoDetailPage>
                     AppIcon(
                       AppIcons.profile(),
                       size: appRowIconSize(context, 13),
-                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                      color: TeakTheme.of(context).colors.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       kDemoDisplayName,
                       style: TextStyle(
                         fontSize: AppFontSizes.bodyMedium,
-                        color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                        color: TeakTheme.of(context).colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -3240,7 +3234,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
         children: [
           Text(
             '评论',
-            style: AppThemeHost.of(
+            style: TeakTheme.of(
               context,
             ).ink.copyWith(fontWeight: FontWeight.w600),
           ),
@@ -3296,7 +3290,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
   }
 
   Widget _buildError(String? errMsg, VoidCallback onRetry) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -3334,7 +3328,7 @@ class _VideoDetailPageState extends State<VideoDetailPage>
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppThemeHost.of(context).colors.surfaceContainer,
+        color: TeakTheme.of(context).colors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
       ),
       child: child,
@@ -3374,7 +3368,7 @@ class _AuthorFollowButtonState extends State<_AuthorFollowButton> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
 
     final String label;
     final IconData icon;
@@ -3530,7 +3524,7 @@ class _PageSelectorSheetState extends State<_PageSelectorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final filtered = _filtered;
     return Container(

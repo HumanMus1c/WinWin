@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/ui/components/app_components.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_icons.dart';
 
 /// 开关设置项：自动从 [GStorage.setting] 读取初始值，切换时写回。
@@ -82,7 +81,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final subTitleStyle = tokens.ink.copyWith(
       color: tokens.colors.onSurfaceVariant,
     );

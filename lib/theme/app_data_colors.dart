@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// 数据语义色：颜色由业务数据/内容类型决定，不随明暗主题角色变化。
 ///
-/// 与 `AppPalette`（主题角色色）和 `AppColors`（绝对色）分开：
+/// 与 `TeakColorScheme`（主题角色色）和 `AppColors`（绝对色）分开：
 /// 这些颜色不参与主题切换，也不应被 `outline` / `surface` 等语义替换。
 /// 新增数据色必须先在此登记并注明来源，禁止在页面里直接写 `Color(0x...)`。
 abstract final class AppDataColors {

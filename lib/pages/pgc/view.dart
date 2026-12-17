@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -24,7 +24,6 @@ import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
@@ -163,7 +162,7 @@ class _DemoBangumiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final index = seed + 1;
     final badge = const ['会员', '限免', '预告'][seed % 3];
@@ -665,7 +664,7 @@ class _MyFollowBangumiViewState extends State<_MyFollowBangumiView>
   }
 
   Widget _buildLoginPrompt(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -719,7 +718,7 @@ class _MyBangumiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final title = item.title ?? '';
     final cover = item.cover;
@@ -883,7 +882,7 @@ class _PgcCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     return ClipPath(clipper: ShapeBorderClipper(shape: MiuixSquircleBorder(cornerRadius: MiuixCardDefaults.cornerRadius)), child: MiuixCard(
       child: MiuixPressable(

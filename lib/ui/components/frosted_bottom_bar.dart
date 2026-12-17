@@ -12,7 +12,6 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/utils/image_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_typography.dart';
 
 /// 顶层导航页面枚举。
@@ -76,7 +75,7 @@ class NavDestinationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final color =
         selected ? (selectedColor ?? cs.primary) : cs.onSurfaceVariant;
@@ -190,7 +189,7 @@ class FrostedBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final advanced = AppMaterialNotifier.advanced.value;
 

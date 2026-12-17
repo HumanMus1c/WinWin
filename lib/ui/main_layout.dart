@@ -1,14 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show
-        MiuixGlassIconButton,
-        MiuixIconButton,
-        MiuixPressable,
-        MiuixPressFeedbackType;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixGlassIconButton, MiuixIconButton, MiuixPressable, MiuixPressFeedbackType;
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/core/input/app_search_scope.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -169,7 +163,7 @@ class AppNavRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const chrome = AppChrome.miuix;
 

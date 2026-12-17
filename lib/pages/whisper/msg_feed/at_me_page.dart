@@ -1,11 +1,10 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixBasicComponent, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/http/msg.dart';
 import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/pages/whisper/msg_feed/msg_feed_page.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
@@ -48,7 +47,7 @@ class _AtTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final nickname = _user?['nickname']?.toString() ?? '';
     final business = _content?['business']?.toString() ?? '';
     final source = _content?['source_content']?.toString() ?? '';

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_typography.dart';
 
 /// 自适应角标组件（对齐 PiliPlus 与哔哩哔哩官方美术规范）。
@@ -73,7 +73,7 @@ class PBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
     final isDark = tokens.isDark;
@@ -222,7 +222,7 @@ class _ThemedBadge extends StatelessWidget {
   final String text;
   final PBadgeType type;
   final Radius radius;
-  final AppPalette cs;
+  final TeakColorScheme cs;
   final bool isDark;
   final double fontSize;
   final EdgeInsetsGeometry? padding;
@@ -327,7 +327,7 @@ class _ProgressBadge extends StatelessWidget {
 
   final double progress;
   final Radius radius;
-  final AppPalette cs;
+  final TeakColorScheme cs;
 
   @override
   Widget build(BuildContext context) {

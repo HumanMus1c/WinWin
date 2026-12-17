@@ -1,10 +1,8 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixPressable, MiuixPressFeedbackType;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressable, MiuixPressFeedbackType;
 
 import 'package:winwin/common/skeleton/skeleton.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/models/search/result.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
@@ -14,7 +12,7 @@ import 'package:winwin/theme/app_typography.dart';
 ///
 /// 移植自 `PiliPlus/lib/pages/search/widgets/hot_keyword.dart`，按本项目口径
 /// **去 Material 化**：`InkWell` → [MiuixPressable]，颜色全部取
-/// [AppThemeHost] tokens（应用侧零 `material_ui` 消费）。
+/// [TeakTheme] tokens（应用侧零 `material_ui` 消费）。
 ///
 /// 排版口径（与上游一致）：
 /// - 两列网格：列间距 [columnSpacing] 0.4，行间距 [rowSpacing] 5；
@@ -127,7 +125,7 @@ class _HotKeywordCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final name = item.displayName;
     final icon = item.icon;
@@ -226,7 +224,7 @@ class _LiveTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(

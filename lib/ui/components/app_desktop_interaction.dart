@@ -1,4 +1,4 @@
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// 桌面级微交互装饰组件（自适应悬停高光与聚焦环）。
@@ -46,7 +46,7 @@ class _AppDesktopInteractionState extends State<AppDesktopInteraction> {
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
 
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final hoverColor = cs.onSurface.withValues(alpha: widget.hoverAlpha);
     final focusColor = cs.primary;

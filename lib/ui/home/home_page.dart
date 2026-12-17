@@ -5,13 +5,12 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixIconButton;
 
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/core/input/escape_layer_registry.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/models/common/home_tab.dart';
 import 'package:winwin/pages/follow/view.dart';
 import 'package:winwin/pages/hot/view.dart';
@@ -411,7 +410,7 @@ class _HomeHeaderState extends State<_HomeHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final tabs = HomeTabType.defaultOrder;
 

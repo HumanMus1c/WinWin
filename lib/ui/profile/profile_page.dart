@@ -26,7 +26,6 @@ import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 import 'package:winwin/ui/profile/widgets/profile_sections.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -257,7 +256,7 @@ class _UserInfoSectionState extends State<_UserInfoSection> {
   Widget build(BuildContext context) {
     final info = widget.info;
     final isLogin = widget.isLogin;
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const typo = AppTypography.miuix;
 
@@ -613,13 +612,13 @@ class _SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     const shapes = AppShapes.miuix;
     // 阶段5d-L1：M3 分支已移除。
     final r = Radius.circular(shapes.large.x);
 
-    // NormalItem.getTrailing 的签名已随 B2-t 迁移为 AppTokens。
-    Widget trailingChevron(AppTokens tokens) => AppIcon(AppIcons.chevronForward(),
+    // NormalItem.getTrailing 的签名已随 B2-t 迁移为 TeakTokens。
+    Widget trailingChevron(TeakTokens tokens) => AppIcon(AppIcons.chevronForward(),
           size: 14,
           color: tokens.colors.onSurfaceVariant,
         );

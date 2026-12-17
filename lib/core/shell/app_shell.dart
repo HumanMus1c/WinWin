@@ -13,7 +13,7 @@ import 'package:winwin/theme/miuix_theme_bridge.dart';
 import 'package:winwin/ui/components/immersive_title_bar.dart';
 
 import 'app_routes.dart';
-import 'app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'global_back_button.dart';
 
 /// 全局滚动/指针行为（**widgets 层**实现，取代 main.dart 中基于
@@ -61,7 +61,7 @@ class AppScrollBehavior extends ScrollBehavior {
 /// 显式接管：
 /// - 路由：`pageRouteBuilder` → [AppRoute]（Miuix 转场，替代 MaterialApp 的
 ///   `MaterialPageRoute` + `pageTransitionsTheme` 体系）；
-/// - 主题：`AppThemeHost`（[AppTokens] 通道，**唯一**主题来源）。B7 起不再提供
+/// - 主题：`TeakTheme`（[TeakTokens] 通道，**唯一**主题来源）。B7 起不再提供
 ///   过渡期 Material `ThemeData`（MD3 库级退役完成：应用侧已无 material_ui
 ///   消费者；flutter_miuix 内部 SDK TextField 所需的 SDK material 环境由
 ///   `MiuixCompat` 在需要处局部提供）；
@@ -131,7 +131,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = isDark ? Brightness.dark : Brightness.light;
-    final tokens = AppThemeHost.tokensFor(brightness, pureBlack: pureBlack);
+    final tokens = TeakTheme.tokensFor(brightness, pureBlack: pureBlack);
     final Widget app = WidgetsApp(
       title: title,
       color: tokens.colors.background,
@@ -188,7 +188,7 @@ class AppShell extends StatelessWidget {
         );
       },
     );
-    final host = AppThemeHost(
+    final host = TeakTheme(
       tokens: tokens,
       // 全局图标底色（**单一来源**）：向整树注入随主题的 [IconTheme]，令所有
       // “未显式传色、且未被更近 IconTheme 覆盖”的 [AppIcon] 自动跟随明暗反色。

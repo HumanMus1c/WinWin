@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
@@ -15,7 +15,6 @@ import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/utils/duration_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/theme/app_shapes.dart';
 
@@ -203,7 +202,7 @@ class VideoCardV extends StatelessWidget {
     VideoCardData data, {
     required bool demo,
   }) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final String title = data.title;
     final bool isFollowed = data.isFollowed;
     final String ownerName = data.ownerName;

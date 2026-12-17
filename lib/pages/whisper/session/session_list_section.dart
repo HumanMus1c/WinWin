@@ -1,12 +1,4 @@
-import 'package:teak_ui/teak_ui.dart'
-    show
-        MiuixCard,
-        MiuixCardColors,
-        MiuixCardDefaults,
-        MiuixPressFeedbackType,
-        MiuixPressable,
-        MiuixSquircleBorder,
-        MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixCard, MiuixCardColors, MiuixCardDefaults, MiuixPressFeedbackType, MiuixPressable, MiuixSquircleBorder, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -33,7 +25,6 @@ import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
@@ -450,7 +441,7 @@ class SessionListSectionState extends State<SessionListSection> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     // 仅会话列表；顶部「分类栏」已上移到宿主页的浮动合并栏（[SessionFilterBar]）。
     // 顶部按 [SessionListSection.topInset] 避让合并栏，使会话行不被遮住，且内容可
     // 从合并栏**后方穿过**（合并栏毛玻璃因此可见）。
@@ -627,7 +618,7 @@ class _SessionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final unread = (session['unread_count'] as num?)?.toInt() ?? 0;
     final isPinned = _isPinned;
@@ -821,7 +812,7 @@ class _SessionTile extends StatelessWidget {
     selected?.call();
   }
 
-  Widget _flag(AppTokens tokens, String text, {Color? color}) {
+  Widget _flag(TeakTokens tokens, String text, {Color? color}) {
     final c = color ?? tokens.colors.primary;
     return Container(
       margin: const EdgeInsets.only(left: 6),

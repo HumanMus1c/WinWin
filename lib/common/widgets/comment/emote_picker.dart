@@ -1,6 +1,6 @@
 import 'dart:async' show unawaited;
 
-import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
@@ -8,7 +8,6 @@ import 'package:winwin/core/emote/emote_store.dart';
 import 'package:winwin/core/input/escape_layer_registry.dart';
 import 'package:winwin/utils/bilibili_emotes.dart';
 import 'package:winwin/utils/image_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -159,7 +158,7 @@ class _OfficialEmotePickerButtonState extends State<OfficialEmotePickerButton>
 
     _overlay = OverlayEntry(
       builder: (ctx) {
-        final tokens = AppThemeHost.of(ctx);
+        final tokens = TeakTheme.of(ctx);
 
         final panel = FadeTransition(
           opacity: _controller,
@@ -210,7 +209,7 @@ class _OfficialEmotePickerButtonState extends State<OfficialEmotePickerButton>
     _precacheEmotes();
   }
 
-  Widget _buildPanel(AppTokens tokens) {
+  Widget _buildPanel(TeakTokens tokens) {
     // 共用浮层面板（MiuixOverlayPanel）：与"弹幕样式"面板统一样式，
     // 半透明底统一走 kMiuixSurfaceAlpha；对角线展开动画在 Overlay 层包裹。
     return MiuixOverlayPanel(
@@ -231,7 +230,7 @@ class _OfficialEmotePickerButtonState extends State<OfficialEmotePickerButton>
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppTooltip(
       message: '选择官方表情',
       child: MouseRegion(
@@ -335,7 +334,7 @@ class _EmoteGridAreaState extends State<_EmoteGridArea> {
   }
 
   Widget _buildPackageTab(BuildContext context, int i, int activeIndex) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final active = i == activeIndex;
     return MiuixPressable(
       feedbackType: MiuixPressFeedbackType.sink,

@@ -17,7 +17,7 @@ import 'core/player/seek_probe.dart';
 import 'core/perf/transition_probe.dart';
 import 'core/shell/app_scaffold.dart';
 import 'core/shell/app_shell.dart';
-import 'core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'core/shell/global_back_button.dart';
 import 'core/shell/scaled_widgets_flutter_binding.dart';
 import 'core/storage/storage_pref.dart';
@@ -229,7 +229,7 @@ class WinWinApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 两层 ValueListenableBuilder — 主题模式 × 应用字体，任一变化重建应用壳。
-    // （B1：应用壳由 MaterialApp 换为 AppShell（WidgetsApp + AppThemeHost）；
+    // （B1：应用壳由 MaterialApp 换为 AppShell（WidgetsApp + TeakTheme）；
     //  主题模式为项目枚举 ThemeModeType，不再依赖 Material 的 ThemeMode。
     //  B7：过渡期 Material 主题通道已随 material_ui 库级退役一并摘除。）
     return ListenableBuilder(
@@ -340,7 +340,7 @@ class _AgreementGateState extends State<AgreementGate> {
   Widget build(BuildContext context) {
     final bootstrapError = _bootstrapError;
     if (bootstrapError != null) {
-      final isDark = AppThemeHost.of(context).isDark;
+      final isDark = TeakTheme.of(context).isDark;
       final errStr = bootstrapError.toString();
       final isLockError = errStr.contains('33') ||
           errStr.contains('锁定') ||
@@ -418,7 +418,7 @@ class _AgreementGateState extends State<AgreementGate> {
 
     final acked = _acked;
     if (acked == null) {
-      final isDark = AppThemeHost.of(context).isDark;
+      final isDark = TeakTheme.of(context).isDark;
       return AppScaffold(
         backgroundColor: isDark
             ? AppFallbackColors.backgroundDark

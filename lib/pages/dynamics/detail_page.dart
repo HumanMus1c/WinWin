@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, TeakColorScheme, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -35,7 +35,6 @@ import 'package:winwin/utils/id_utils.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -261,7 +260,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return AppScaffold(
@@ -327,8 +326,8 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   Widget _buildDetailContent(
     DynItemModel item,
-    AppPalette cs,
-    AppTokens tokens,
+    TeakColorScheme cs,
+    TeakTokens tokens,
   ) {
     final author = item.author;
 
@@ -772,7 +771,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   /// Opus 区域
   Widget _buildOpusSection(BuildContext context, DynOpus opus) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -905,7 +904,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   /// 追番剧集卡片
   Widget _buildPgcPreview(BuildContext context, DynPgc pgc) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = pgc.cover;
 
@@ -965,7 +964,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   /// 专栏卡片预览（点击进入专栏页面）
   Widget _buildArticlePreview(BuildContext context, DynArticle article) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = article.covers.isNotEmpty ? article.covers.first : null;
 
@@ -1051,7 +1050,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   /// 直播卡片预览（点击直达直播间）
   Widget _buildLivePreview(BuildContext context, DynLive live) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final isLiving = live.liveStatus == 1 || live.badge == '直播中';
 
@@ -1142,7 +1141,7 @@ class _DynamicDetailPageState extends State<DynamicDetailPage> {
 
   /// 转发动态区域
   Widget _buildForwardSection(BuildContext context, DynItemModel orig) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final origAuthor = orig.author;
 

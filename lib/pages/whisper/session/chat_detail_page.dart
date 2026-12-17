@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/widgets.dart';
 
@@ -36,7 +36,6 @@ import 'package:winwin/utils/id_utils.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/global_back_button.dart';
@@ -962,7 +961,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return AppScaffold(
       // 顶栏自绘（浮动毛玻璃，消息可从顶栏**后方**穿过 → 模糊透出对话内容）；
       // 返回键由壳层单实例承担（固定位），故不预留顶部安全行。
@@ -994,7 +993,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   }
 
   /// 消息区（占满顶栏之后到输入条之前的全部空间）。
-  Widget _buildMessages(AppTokens tokens) {
+  Widget _buildMessages(TeakTokens tokens) {
     if (_loading && _messages.isEmpty) {
       return const Center(child: AppProgressIndicator(color: biliPink));
     }
@@ -1117,7 +1116,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   /// 「整体悬浮」投影与消息页合并栏同档（[AppTopBarSurface.floatingShadow]，含深色
   /// 分档）：画在毛玻璃**裁剪层之外**的 `DecoratedBox` 上（与 [AppTopBarSurface]
   /// 同一构造），沿胶囊轮廓四向辐射，不会被栏体自身半透明底吃掉。
-  Widget _buildFrostedHeader(AppTokens tokens) {
+  Widget _buildFrostedHeader(TeakTokens tokens) {
     final radius = GlobalBackButton.boxSize / 2;
     return Positioned(
       top: GlobalBackButton.defaultTop,
@@ -1179,7 +1178,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     );
   }
 
-  Widget _buildInputBar(AppTokens tokens) {
+  Widget _buildInputBar(TeakTokens tokens) {
     // B7-c4 输入条统一批：会话输入条收敛到共享 CommentInputBar
     // （容器/字段口径一致，仅保留聊天多行 + 图标发送键）。
     return CommentInputBar(
@@ -1250,7 +1249,7 @@ class _ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final msgType = _msgType;
     final isRevoked = (msg['msg_status'] as num?)?.toInt() == 1;
     final align = isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start;
@@ -1328,7 +1327,7 @@ class _ChatBubble extends StatelessWidget {
   }
 
   /// 演示模式：文本消息的静态占位气泡。
-  Widget _buildDemoTextBubble(AppTokens tokens) {
+  Widget _buildDemoTextBubble(TeakTokens tokens) {
     return Container(
       width: 200,
       padding: const EdgeInsets.symmetric(
@@ -1373,7 +1372,7 @@ class _ChatBubble extends StatelessWidget {
   }
 
   /// 图片消息（msg_type=2）：content = {url, width, height}。
-  Widget _buildImage(BuildContext context, AppTokens tokens) {
+  Widget _buildImage(BuildContext context, TeakTokens tokens) {
     final json = _contentJson ?? const <String, dynamic>{};
     final url = SessionAccountResolver.normalizeAvatarUrl(json['url']?.toString());
     final imgWidth = (json['width'] as num?)?.toDouble() ?? 0;
@@ -1407,7 +1406,7 @@ class _ChatBubble extends StatelessWidget {
 
   /// 分享卡片（msg_type=7/14）：source 区分视频/专栏/动态/番剧/直播。
   /// 视频稿件（source=5）点击跳播放；其余类型仅展示封面与标题。
-  Widget _buildShareCard(BuildContext context, AppTokens tokens) {
+  Widget _buildShareCard(BuildContext context, TeakTokens tokens) {
     final json = _contentJson;
     if (json == null) return _fallbackText(tokens);
     final source = json['source'];
@@ -1467,7 +1466,7 @@ class _ChatBubble extends StatelessWidget {
   /// 直接复用首页竖卡 [VideoCardV]（shrinkWrap 模式），消息协议缺失的
   /// UP / 播放 / 弹幕由 [VideoCardMetaService] 按 bvid 补全后显示；
   /// 卡片提供与首页一致的「更多操作」（三点菜单 + 右键菜单）。
-  Widget _buildVideoCard(BuildContext context, AppTokens tokens) {
+  Widget _buildVideoCard(BuildContext context, TeakTokens tokens) {
     final json = _contentJson;
     if (json == null) return _fallbackText(tokens);
     final bvid = json['bvid']?.toString() ?? '';
@@ -1488,7 +1487,7 @@ class _ChatBubble extends StatelessWidget {
   }
 
   /// 专栏卡片（msg_type=12）：暂不支持专栏阅读器，仅展示图文预览。
-  Widget _buildArticleCard(AppTokens tokens) {
+  Widget _buildArticleCard(TeakTokens tokens) {
     final json = _contentJson;
     if (json == null) return _fallbackText(tokens);
     final images = json['image_urls'];
@@ -1526,7 +1525,7 @@ class _ChatBubble extends StatelessWidget {
     );
   }
 
-  Widget _fallbackText(AppTokens tokens) {
+  Widget _fallbackText(TeakTokens tokens) {
     final text = _text;
     return Container(
       color: tokens.colors.surfaceContainerHighest,
@@ -1539,7 +1538,7 @@ class _ChatBubble extends StatelessWidget {
   }
 
   void _openSharedVideo(
-      BuildContext context, AppTokens tokens, Map<String, dynamic> json) {
+      BuildContext context, TeakTokens tokens, Map<String, dynamic> json) {
     String? bvid = json['bvid']?.toString();
     if (bvid == null || bvid.isEmpty) {
       final aid = (json['id'] as num?)?.toInt();

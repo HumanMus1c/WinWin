@@ -38,10 +38,8 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixPressable, MiuixPressFeedbackType;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, TeakColorScheme, MiuixPressable, MiuixPressFeedbackType;
 
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -56,7 +54,7 @@ const Duration _kDrawerReverseDuration = Duration(milliseconds: 50);
 
 /// `Typography.englishLike2021` 的 `labelLarge`（项目未覆写 `textTheme`）。
 ///
-/// 项目文本 Token 只携带墨色（`AppTokens.ink`），字号/字重、墨色
+/// 项目文本 Token 只携带墨色（`TeakTokens.ink`），字号/字重、墨色
 /// 仍由 Material `textTheme` 提供 —— 本替身按"最终态"内联该基样式，
 /// 再叠加状态色。
 ///
@@ -375,8 +373,8 @@ class _AppChipCoreState extends State<_AppChipCore>
 
   @override
   Widget build(BuildContext context) {
-    final AppTokens tokens = AppThemeHost.of(context);
-    final AppPalette cs = tokens.colors;
+    final TeakTokens tokens = TeakTheme.of(context);
+    final TeakColorScheme cs = tokens.colors;
     final _AppChipVariant variant = widget.variant;
     final bool isAction = variant == _AppChipVariant.action;
     final bool enabled = widget.enabled;

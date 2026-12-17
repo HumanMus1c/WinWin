@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/dyn/dyn_action_bar.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/http/dyn.dart';
 import 'package:winwin/theme/app_icons.dart';
 
@@ -101,7 +101,7 @@ void main() {
       );
       await tester.pump();
 
-      final cs = AppThemeHost.tokensFor(Brightness.light).colors;
+      final cs = TeakTheme.tokensFor(Brightness.light).colors;
       final icons = tester.widgetList<AppIcon>(
         find.descendant(
           of: find.byType(DynActionBar),

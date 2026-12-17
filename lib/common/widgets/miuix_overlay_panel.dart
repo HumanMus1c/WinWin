@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_transparent_host.dart';
 import 'package:winwin/theme/app_glass.dart';
 
@@ -42,7 +42,7 @@ class MiuixOverlayPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final isDark = tokens.isDark;
     final dividerColor = isDark

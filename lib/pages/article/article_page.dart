@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, TeakColorScheme, MiuixHorizontalDivider, MiuixIconButton, MiuixButton;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show cupertinoDesktopTextSelectionHandleControls;
 import 'package:flutter/widgets.dart';
@@ -25,7 +25,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -166,7 +165,7 @@ class _ArticlePageState extends State<ArticlePage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return AppScaffold(
@@ -234,8 +233,8 @@ class _ArticlePageState extends State<ArticlePage> {
 
   Widget _buildArticleContent(
     ArticleDetailModel article,
-    AppPalette cs,
-    AppTokens tokens,
+    TeakColorScheme cs,
+    TeakTokens tokens,
   ) {
     final allImages = article.imageUrls;
 

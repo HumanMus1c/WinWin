@@ -19,7 +19,6 @@ import 'package:winwin/pages/login/geetest_webview_dialog.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -310,7 +309,7 @@ class _PasswordLoginTabState extends State<_PasswordLoginTab> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Style.xl),
@@ -595,7 +594,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Style.xl),
@@ -817,7 +816,7 @@ class _QRLoginTabState extends State<_QRLoginTab> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Style.xl),
@@ -852,7 +851,7 @@ class _QRLoginTabState extends State<_QRLoginTab> {
             const SizedBox(height: Style.lg),
             Text(
               _status,
-              style: AppThemeHost.of(context).ink,
+              style: TeakTheme.of(context).ink,
               textAlign: TextAlign.center,
             ),
             if (_leftTime > 0 && !_loading)
@@ -965,7 +964,7 @@ class _CookieLoginTabState extends State<_CookieLoginTab> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Style.xl),
       child: Column(
@@ -974,7 +973,7 @@ class _CookieLoginTabState extends State<_CookieLoginTab> {
           const SizedBox(height: Style.md),
           Text(
             '使用 Cookie 登录',
-            style: AppThemeHost.of(context).ink,
+            style: TeakTheme.of(context).ink,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: Style.sm),

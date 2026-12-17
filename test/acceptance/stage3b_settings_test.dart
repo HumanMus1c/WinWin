@@ -8,10 +8,9 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixCard, MiuixHorizontalDivider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/select_dialog.dart';
 import 'package:winwin/ui/components/app_components.dart';
@@ -110,7 +109,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: '150% 文本缩放出现溢出');
       expect(find.textContaining('自动播放下一集'), findsOneWidget);
 
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
+      final tokens = TeakTheme.tokensFor(Brightness.light);
       expect(tokens.colors.onSurface, const Color(0xFF191919));
     });
 

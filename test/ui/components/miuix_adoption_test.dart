@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
@@ -12,7 +11,7 @@ import 'package:winwin/common/widgets/miuix_popup_menu.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/pages/onboarding/user_agreement_page.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
@@ -614,7 +613,7 @@ void main() {
       final bar = tester.widget<MiuixGlassNavigationBar>(
         find.byType(MiuixGlassNavigationBar),
       );
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
+      final tokens = TeakTheme.tokensFor(Brightness.light);
       expect(bar.items, hasLength(5));
       expect(bar.selectedIndex, 0);
       expect(bar.height, AppShellMetrics.capsuleHeight);

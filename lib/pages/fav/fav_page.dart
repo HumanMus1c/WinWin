@@ -33,10 +33,9 @@ import 'package:winwin/utils/grid.dart';
 import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixCheckboxPreference, MiuixFloatingActionButton, MiuixPressFeedbackType, MiuixPressable, MiuixSmallTopAppBar, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixCheckboxPreference, MiuixFloatingActionButton, MiuixPressFeedbackType, MiuixPressable, MiuixSmallTopAppBar, MiuixButton;
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/ui/components/app_components.dart';
@@ -316,7 +315,7 @@ class _FavFolderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
@@ -635,7 +634,7 @@ class _FavDetailPageState extends State<FavDetailPage> {
 
   /// 顶部文件夹概览信息卡片
   Widget _buildHeaderInfo() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final folder = widget.folder;
     final upper = folder.upper;
@@ -718,7 +717,7 @@ class _FavVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
@@ -860,7 +859,7 @@ void showFavPanel(
     isScrollControlled: true,
     // 面板底色取 Miuix 行容器色（surfaceContainer），与 MiuixCheckboxPreference
     // 的行底色一致，避免行与面板出现两种灰。
-    backgroundColor: AppThemeHost.of(context).colors.surfaceContainer,
+    backgroundColor: TeakTheme.of(context).colors.surfaceContainer,
     builder: (_) => _FavPanel(rid: rid, type: type, onSuccess: onSuccess),
   );
 }
@@ -974,7 +973,7 @@ class _FavPanelState extends State<_FavPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Container(
       constraints: const BoxConstraints(maxHeight: 500),
       padding: EdgeInsets.only(

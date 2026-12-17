@@ -1,11 +1,10 @@
 import 'dart:io' show exit;
 
-import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixButton, MiuixCheckbox;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressFeedbackType, MiuixPressable, MiuixButton, MiuixCheckbox;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 
@@ -45,7 +44,7 @@ class _UserAgreementPageState extends State<UserAgreementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return AppScaffold(
@@ -197,7 +196,7 @@ class _ClauseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final titleStyle = tokens.ink.copyWith(
       fontWeight: FontWeight.w600,

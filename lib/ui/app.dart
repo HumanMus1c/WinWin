@@ -6,7 +6,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'package:winwin/core/window/title_bar_controller.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/dynamics/view.dart';
 import 'package:winwin/pages/history/history_page.dart';
 import 'package:winwin/pages/whisper/view.dart';
@@ -52,7 +52,7 @@ class _AppRootState extends State<AppRoot> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final brightness = AppThemeHost.of(context).brightness;
+    final brightness = TeakTheme.of(context).brightness;
     if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
       if (_brightness != brightness) {
         _brightness = brightness;

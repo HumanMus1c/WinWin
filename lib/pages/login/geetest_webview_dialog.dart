@@ -9,7 +9,7 @@ import 'package:winwin/core/account/account.dart' show NoAccount;
 import 'package:winwin/http/init.dart';
 import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_transparent_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -273,7 +273,7 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppThemeHost.of(context).ink,
+              style: TeakTheme.of(context).ink,
             ),
             const SizedBox(height: 24),
             AppPrimaryButton(onPressed: onClose, child: const Text('关闭')),

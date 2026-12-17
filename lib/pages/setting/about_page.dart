@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixHorizontalDivider, MiuixIconButton;
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -6,7 +6,6 @@ import 'package:winwin/pages/onboarding/user_agreement_page.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -33,7 +32,7 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return AppScaffold(
       // 内嵌进设置页右列时不预留顶部安全行（返回按钮由壳层单实例按栈深决定）。
       reserveTopStrip: showAppBar,
@@ -48,7 +47,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(AppTokens tokens) {
+  Widget _buildHeader(TeakTokens tokens) {
     return Center(
       child: Column(
         children: [
@@ -92,7 +91,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoSection(BuildContext context, AppTokens tokens) {
+  Widget _buildInfoSection(BuildContext context, TeakTokens tokens) {
     return AppGroup(
       children: [
         AppListItem(
@@ -115,7 +114,7 @@ class AboutPage extends StatelessWidget {
     showAppDialog<void>(
       context: context,
       builder: (dialogCtx) {
-        final tokens = AppThemeHost.of(dialogCtx);
+        final tokens = TeakTheme.of(dialogCtx);
         return AppDialogShell(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560, maxHeight: 560),

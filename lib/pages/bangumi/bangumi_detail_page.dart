@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:teak_ui/teak_ui.dart' show MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixVerticalDivider, MiuixTextButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakColorScheme, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixVerticalDivider, MiuixTextButton, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -24,7 +24,6 @@ import 'package:winwin/pages/video/detail_page.dart' show kDetailNarrowBreakpoin
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/num_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -386,7 +385,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
 
     return AppScaffold(
       actions: [
@@ -424,7 +423,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 宽/窄屏自适应布局分派（正常模式与演示模式共用，保证 1:1 一致）。
-  Widget _buildDetailLayout(BangumiDetail detail, AppPalette cs) {
+  Widget _buildDetailLayout(BangumiDetail detail, TeakColorScheme cs) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= kDetailNarrowBreakpoint;
@@ -538,7 +537,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 骨架屏
-  Widget _buildSkeleton(AppPalette cs) {
+  Widget _buildSkeleton(TeakColorScheme cs) {
     return Padding(
       padding: const EdgeInsets.all(Style.safeSpace),
       child: Row(
@@ -607,7 +606,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
 
   // ─────────────────────────── 宽屏双栏布局 ───────────────────────────
 
-  Widget _buildWideLayout(BangumiDetail detail, AppPalette cs) {
+  Widget _buildWideLayout(BangumiDetail detail, TeakColorScheme cs) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -685,7 +684,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
 
   // ─────────────────────────── 窄屏单列布局 ───────────────────────────
 
-  Widget _buildNarrowLayout(BangumiDetail detail, AppPalette cs) {
+  Widget _buildNarrowLayout(BangumiDetail detail, TeakColorScheme cs) {
     return AppScrollBar(
       controller: _narrowScrollController,
       child: CustomScrollView(
@@ -741,7 +740,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   // ─────────────────────────── 左栏组件 ───────────────────────────
 
   /// 海报、标题、评分、统计
-  Widget _buildHeaderInfo(BangumiDetail detail, AppPalette cs) {
+  Widget _buildHeaderInfo(BangumiDetail detail, TeakColorScheme cs) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -844,7 +843,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 操作按钮组（开始播放、追番、分享）
-  Widget _buildActionButtons(BangumiDetail detail, AppPalette cs) {
+  Widget _buildActionButtons(BangumiDetail detail, TeakColorScheme cs) {
     final startEp = _resolveStartEpisode(detail);
     final hasProgress = detail.userStatus?.progressLastEpId != null;
 
@@ -875,7 +874,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 元信息栏（风格标签、开播、声优、制作）
-  Widget _buildMetaSection(BangumiDetail detail, AppPalette cs) {
+  Widget _buildMetaSection(BangumiDetail detail, TeakColorScheme cs) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -927,7 +926,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
     );
   }
 
-  Widget _buildMetaRow(String label, String value, AppPalette cs) {
+  Widget _buildMetaRow(String label, String value, TeakColorScheme cs) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -953,7 +952,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 简介（支持折叠展开）
-  Widget _buildEvaluateSection(BangumiDetail detail, AppPalette cs) {
+  Widget _buildEvaluateSection(BangumiDetail detail, TeakColorScheme cs) {
     if (detail.evaluate.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -997,7 +996,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   // ─────────────────────────── 右栏组件 ───────────────────────────
 
   /// 关联季度切换选择器
-  Widget _buildSeasonSelector(BangumiDetail detail, AppPalette cs) {
+  Widget _buildSeasonSelector(BangumiDetail detail, TeakColorScheme cs) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1033,7 +1032,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 选集控制栏（选集标题、正倒序、快速跳转、分页ChoiceChip选择器）
-  Widget _buildEpisodeControlHeader(BangumiDetail detail, AppPalette cs) {
+  Widget _buildEpisodeControlHeader(BangumiDetail detail, TeakColorScheme cs) {
     final all = detail.episodes;
     final totalCount = all.length;
     final pageCount = (totalCount / _episodesPerPage).ceil();
@@ -1108,7 +1107,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 虚拟化剧集网格 Sliver 构建器（仅在视口内的卡片才实例化与解码图片，杜绝主线程卡死）
-  List<Widget> _buildEpisodeGridSlivers(BangumiDetail detail, AppPalette cs) {
+  List<Widget> _buildEpisodeGridSlivers(BangumiDetail detail, TeakColorScheme cs) {
     final all = detail.episodes;
     if (all.isEmpty) {
       return [
@@ -1169,7 +1168,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   Widget _buildEpisodeCard(
     BangumiDetail detail,
     BangumiEpisode ep,
-    AppPalette cs, {
+    TeakColorScheme cs, {
     double? customWidth,
   }) {
     final isLastWatched = detail.userStatus?.progressLastEpId == ep.id;
@@ -1365,7 +1364,7 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 衍生内容分区（花絮、PV、预告、特典等，横向虚拟化加载，共享全局正倒序状态）
-  Widget _buildExtraSections(BangumiDetail detail, AppPalette cs) {
+  Widget _buildExtraSections(BangumiDetail detail, TeakColorScheme cs) {
     final visibleSections = detail.sections;
 
     if (visibleSections.isEmpty) return const SizedBox.shrink();
@@ -1455,7 +1454,7 @@ class _FollowButtonState extends State<_FollowButton> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
 
     // 动态状态判定
     final String label;

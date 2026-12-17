@@ -7,7 +7,6 @@ import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/http/dyn.dart';
 import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:teak_ui/teak_ui.dart';
@@ -75,7 +74,7 @@ class _DynRepostDialogState extends State<DynRepostDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final target = widget.item.orig ?? widget.item;
 

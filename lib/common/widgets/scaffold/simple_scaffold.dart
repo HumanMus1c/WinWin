@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_chrome.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 export 'package:winwin/theme/app_icons.dart' show AppBackButton, AppIcons;
 
@@ -56,7 +56,7 @@ class SimpleScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
 
     final bg = backgroundColor ?? tokens.colors.background;
 

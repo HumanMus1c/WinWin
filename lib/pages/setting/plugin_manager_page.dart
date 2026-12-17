@@ -2,15 +2,13 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixButtonDefaults, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixButtonDefaults, MiuixTextButton;
 
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/plugin/api/plugin_manager.dart';
 import 'package:winwin/plugin/rules/json_rule_plugin.dart';
@@ -234,8 +232,8 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                 child: Text(
                   '插件用于扩展应用能力：自动跳过赞助段落、过滤推荐内容、净化弹幕等。'
                   '规则插件只包含声明式 JSON，不执行外部代码；安装后可在列表中随时停用或删除。',
-                  style: AppThemeHost.of(context).ink.copyWith(
-                        color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                  style: TeakTheme.of(context).ink.copyWith(
+                        color: TeakTheme.of(context).colors.onSurfaceVariant,
                       ),
                 ),
               ),
@@ -397,7 +395,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
             children: [
               Text(
                 plugin.name,
-                style: AppThemeHost.of(dialogContext)
+                style: TeakTheme.of(dialogContext)
                     .ink
                     .copyWith(fontWeight: FontWeight.w600),
               ),
@@ -419,8 +417,8 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
               const SizedBox(height: Style.sm),
               Text(
                 '规则插件只包含声明式 JSON，不执行外部代码。',
-                style: AppThemeHost.of(dialogContext).ink.copyWith(
-                      color: AppThemeHost.of(dialogContext)
+                style: TeakTheme.of(dialogContext).ink.copyWith(
+                      color: TeakTheme.of(dialogContext)
                           .colors
                           .onSurfaceVariant,
                     ),
@@ -452,7 +450,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(
         left: Style.lg,

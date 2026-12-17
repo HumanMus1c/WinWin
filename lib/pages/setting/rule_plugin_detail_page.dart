@@ -1,14 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixButtonDefaults, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixButtonDefaults, MiuixTextButton;
 
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/plugin/rules/json_rule_plugin.dart';
 import 'package:winwin/plugin/rules/rule_plugin_manager.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -48,7 +46,7 @@ class RulePluginDetailPage extends StatelessWidget {
             return const Center(child: Text('插件已删除'));
           }
           final plugin = loaded.plugin;
-          final tokens = AppThemeHost.of(context);
+          final tokens = TeakTheme.of(context);
           final padding = MediaQuery.viewPaddingOf(context);
           return ListView(
             padding: EdgeInsets.only(
@@ -227,7 +225,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(
         left: Style.lg,

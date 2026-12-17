@@ -23,7 +23,7 @@ abstract final class TeakPalette {
   static Color pageBackground({required bool dark}) =>
       dark ? const Color(0xFF000000) : const Color(0xFFF3F3F3);
 
-  // ── HyperOS 角色常量（AppPalette 唯一取值来源）──
+  // ── HyperOS 角色常量（TeakColorScheme 唯一取值来源）──
   // 迁移自 winwin `theme/colors.dart` 的 `miuixLight*/miuixDark*` 镜像；
   // 与本文件 `hyperLightColors` / `hyperDarkColors` 的逐字段取值保持一致。
 

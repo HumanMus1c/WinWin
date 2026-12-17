@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressFeedbackType, MiuixPressable;
 
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -58,7 +56,7 @@ class CommentActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final radius = BorderRadius.circular(AppShapes.miuix.pill.x);
     final iconSize = appRowIconSize(context, fontSize);
     final hasLabel = label != null && label!.isNotEmpty;

@@ -63,7 +63,6 @@ import 'package:winwin/utils/date_utils.dart';
 import 'package:winwin/utils/grid.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -196,7 +195,7 @@ class _DemoMedalEditState extends State<_DemoMedalEdit> {
     final hasOverride = DemoOverrides.text('space.medal.name') != null ||
         DemoOverrides.choice('space.medal.level') != null ||
         DemoOverrides.choice('space.medal.color') != null;
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppTooltip(
       message: '演示模式：点击编辑',
       child: MouseRegion(
@@ -1464,10 +1463,10 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                       ),
                       sliver: DecoratedSliver(
                         decoration: BoxDecoration(
-                          color: AppThemeHost.of(context).colors.surfaceContainer,
+                          color: TeakTheme.of(context).colors.surfaceContainer,
                           borderRadius: BorderRadius.circular(_cardRadius),
                           border: Border.all(
-                            color: AppThemeHost.of(context)
+                            color: TeakTheme.of(context)
                                 .colors
                                 .outlineVariant
                                 .withValues(alpha: 0.35),
@@ -1510,7 +1509,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     final target = _swipeTarget!;
     final controller = _swipeFeedController;
     if (controller == null) return const SizedBox.shrink();
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final width = MediaQuery.sizeOf(context).width;
     return ValueListenableBuilder<double>(
       valueListenable: _feedShiftCtrl,
@@ -2033,7 +2032,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     MemberCard? card,
     MemberImages? images,
   ) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     // 演示模式：横幅图片（云端内容）替换为默认渐变占位。
     if (Pref.demoMode) return _defaultHeaderGradient(tokens);
     final width = MediaQuery.sizeOf(context).width;
@@ -2107,7 +2106,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 底部渐隐遮罩：`Positioned.fill` 与头图严格同框，避免层间子像素缝。
-  Widget _headerScrim(AppTokens tokens) {
+  Widget _headerScrim(TeakTokens tokens) {
     return Positioned.fill(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -2131,7 +2130,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// `useOldImageOnUrlChange` 防切换闪跳。
   Widget _buildCollectionImage(
     BuildContext context,
-    AppTokens tokens,
+    TeakTokens tokens,
     MemberCollectionImage item,
     double width,
   ) {
@@ -2154,7 +2153,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// 多张数字藏品头图：横向轮播 + 底部页码条 + 标题角标（对齐 PiliPlus `_buildCollectionHeader`）。
   Widget _buildCollectionCarousel(
     BuildContext context,
-    AppTokens tokens,
+    TeakTokens tokens,
     List<MemberCollectionImage> items,
     double width,
   ) {
@@ -2188,7 +2187,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   /// 藏品页码条：右侧为主色已读进度、左侧为灰底（自定义实现，替代 Material `LinearProgressIndicator`）。
-  Widget _collectionIndicator(AppTokens tokens, int length, int current) {
+  Widget _collectionIndicator(TeakTokens tokens, int length, int current) {
     final progress = length <= 1 ? 1.0 : (current + 1) / length;
     final filled = (progress * 1000).round().clamp(0, 1000);
     final rest = 1000 - filled;
@@ -2257,7 +2256,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   ///
   /// 进入页面时数据与头图尚未就绪，亮色占位会在深色页面上形成一次明显闪光；
   /// 改为与页面同源的中性渐变后，加载→真实头图的过渡是暗色内的平滑淡入。
-  Widget _defaultHeaderGradient(AppTokens tokens) {
+  Widget _defaultHeaderGradient(TeakTokens tokens) {
     final cs = tokens.colors;
     return Container(
       decoration: BoxDecoration(
@@ -2280,7 +2279,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     BuildContext context,
     MemberCard? card,
     bool isOwner,
-    AppPalette cs,
+    TeakColorScheme cs,
   ) {
     final hasFace = card?.face?.isNotEmpty ?? false;
     final canPreview = !Pref.demoMode && hasFace;
@@ -2348,7 +2347,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 用户详细信息卡片（头像、名字、会员、等级经验、粉丝牌、认证、签名、关注TA的人等）
   Widget _buildUserDetailCard(BuildContext context, MemberCard? card, int? silence) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     // 演示模式：VIP 类型/等级读取覆盖值（无覆盖回退真实值）。
     final realVip = (card?.vip?.isVip ?? false) ? 1 : 0;
@@ -2669,7 +2668,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   /// - 私信图标字号与关注按钮文本字号一致
   ///   （均取 `MiuixTheme.textStyles.button.fontSize`）。
   Widget _buildRelationActionButtons(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final isDark = tokens.isDark;
     final fontSize = MiuixTheme.of(context).textStyles.button.fontSize ?? 17;
     const height = GlobalBackButton.boxSize;
@@ -2843,7 +2842,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     int? count,
     VoidCallback? onTap,
   }) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     Widget content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2898,7 +2897,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
     required int selectedIndex,
     required ValueChanged<int> onSelected,
   }) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final radius = AppTabBar.defaultHeight / 2;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -2969,7 +2968,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           : '共 -- 支视频'),
                   style: TextStyle(
                     fontSize: AppFontSizes.bodySmall,
-                    color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                    color: TeakTheme.of(context).colors.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),
@@ -3144,7 +3143,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildSeasonSeriesCard(SpaceSsModel model) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final meta = model.meta;
     if (meta == null) return const SizedBox.shrink();
@@ -3376,7 +3375,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 用户空间动态卡片（自适应不同动态类型的高度和内部结构）
   Widget _buildSpaceDynamicCard(DynItemModel item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final author = item.author;
 
@@ -3524,7 +3523,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildForwardContent(BuildContext context, DynItemModel orig) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final origAuthor = orig.author;
 
@@ -3757,7 +3756,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildOpusCard(BuildContext context, DynOpus opus) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3789,7 +3788,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildArticleCard(BuildContext context, DynArticle article) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = article.covers.isNotEmpty ? article.covers.first : null;
 
@@ -3862,7 +3861,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildLiveCard(BuildContext context, DynLiveRcmd live) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return Container(
@@ -3954,7 +3953,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildPgcPreview(BuildContext context, DynPgc pgc) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final cover = pgc.cover;
 
@@ -4000,7 +3999,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   Widget _buildGoodsCard(BuildContext context, DynAdditional additional) {
     final item = additional.goodsItems.first;
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     return Container(
@@ -4166,7 +4165,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildFavFolderCard(FavFolderInfo item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
@@ -4352,7 +4351,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildBangumiCard(SpaceBangumiItem item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
 
@@ -4498,7 +4497,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 隐私保护或受限占位展示卡片
   Widget _buildPrivacyNotice(String message, {VoidCallback? onRetry}) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     return Center(
       child: Padding(
@@ -4546,7 +4545,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
 
   /// 详细资料 Tab
   List<Widget> _buildAboutSlivers(MemberCard? card) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final isOwner = Accounts.main.isLogin && Accounts.main.mid == widget.mid;
     final level = DemoOverrides.choice('profile.level') ??
         card?.level ??
@@ -4610,7 +4609,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _infoRow(String label, String? value, {Widget? customValue}) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Style.xs),
       child: Row(
@@ -4646,7 +4645,7 @@ class _MemberSpacePageState extends State<MemberSpacePage>
   }
 
   Widget _buildError(String? errMsg, VoidCallback onRetry) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -4,7 +4,6 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 三处对话框共用外壳（SelectDialog / 弹幕设置 / 字幕设置）。
 ///
@@ -31,7 +30,7 @@ class MiuixDialogShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     final content = ConstrainedBox(constraints: constraints, child: child);

@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -12,7 +12,6 @@ import 'package:winwin/core/demo/demo_overrides.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/utils/duration_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/theme/app_shapes.dart';
@@ -54,7 +53,7 @@ class VideoCardH extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = VideoCardData.from(videoItem);
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;
     final int duration = data.duration;

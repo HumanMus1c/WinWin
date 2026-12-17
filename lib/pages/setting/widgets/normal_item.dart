@@ -1,4 +1,3 @@
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,7 +14,7 @@ class NormalItem extends StatefulWidget {
   final String? subtitle;
   final ValueGetter<String>? getSubtitle;
   final Widget? leading;
-  final Widget Function(AppTokens tokens)? getTrailing;
+  final Widget Function(TeakTokens tokens)? getTrailing;
   final void Function(BuildContext context, VoidCallback setState)? onTap;
   final EdgeInsetsGeometry? contentPadding;
   final TextStyle? titleStyle;
@@ -50,7 +49,7 @@ class NormalItem extends StatefulWidget {
 class _NormalItemState extends State<NormalItem> {
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final text = widget.subtitle ?? widget.getSubtitle?.call();
     // trailing 限宽防溢出（对标 BiliPai 数值 maxWidth 200dp）。
     final trailing = widget.getTrailing?.call(tokens);

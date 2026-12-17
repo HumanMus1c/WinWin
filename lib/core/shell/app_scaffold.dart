@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixMotion, MiuixScaffold;
+import 'package:teak_ui/teak_ui.dart' show MiuixMotion, MiuixScaffold, TeakTheme, TeakTokens;
 // 过渡期依赖（B7 摘除 material_ui 时替换为 miuix 表面容器）：
 // 骨架必须提供 Material 祖先，见下方 [_AppScaffoldState] 注释。
 
 import 'package:winwin/theme/app_motion.dart';
 
-import 'app_theme_host.dart';
 import 'app_transparent_host.dart';
 
 /// 页面骨架替身（取代 Material `Scaffold`）。
@@ -13,7 +12,7 @@ import 'app_transparent_host.dart';
 /// 基于 flutter_miuix [MiuixScaffold]（纯 widgets 层实现，自带
 /// topBar/bottomBar/FAB/floatingToolbar/snackbarHost/popupHost 槽位与
 /// 窗口内边距换算）；本类只补项目口径的默认值：
-/// - 背景默认取 [AppTokens] 的 `colors.background`（可由 [backgroundColor] 覆盖）；
+/// - 背景默认取 [TeakTokens] 的 `colors.background`（可由 [backgroundColor] 覆盖）；
 /// - **顶部安全行**（[reserveTopStrip]）：每个页面顶部预留一行（高度 = 此前的紧凑标题栏
 ///   高度 [topStripHeight]）作为安全区域，避免内容贴顶；
 /// - 顶部安全行右侧承载 [actions]（原顶栏操作按钮的落点）。
@@ -152,7 +151,7 @@ class _AppScaffoldState extends State<AppScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixScaffold(
       topBar: widget.topBar,
       bottomBar: widget.bottomBar,

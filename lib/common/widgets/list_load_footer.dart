@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/theme/app_typography.dart';
 
@@ -41,7 +41,7 @@ class ListLoadFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = textColor ?? AppThemeHost.of(context).colors.onSurfaceVariant;
+    final color = textColor ?? TeakTheme.of(context).colors.onSurfaceVariant;
     Widget child;
     if (loading) {
       child = const SizedBox(

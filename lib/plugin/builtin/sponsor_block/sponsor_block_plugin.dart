@@ -6,7 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:winwin/core/player/sponsorblock_usecase.dart';
 import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/http/constants.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/plugin/api/plugin_capability.dart';
@@ -188,7 +188,7 @@ class _SponsorBlockSettingsState extends State<_SponsorBlockSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

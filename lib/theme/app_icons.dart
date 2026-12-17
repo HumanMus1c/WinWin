@@ -1,4 +1,3 @@
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:teak_ui/teak_ui.dart';
 
@@ -1038,7 +1037,7 @@ class AppBackButton extends StatelessWidget {
     final route = ModalRoute.of(context);
     final isClose = route is PageRoute<dynamic> && route.fullscreenDialog;
     final iconData = isClose ? AppIcons.clear() : AppIcons.back();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final effectiveColor = color ?? tokens.colors.onSurface;
 
     return MiuixIconButton(

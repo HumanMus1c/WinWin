@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 /// Wraps [child] with a repeating shimmer/sweep animation, commonly used as
 /// the loading state for list cards.
@@ -46,7 +46,7 @@ class _SkeletonState extends State<Skeleton>
       valueListenable: Pref.demoModeNotifier,
       builder: (context, demo, _) {
         if (demo) return widget.child;
-        final tokens = AppThemeHost.of(context);
+        final tokens = TeakTheme.of(context);
         final isDark = tokens.isDark;
         final shimmerColor = isDark
             ? AppColors.white.withValues(alpha: 0.12)
@@ -87,8 +87,8 @@ class _SkeletonState extends State<Skeleton>
 
 /// Returns the standard background color for skeleton blocks according to current theme.
 Color skeletonBlockColor(BuildContext context) {
-  final cs = AppThemeHost.of(context).colors;
-  final isDark = AppThemeHost.of(context).isDark;
+  final cs = TeakTheme.of(context).colors;
+  final isDark = TeakTheme.of(context).isDark;
   return isDark
       ? cs.surfaceContainerHighest
       : cs.surfaceContainerHighest.withValues(alpha: 0.6);

@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart'
     show DragStartBehavior, GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/widgets.dart';
 import 'package:winwin/core/log/app_logger.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_colors.dart';
 
 /// 项目自有滚动条（零 material、零 flutter_miuix 依赖，自绘 painter）。
@@ -617,7 +617,7 @@ class _AppScrollBarState extends State<AppScrollBar>
 
   /// 通道布局：内容经 `Expanded` 让位，滚动条独占最外侧 [laneThickness] 通道。
   Widget _buildLane(BuildContext context, bool vertical) {
-    final onSurface = AppThemeHost.of(context).colors.onSurface;
+    final onSurface = TeakTheme.of(context).colors.onSurface;
 
     final lane = Listener(
       // 通道是覆盖层（与内容区并列），滚轮不会命中 Scrollable，需手动转发。

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/contrast_policy.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_shapes.dart';
 
 /// 解析大会员角标展示文案。
@@ -93,7 +93,7 @@ class UserVipBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = resolveUserVipBadgeLabel(label, vipType);
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
 

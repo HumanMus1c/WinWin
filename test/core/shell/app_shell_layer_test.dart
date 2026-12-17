@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixScaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/core/input/app_escape_scope.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
@@ -8,7 +7,7 @@ import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/core/shell/app_shell.dart';
 import 'package:winwin/core/shell/global_back_button.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_transparent_host.dart';
 import 'package:winwin/core/shell/app_transition.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
@@ -16,7 +15,7 @@ import 'package:winwin/core/shell/miuix_compat.dart';
 /// MD3 库级退役（Part B）L0 替身层回归测试。
 ///
 /// 防回归点：
-/// 1. `AppTokens/AppThemeHost`：主题取用通道（未挂宿主时按平台亮度回退）；
+/// 1. `TeakTokens/TeakTheme`：主题取用通道（未挂宿主时按平台亮度回退）；
 /// 2. `AppScaffold`：页面骨架替身（MiuixScaffold + token 背景）；
 /// 3. `AppRoute`：路由替身（PageRoute + Miuix 转场核 + 300ms）；
 /// 4. `AppDialogRoute/showAppDialog`：**仍是 PopupRoute**（Esc 分层语义依赖）
@@ -30,14 +29,14 @@ import 'package:winwin/core/shell/miuix_compat.dart';
 /// 主题/本地化（原"MaterialApp 等价面"用例随 material_ui 退役删除）；SDK material
 /// 环境由 [MiuixCompat] 局部提供（用例 ⑤ 承接该契约）。
 void main() {
-  testWidgets('AppThemeHost：未挂宿主按平台亮度回退，挂载后向子树供给 Token',
+  testWidgets('TeakTheme：未挂宿主按平台亮度回退，挂载后向子树供给 Token',
       (tester) async {
-    late AppTokens fallback;
+    late TeakTokens fallback;
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
         child: Builder(builder: (context) {
-          fallback = AppThemeHost.of(context);
+          fallback = TeakTheme.of(context);
           return const SizedBox.shrink();
         }),
       ),
@@ -45,14 +44,14 @@ void main() {
     // 测试环境默认平台亮度为浅色（无宿主时的回退口径）。
     expect(fallback.isDark, isFalse);
 
-    late AppTokens provided;
+    late TeakTokens provided;
     await tester.pumpWidget(
-      AppThemeHost(
-        tokens: AppThemeHost.tokensFor(Brightness.dark),
+      TeakTheme(
+        tokens: TeakTheme.tokensFor(Brightness.dark),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Builder(builder: (context) {
-            provided = AppThemeHost.of(context);
+            provided = TeakTheme.of(context);
             return const SizedBox.shrink();
           }),
         ),
@@ -62,9 +61,9 @@ void main() {
   });
 
   testWidgets('AppScaffold：渲染 body 且背景取 Token 应用背景色', (tester) async {
-    final tokens = AppThemeHost.tokensFor(Brightness.dark);
+    final tokens = TeakTheme.tokensFor(Brightness.dark);
     await tester.pumpWidget(
-      AppThemeHost(
+      TeakTheme(
         tokens: tokens,
         child: const Directionality(
           textDirection: TextDirection.ltr,
@@ -213,8 +212,8 @@ void main() {
     final navKey = GlobalKey<NavigatorState>();
     late BuildContext hostContext;
     await tester.pumpWidget(
-      AppThemeHost(
-        tokens: AppThemeHost.tokensFor(Brightness.light),
+      TeakTheme(
+        tokens: TeakTheme.tokensFor(Brightness.light),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Navigator(
@@ -281,8 +280,8 @@ void main() {
     late legacy.MaterialLocalizations localizations;
     late Brightness brightness;
     await tester.pumpWidget(
-      AppThemeHost(
-        tokens: AppThemeHost.tokensFor(Brightness.dark),
+      TeakTheme(
+        tokens: TeakTheme.tokensFor(Brightness.dark),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: MiuixCompat(
@@ -305,7 +304,7 @@ void main() {
       (tester) async {
     final navKey = GlobalKey<NavigatorState>();
     final escapeObserver = AppEscapeNavigatorObserver();
-    late AppTokens tokens;
+    late TeakTokens tokens;
 
     await tester.pumpWidget(
       AppShell(
@@ -315,7 +314,7 @@ void main() {
         escapeObserver: escapeObserver,
         backButtonController: GlobalBackButtonController(),
         home: Builder(builder: (context) {
-          tokens = AppThemeHost.of(context);
+          tokens = TeakTheme.of(context);
           return const Text('首页');
         }),
       ),

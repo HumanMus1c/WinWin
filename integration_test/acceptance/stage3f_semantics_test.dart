@@ -8,10 +8,9 @@
 //
 // 运行：flutter test integration_test/acceptance/stage3f_semantics_test.dart -d windows
 import 'package:flutter/widgets.dart';
-import 'package:flutter_miuix/miuix.dart' show MiuixGlassRendering;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/dynamics/view.dart';
 import 'package:winwin/pages/whisper/view.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
@@ -37,7 +36,7 @@ void main() {
     );
 
     // ① 运行期 Token 自洽。
-    final tokens = AppThemeHost.of(tester.element(find.byType(MainLayout)));
+    final tokens = TeakTheme.of(tester.element(find.byType(MainLayout)));
     expect(tokens.colors.surface, tokens.colors.background,
         reason: 'surface 应与页面底色同义');
     expect(tokens.colors.surfaceContainer, const Color(0xFFFFFFFF),

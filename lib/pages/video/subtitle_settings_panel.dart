@@ -12,7 +12,6 @@ import 'package:winwin/pages/video/subtitle_controller.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -83,7 +82,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
 
     return MiuixDialogShell(
       constraints: const BoxConstraints(maxWidth: 480, maxHeight: 640),
@@ -115,7 +114,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
     );
   }
 
-  Widget _buildList(AppTokens tokens) {
+  Widget _buildList(TeakTokens tokens) {
     final sub = widget.controller.subtitle;
     void selectAi(SubtitlePreference pref) {
       setState(() => _aiPref = pref);
@@ -145,7 +144,7 @@ class _SubtitleSettingsDialogState extends State<_SubtitleSettingsDialog> {
                 child: Text(
                   '当前视频暂无可用字幕',
                   style: tokens.ink.copyWith(
-                    color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                    color: TeakTheme.of(context).colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -411,7 +410,7 @@ class _SliderRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: AppThemeHost.of(context).ink),
+              Text(label, style: TeakTheme.of(context).ink),
               const Spacer(),
               Text(
                 valueLabel,
@@ -432,7 +431,7 @@ class _SliderRow extends StatelessWidget {
                     child: AppIcon(
                       AppIcons.refresh(),
                       size: 15,
-                      color: AppThemeHost.of(context).colors.onSurfaceVariant,
+                      color: TeakTheme.of(context).colors.onSurfaceVariant,
                     ),
                   ),
                 ),

@@ -16,7 +16,7 @@ import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
 import 'package:winwin/common/widgets/video_card/video_card_v.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 
 import '../support/app_test_host.dart';
 
@@ -112,7 +112,7 @@ void main() {
       );
       await tester.pump();
 
-      final tokens = AppThemeHost.tokensFor(Brightness.light);
+      final tokens = TeakTheme.tokensFor(Brightness.light);
       final cs = tokens.colors;
       final badges = find.byType(PBadge);
       expect(badges, findsNWidgets(2));

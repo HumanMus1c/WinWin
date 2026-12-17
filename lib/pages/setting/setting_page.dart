@@ -7,7 +7,7 @@ import 'package:winwin/pages/setting/setting_type.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 
 /// 设置主页面 — 桌面端双栏布局。
@@ -60,7 +60,7 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     return AppScaffold(
       body: Row(
@@ -115,7 +115,7 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  Widget _buildCategoryItem(AppTokens tokens, _SettingEntry item) {
+  Widget _buildCategoryItem(TeakTokens tokens, _SettingEntry item) {
     final isSelected = item.type == _type;
     return AppListItem(
       icon: item.icon,

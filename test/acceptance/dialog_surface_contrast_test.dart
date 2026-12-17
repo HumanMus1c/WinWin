@@ -1,13 +1,12 @@
 // 回归：字体选择等弹窗与压暗背景的分层对比度。
 //
-// 背景：阶段3F 起 `AppPalette.surface` = 页面底色；对话框若继续取 `surface`，
+// 背景：阶段3F 起 `TeakColorScheme.surface` = 页面底色；对话框若继续取 `surface`，
 // 深色主题下会与 42% 黑遮罩糊成一片（实机反馈「字体选择弹窗看不见卡片」）。
 // 本用例锁定 `MiuixDialogShell` 的卡片面必须取 `surfaceContainer` 且与页底分层。
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixSurface;
+import 'package:teak_ui/teak_ui.dart' show TeakColorScheme, MiuixSurface;
 import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 import '../support/app_test_host.dart';
 
@@ -25,7 +24,7 @@ void main() {
     await tester.pump();
 
     final surface = tester.widget<MiuixSurface>(find.byType(MiuixSurface));
-    final palette = AppPalette.dark;
+    final palette = TeakColorScheme.dark;
 
     expect(surface.color, palette.surfaceContainer,
         reason: '弹窗底色应为卡片面 #242424，而不是页面底色（纯黑）');
@@ -44,7 +43,7 @@ void main() {
     await tester.pump();
 
     final surface = tester.widget<MiuixSurface>(find.byType(MiuixSurface));
-    final palette = AppPalette.light;
+    final palette = TeakColorScheme.light;
 
     expect(surface.color, palette.surfaceContainer);
     expect(surface.color, const Color(0xFFFFFFFF));

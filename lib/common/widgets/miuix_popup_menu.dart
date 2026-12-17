@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 
 /// 自研 Miuix 弹层菜单壳（阶段4h）。
@@ -287,8 +286,8 @@ class _PopupOverlay extends StatelessWidget {
     final selectedContentColor = baseColors.selectedContentColor;
     // 文本基底：覆写 WidgetsApp 的默认"黄绿双下划线"错误样式
     // （浮层无 Material/DefaultTextStyle 时 Text 合并到该样式）。
-    final appTokens = AppThemeHost.of(context);
-    final bodyStyle = appTokens.ink.copyWith(
+    final tokens = TeakTheme.of(context);
+    final bodyStyle = tokens.ink.copyWith(
       decoration: TextDecoration.none,
       fontFamily: appFontFamilyOf(context),
     );
@@ -349,7 +348,7 @@ class _PopupOverlay extends StatelessWidget {
                         child: Text(
                           title!,
                           style:
-                              AppThemeHost.of(context).ink
+                              TeakTheme.of(context).ink
                                   .copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: contentColor,

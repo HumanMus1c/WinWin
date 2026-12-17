@@ -1,4 +1,4 @@
-import 'package:teak_ui/teak_ui.dart' show MiuixBasicComponent, MiuixHorizontalDivider, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakTokens, MiuixBasicComponent, MiuixHorizontalDivider, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_chip.dart';
@@ -22,7 +22,6 @@ import 'package:winwin/pages/whisper/session/session_pagination_policy.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -386,7 +385,7 @@ class _SessionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final unread = (session['unread_count'] as num?)?.toInt() ?? 0;
     final isPinned = ((session['top_ts'] as num?)?.toInt() ?? 0) > 0;
     final isDnd = (session['is_dnd'] as num?)?.toInt() == 1;
@@ -488,7 +487,7 @@ class _SessionTile extends StatelessWidget {
     );
   }
 
-  Widget _flag(AppTokens tokens, String text, {Color? color}) {
+  Widget _flag(TeakTokens tokens, String text, {Color? color}) {
     final c = color ?? tokens.colors.primary;
     return Container(
       margin: const EdgeInsets.only(left: 6),

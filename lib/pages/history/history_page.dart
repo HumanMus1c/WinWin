@@ -1,5 +1,4 @@
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixCard, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
@@ -35,7 +34,6 @@ import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -813,7 +811,7 @@ class _HistoryCardState extends State<_HistoryCard> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
     final radius = shapes.medium;

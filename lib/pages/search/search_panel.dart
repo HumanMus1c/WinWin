@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixPressFeedbackType, MiuixPressable, MiuixButton;
 import 'package:cached_network_image_ce/cached_network_image.dart';
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
@@ -29,7 +29,6 @@ import 'package:winwin/utils/load_more_gate.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -288,7 +287,7 @@ class _SearchPanelState extends State<SearchPanel>
   // ─────────────────────────── 用户卡片 ───────────────────────────
 
   Widget _buildUserCard(SearchUserItemModel item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixCard(
       child: MiuixPressable(
         feedbackType: MiuixPressFeedbackType.sink,
@@ -413,7 +412,7 @@ class _SearchPanelState extends State<SearchPanel>
   // ─────────────────────────── 直播卡片 ───────────────────────────
 
   Widget _buildLiveCard(SearchLiveItemModel item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixCard(
       child: MiuixPressable(
         feedbackType: MiuixPressFeedbackType.sink,
@@ -541,7 +540,7 @@ class _SearchPanelState extends State<SearchPanel>
   // ─────────────────────────── 番剧/影视卡片 ───────────────────────────
 
   Widget _buildPgcCard(SearchPgcItemModel item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return MiuixCard(
       child: MiuixPressable(
         feedbackType: MiuixPressFeedbackType.sink,
@@ -642,7 +641,7 @@ class _SearchPanelState extends State<SearchPanel>
   // ─────────────────────────── 专栏卡片 ───────────────────────────
 
   Widget _buildArticleCard(SearchArticleItemModel item) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final hasImg = item.imageUrls != null && item.imageUrls!.isNotEmpty;
     return MiuixCard(
       child: MiuixPressable(
@@ -767,11 +766,11 @@ class _SearchPanelState extends State<SearchPanel>
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIcon(AppIcons.searchEmpty(),
-              size: 48, color: AppThemeHost.of(context).colors.onSurfaceVariant),
+              size: 48, color: TeakTheme.of(context).colors.onSurfaceVariant),
           const SizedBox(height: Style.sm),
           Text(
             '没有找到相关内容',
-            style: TextStyle(color: AppThemeHost.of(context).colors.onSurfaceVariant),
+            style: TextStyle(color: TeakTheme.of(context).colors.onSurfaceVariant),
           ),
         ],
       ),

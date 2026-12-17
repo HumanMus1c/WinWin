@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixPressFeedbackType, MiuixPressable;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixPressFeedbackType, MiuixPressable;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_shapes.dart';
@@ -16,7 +16,6 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/utils/duration_utils.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 /// 演示模式：演示卡片右键/长按"更多选项"菜单（使用占位数据，不触发云端写操作）。
 void _showDemoCardMenu(BuildContext context, Offset position, int seed) {
@@ -72,7 +71,7 @@ class DemoVideoOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return IgnorePointer(
       child: Container(
         decoration: BoxDecoration(
@@ -150,7 +149,7 @@ class DemoVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final followed = Random(seed).nextBool();
     // 与正常模式一致：官方「热门」章只出现在底部章位，其余定性理由上封面。
@@ -329,7 +328,7 @@ class DemoVideoCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final durationText = DurationUtils.formatDuration(
       DemoOverrides.durationSeconds('demo.hcard.$seed'),

@@ -2,14 +2,14 @@
 //
 // 断言口径：
 //   ① 全库禁止把 `outline` 当文本/图标色（描边用法显式豁免）；
-//   ② `AppPalette.surface` 与页面背景同义，卡片/面板面统一走 `surfaceContainer`；
+//   ② `TeakColorScheme.surface` 与页面背景同义，卡片/面板面统一走 `surfaceContainer`；
 //   ③ 应用侧 `surface` 与库级 `MiuixColors.surface` 取值一致（跨体系语义对齐）；
 //   ④ `primaryContainer` 观测项：应用侧为粉容器，库级保留默认（与 bdFun 一致）。
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 
 /// 允许 `outline` 作描边的文件（该行或上一行为 border 声明）。
@@ -61,28 +61,28 @@ void main() {
 
   group('阶段3F·surface 语义对齐', () {
     test('应用侧 surface == background（页面底色）', () {
-      expect(AppPalette.light.surface, AppPalette.light.background);
-      expect(AppPalette.dark.surface, AppPalette.dark.background);
+      expect(TeakColorScheme.light.surface, TeakColorScheme.light.background);
+      expect(TeakColorScheme.dark.surface, TeakColorScheme.dark.background);
     });
 
     test('卡片/面板白面走 surfaceContainer', () {
-      expect(AppPalette.light.surfaceContainer, const Color(0xFFFFFFFF));
-      expect(AppPalette.dark.surfaceContainer, const Color(0xFF242424));
+      expect(TeakColorScheme.light.surfaceContainer, const Color(0xFFFFFFFF));
+      expect(TeakColorScheme.dark.surfaceContainer, const Color(0xFF242424));
     });
 
     test('应用侧 surface 与库级 MiuixColors.surface 取值一致', () {
-      expect(miuixBridgeLightColors().surface, AppPalette.light.surface);
-      expect(miuixBridgeDarkColors().surface, AppPalette.dark.surface);
+      expect(miuixBridgeLightColors().surface, TeakColorScheme.light.surface);
+      expect(miuixBridgeDarkColors().surface, TeakColorScheme.dark.surface);
     });
 
     test('primaryContainer 观测项：应用侧粉容器 / 库级保留默认', () {
-      // 应用侧（AppPalette）承担品牌粉容器语义。
-      expect(AppPalette.light.primaryContainer, const Color(0xFFFFD9E3));
+      // 应用侧（TeakColorScheme）承担品牌粉容器语义。
+      expect(TeakColorScheme.light.primaryContainer, const Color(0xFFFFD9E3));
       // 库级映射与 bdFun 一致不覆盖（保留 flutter_miuix 默认），此处仅锁
       // 「不与应用侧粉容器混用」这一事实，避免误以为桥接已映射。
       expect(
         miuixBridgeLightColors().primaryContainer,
-        isNot(AppPalette.light.primaryContainer),
+        isNot(TeakColorScheme.light.primaryContainer),
       );
     });
   });

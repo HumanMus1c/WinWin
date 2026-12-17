@@ -1,5 +1,5 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_colors.dart';
@@ -20,7 +20,6 @@ import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/ui/components/app_progress.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -121,7 +120,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     // 2026-10-08 起二级页去除页面标题栏（标题已在正文头部卡片以 PBadge + 文本展示）；
@@ -270,7 +269,7 @@ class _SeasonSeriesDetailPageState extends State<SeasonSeriesDetailPage> {
   }
 
   Widget _buildVideoItem(MemberVideoItem item, int index) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final bvid = item.bvid;
 

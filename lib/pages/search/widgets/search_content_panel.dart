@@ -2,13 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show
-        MiuixBasicComponent,
-        MiuixIconButton,
-        MiuixPressFeedbackType,
-        MiuixPressable,
-        MiuixTextButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixBasicComponent, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixTextButton;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
@@ -16,7 +10,6 @@ import 'package:winwin/common/widgets/app_chip.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/http/loading_state.dart';
@@ -319,7 +312,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
   }
 
   Widget _buildHistoryHeader() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -369,7 +362,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
 
   /// 第二行搜索历史：搜索后观看稿件对应的作者与直接访问过的用户空间用户。
   Widget _buildVisitedUserChips() {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
 
     // 演示模式：本地演示用户卡片（程序图标 + WinWin，布局对齐正常模式）。
@@ -569,7 +562,7 @@ class _SearchContentPanelState extends State<SearchContentPanel> {
 
   /// 热搜标题行：「大家都在搜」+（可选）「完整榜单 ›」+「刷新」。
   Widget _buildTrendingHeader({required VoidCallback? onRefresh}) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final onOpenFullRank = widget.onOpenFullRank;
     return Row(

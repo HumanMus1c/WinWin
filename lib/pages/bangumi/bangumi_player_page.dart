@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
-import 'package:teak_ui/teak_ui.dart' show MiuixHorizontalDivider, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixVerticalDivider, MiuixTextButton, MiuixButton;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakColorScheme, MiuixHorizontalDivider, MiuixIconButton, MiuixPressFeedbackType, MiuixPressable, MiuixVerticalDivider, MiuixTextButton, MiuixButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
@@ -54,7 +54,6 @@ import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/glass_contrast_widgets.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/utils/viewport_load_budget.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
@@ -858,7 +857,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
 
     final isFill = _fullscreen || _inAppFullscreen;
     // 返回按钮由壳层单实例承担（观感/副作用见 _backButtonSpec）。
@@ -1004,7 +1003,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     return AnimatedBuilder(
       animation: _scrollController,
       builder: (context, _) {
-        final tokens = AppThemeHost.of(context);
+        final tokens = TeakTheme.of(context);
         final opacity = forceOpaque ? 1.0 : _topBarScrollOpacity();
         final overVideo = opacity < 0.5;
         // 半透明容器对比度策略（ThemeContrastPolicy）：顶栏拍平到页面背景后，
@@ -1145,7 +1144,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 桌面宽屏双栏布局（左 7: 播放器+互动+简介，右 3: 选集/评论 Tab）
-  Widget _buildWideLayout(AppPalette cs) {
+  Widget _buildWideLayout(TeakColorScheme cs) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1238,7 +1237,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 窄屏单列布局（视频 + 弹幕 + 选集/简介/评论 Tab，支持滚动挤压缩放）
-  Widget _buildNarrowLayout(AppPalette cs) {
+  Widget _buildNarrowLayout(TeakColorScheme cs) {
     return Stack(
       children: [
         LayoutBuilder(
@@ -1351,7 +1350,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
 
   // ─────────────────────────── 选集 Sidebar ───────────────────────────
 
-  Widget _buildEpisodesSidebar(AppPalette cs) {
+  Widget _buildEpisodesSidebar(TeakColorScheme cs) {
     final ordered = _episodesDescending ? _episodes.reversed.toList() : _episodes;
 
     return Column(
@@ -1495,7 +1494,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
 
   // ─────────────────────────── 评论区（共享普通视频稿件样式） ───────────────────────────
 
-  Widget _buildCommentsSidebar(AppPalette cs) {
+  Widget _buildCommentsSidebar(TeakColorScheme cs) {
     return Column(
       children: [
         Padding(
@@ -1515,8 +1514,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 评论排序行（对标普通视频稿件 CommentSortHeader）
-  Widget _buildCommentSortRow(AppPalette cs) {
-    final tokens = AppThemeHost.of(context);
+  Widget _buildCommentSortRow(TeakColorScheme cs) {
+    final tokens = TeakTheme.of(context);
     Widget sortBtn(String label, int mode) {
       final selected = _replyMode == mode;
       return MiuixPressable(
@@ -1576,7 +1575,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 评论列表（使用普通视频稿件设计）
-  Widget _buildReplyListView(AppPalette cs) {
+  Widget _buildReplyListView(TeakColorScheme cs) {
     if (_replies.isEmpty && _loadingReplies) {
       return const Center(child: AppProgressIndicator());
     }
@@ -1598,7 +1597,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
 
   /// 普通视频稿件同款评论卡片
   Widget _buildReplyTile(ReplyItemModel reply) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final member = reply.member;
     final grayStyle = TextStyle(
       fontSize: AppFontSizes.bodySmall,
@@ -1830,7 +1829,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     ReplyItemModel root, {
     bool isLast = false,
   }) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final subMember = sub.member;
     final rootRpid = root.rpid;
     final subEnd = rootRpid != null && (_subEnd[rootRpid] ?? false);
@@ -2003,8 +2002,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 评论列表尾部
-  Widget _buildReplyTrailer(AppPalette cs) {
-    final tokens = AppThemeHost.of(context);
+  Widget _buildReplyTrailer(TeakColorScheme cs) {
+    final tokens = TeakTheme.of(context);
     if (_loadingReplies) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: Style.lg),
@@ -2084,10 +2083,10 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppThemeHost.of(context).colors.surfaceContainer,
+        color: TeakTheme.of(context).colors.surfaceContainer,
         borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
         border: Border.all(
-          color: AppThemeHost.of(context).colors.outlineVariant.withValues(alpha: 0.2),
+          color: TeakTheme.of(context).colors.outlineVariant.withValues(alpha: 0.2),
         ),
       ),
       child: child,
@@ -2165,7 +2164,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
     };
   }
 
-  Widget _buildFollowButton(AppPalette cs) {
+  Widget _buildFollowButton(TeakColorScheme cs) {
     // Builder 取按钮自身 context：取消追番确认 droplist 锚定到按钮下方。
     return Builder(
       builder: (btnContext) => MiuixButton(
@@ -2187,8 +2186,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 视频下方交互区（对标普通视频稿件 detail_page.dart 的 _buildInfoSection）
-  Widget _buildInfoSection(AppPalette cs) {
-    final tokens = AppThemeHost.of(context);
+  Widget _buildInfoSection(TeakColorScheme cs) {
+    final tokens = TeakTheme.of(context);
     final stat = widget.detail.stat;
     final grayStyle = TextStyle(fontSize: AppFontSizes.bodySmall, color: cs.onSurfaceVariant);
     final epStat = VideoStat(
@@ -2337,7 +2336,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 番剧简介卡片（默认 3 行折叠，可展开/收起；展开后含声优与制作人员）
-  Widget _buildDescSection(AppPalette cs) {
+  Widget _buildDescSection(TeakColorScheme cs) {
     final desc = widget.detail.evaluate.trim();
     final hasActors = widget.detail.actors.isNotEmpty;
     final hasStaff = widget.detail.staff.isNotEmpty;
@@ -2399,7 +2398,7 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
   }
 
   /// 风格标签行
-  Widget _buildTagsSection(AppPalette cs) {
+  Widget _buildTagsSection(TeakColorScheme cs) {
     if (widget.detail.styles.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: Style.md),

@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/core/demo/demo_overrides.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/utils/date_utils.dart';
 import 'package:winwin/utils/duration_utils.dart';
@@ -91,7 +91,7 @@ class VideoCardInfoColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final effectiveOwner = demo ? kDemoDisplayName : ownerName;
 
@@ -208,7 +208,7 @@ class VideoCardInfoColumn extends StatelessWidget {
   /// 信息行统一字号：与历史/稍后再看既有 11 口径一致，避免继承 14 撑破行高。
   static const double _metaIconSize = 12;
 
-  static TextStyle? _metaTextStyle(AppTokens tokens, AppPalette cs) =>
+  static TextStyle? _metaTextStyle(TeakTokens tokens, TeakColorScheme cs) =>
       tokens.ink.copyWith(
         color: cs.onSurfaceVariant,
         fontSize: AppFontSizes.labelMedium,

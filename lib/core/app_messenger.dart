@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:winwin/theme/app_glass.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart' show appFontFamilyOf;
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/app_typography.dart';
 
 /// 浮层提示卡的最大宽度（含内边距）。
@@ -182,7 +181,7 @@ class _MiuixToastCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final displayText = _breakLongSegments(message);
     // 反色卡：亮色主题用暗卡（inverseSurface），暗色主题用亮卡；

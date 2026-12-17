@@ -8,7 +8,6 @@ import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 
 export 'app_desktop_interaction.dart';
 export 'app_press_feedback.dart';
@@ -68,7 +67,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const t = _Tokens();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final r = radius ?? t.shapes.medium.x;
 
@@ -106,7 +105,7 @@ class AppGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const t = _Tokens();
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     // 阶段5d-L1：M3 分支已移除；MiuixCard + squircle 裁角（防按压溢出）。
     final r = t.shapes.large.x;
     return Container(
@@ -237,7 +236,7 @@ class AppListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final tint = iconTint ?? cs.primary;
 
@@ -607,7 +606,7 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final controller = _effectiveController;
     final formatters = widget.inputFormatters;
     final hasFormatters = formatters?.isNotEmpty ?? false;
@@ -734,7 +733,7 @@ class AppSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     return AppTextField(
       controller: controller,
       focusNode: focusNode,
@@ -805,7 +804,7 @@ class AppActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const t = _Tokens();
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     // 阶段5d-L1：M3 分支已移除。
     final contentColor = iconTint ?? cs.onSurfaceVariant;
@@ -874,7 +873,7 @@ class AppProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = AppThemeHost.of(context).colors;
+    final cs = TeakTheme.of(context).colors;
     final v = (value == null || !value!.isFinite)
         ? 0.0
         : value!.clamp(0.0, 1.0);

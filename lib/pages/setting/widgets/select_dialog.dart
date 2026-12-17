@@ -5,7 +5,6 @@ import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
 import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 
@@ -33,7 +32,7 @@ class SelectDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     final titleMedium = tokens.ink;
     final subtitleStyle = tokens.ink.copyWith(

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -181,7 +181,7 @@ class OfficialVerifyAvatarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final iconColor = switch (badge.tone) {
       OfficialVerifyBadgeTone.personal => AppDataColors.officialStarPersonal,
       OfficialVerifyBadgeTone.organization => AppDataColors.officialStarOrg,

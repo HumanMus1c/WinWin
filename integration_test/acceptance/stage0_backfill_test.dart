@@ -9,8 +9,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:teak_ui/teak_ui.dart' show MiuixGlassRendering, TeakPalette;
-import 'package:winwin/core/shell/app_theme_host.dart';
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixGlassRendering, TeakPalette;
 import 'package:winwin/ui/main_layout.dart';
 
 import '../support/real_app.dart';
@@ -47,8 +46,8 @@ void main() {
     expect(glassReady, isTrue,
         reason: '玻璃着色器仅 ${MiuixGlassRendering.loadedPrograms.length}/6');
 
-    // ③ 共存条件下主题宿主可解析（AppThemeHost 正常提供了两套 Token）。
-    final tokens = AppThemeHost.tokensFor(Brightness.light);
+    // ③ 共存条件下主题宿主可解析（TeakTheme 正常提供了两套 Token）。
+    final tokens = TeakTheme.tokensFor(Brightness.light);
     expect(tokens.colors.primary, const Color(0xFFFB7299));
 
     expect(tester.takeException(), isNull, reason: '启动链路出现未捕获异常');

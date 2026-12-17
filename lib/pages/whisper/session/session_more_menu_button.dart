@@ -12,7 +12,6 @@ import 'package:winwin/http/loading_state.dart';
 import 'package:winwin/http/msg.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 
@@ -67,7 +66,7 @@ List<ContextMenuAction> buildSessionMenuActions({
   required VoidCallback onReport,
   required VoidCallback onRemove,
 }) {
-  final cs = AppThemeHost.of(context).colors;
+  final cs = TeakTheme.of(context).colors;
   return [
     ContextMenuAction(
       title: isPinned ? '取消置顶' : '置顶会话',
@@ -124,7 +123,7 @@ class SessionMoreMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final actions = buildSessionMenuActions(
       context: context,
       isPinned: isPinned,

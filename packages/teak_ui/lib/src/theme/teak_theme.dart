@@ -1,17 +1,18 @@
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart' show TeakPalette;
 
-/// 应用调色板（取代 Material `ColorScheme` 的读取面）。
+import 'teak_palette.dart';
+
+/// Teak 调色板（取代 Material `ColorScheme` 的读取面）。
 ///
-/// 字段名与 `ColorScheme` **一一对齐**，便于迁移期做纯机械替换：
-/// `Theme.of(context).colorScheme.X` → `AppThemeHost.of(context).colors.X`。
+/// 字段名与 `ColorScheme` 一一对齐，便于纯机械迁移：
+/// `Theme.of(context).colorScheme.X` → `TeakTheme.of(context).colors.X`。
 ///
-/// 取值**全部来自 `TeakPalette` 的 HyperOS 角色常量**
-/// （`hyperLight*` / `hyperDark*`，与过渡期 ThemeData 的 ColorScheme 同源）
-/// → 迁移零视觉漂移。
+/// 取值全部来自 [TeakPalette] 的 HyperOS 角色常量：
+/// - `surface` = 页面底色（与 `MiuixColors.surface` 同义）；
+/// - 卡片 / 面板白面一律用 `surfaceContainer`。
 @immutable
-class AppPalette {
-  const AppPalette({
+class TeakColorScheme {
+  const TeakColorScheme({
     required this.primary,
     required this.onPrimary,
     required this.primaryContainer,
@@ -68,10 +69,10 @@ class AppPalette {
   /// 反色面上的内容色。
   final Color onInverseSurface;
 
-  /// 遮罩色（对话框/弹层 barrier）。
+  /// 遮罩色（对话框 / 弹层 barrier）。
   final Color scrim;
 
-  static const AppPalette light = AppPalette(
+  static const TeakColorScheme light = TeakColorScheme(
     primary: TeakPalette.hyperLightPrimary,
     onPrimary: TeakPalette.hyperLightOnPrimary,
     primaryContainer: TeakPalette.hyperLightPrimaryContainer,
@@ -82,13 +83,9 @@ class AppPalette {
     onSecondaryContainer: TeakPalette.hyperLightOnSurface,
     tertiary: TeakPalette.hyperLightTertiary,
     tertiaryContainer: TeakPalette.hyperLightTertiaryContainer,
-    // 阶段3F 语义统一：`surface` = **页面底色**（与 MiuixColors.surface 同义）；
-    // 卡片/面板白面一律用 `surfaceContainer`。
     surface: TeakPalette.hyperLightBackground,
-    // HyperOS 派生：页底与白卡之间的低层级容器
     surfaceContainerLow: TeakPalette.hyperLightSurfaceContainerLow,
     surfaceContainer: TeakPalette.hyperLightSurfaceContainer,
-    // HyperOS surfaceContainerHigh
     surfaceContainerHigh: TeakPalette.hyperLightSurfaceContainerHighest,
     surfaceContainerHighest: TeakPalette.hyperLightSurfaceContainerHighest,
     onSurface: TeakPalette.hyperLightOnSurface,
@@ -99,13 +96,12 @@ class AppPalette {
     onBackground: TeakPalette.hyperLightOnSurface,
     error: TeakPalette.hyperLightError,
     onError: TeakPalette.hyperLightOnPrimary,
-    // HyperOS 反色卡（Toast）：亮色主题用深卡
     inverseSurface: TeakPalette.hyperLightInverseSurface,
     onInverseSurface: TeakPalette.hyperLightOnInverseSurface,
     scrim: TeakPalette.scrim,
   );
 
-  static const AppPalette dark = AppPalette(
+  static const TeakColorScheme dark = TeakColorScheme(
     primary: TeakPalette.hyperDarkPrimary,
     onPrimary: TeakPalette.hyperDarkOnPrimary,
     primaryContainer: TeakPalette.hyperDarkPrimaryContainer,
@@ -116,12 +112,9 @@ class AppPalette {
     onSecondaryContainer: TeakPalette.hyperDarkOnSurface,
     tertiary: TeakPalette.hyperDarkTertiary,
     tertiaryContainer: TeakPalette.hyperDarkTertiaryContainer,
-    // 阶段3F 语义统一：`surface` = 页面底色（深色为纯黑），卡片用 surfaceContainer。
     surface: TeakPalette.hyperDarkBackground,
-    // HyperOS 派生：纯黑页底与 #242424 卡片之间的低层级容器
     surfaceContainerLow: TeakPalette.hyperDarkSurfaceContainerLow,
     surfaceContainer: TeakPalette.hyperDarkSurfaceContainer,
-    // HyperOS surfaceContainerHigh
     surfaceContainerHigh: TeakPalette.hyperDarkSurfaceContainer,
     surfaceContainerHighest: TeakPalette.hyperDarkSurfaceContainerHighest,
     onSurface: TeakPalette.hyperDarkOnSurface,
@@ -132,43 +125,34 @@ class AppPalette {
     onBackground: TeakPalette.hyperDarkOnSurface,
     error: TeakPalette.hyperDarkError,
     onError: TeakPalette.hyperDarkOnPrimary,
-    // HyperOS 反色卡（Toast）：深色主题用亮卡
     inverseSurface: TeakPalette.hyperDarkInverseSurface,
     onInverseSurface: TeakPalette.hyperDarkOnInverseSurface,
     scrim: TeakPalette.scrim,
   );
 
   /// 纯黑主题的深色变体：HyperOS 深色已恒为纯黑背景，故与 [dark] 同源。
-  static const AppPalette darkPureBlack = dark;
+  static const TeakColorScheme darkPureBlack = dark;
 
-  /// 按明暗取调色板（静态单例，供 [AppTokens] 直接引用）。
-  static AppPalette forBrightness(Brightness brightness) =>
+  /// 按明暗取调色板。
+  static TeakColorScheme forBrightness(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 }
 
-/// 应用主题取用通道（MD3 库级退役的"主题宿主"替身）。
-///
-/// 取代 `Theme.of(context).colorScheme` 通道：明暗、配色（[AppPalette]）与
-/// 文本样式面由 [AppThemeHost] 供给；形状 / 外壳 / 字距为**静态单例**，
-/// 直接读取 `AppShapes.miuix` / `AppChrome.miuix` / `AppTypography.miuix`，
-/// 不再进入 InheritedWidget。
+/// Teak 主题 Token（明暗 + 调色板 + 统一墨色）。
 @immutable
-class AppTokens {
-  const AppTokens({
+class TeakTokens {
+  const TeakTokens({
     required this.brightness,
     required this.colors,
   });
 
-  /// 当前明暗（来源：ThemeNotifier 解析后的最终态）。
+  /// 当前明暗。
   final Brightness brightness;
 
-  /// 项目调色板（取代 `colorScheme`）。
-  final AppPalette colors;
+  /// 调色板。
+  final TeakColorScheme colors;
 
-  /// 统一墨色：正文 / 标题共用（字号、字重由调用点或 `AppFontSizes` 提供）。
-  ///
-  /// 原文本样式槽位实际只携带 `onSurface` 墨色与 decoration，
-  /// 已收敛为单一 getter，避免消费点误以为槽位带字号。
+  /// 统一墨色：正文 / 标题共用（字号、字重由调用点或字号 Token 提供）。
   TextStyle get ink => TextStyle(
         color: colors.onSurface,
         decoration: TextDecoration.none,
@@ -181,7 +165,7 @@ class AppTokens {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is AppTokens &&
+      other is TeakTokens &&
           other.brightness == brightness &&
           identical(other.colors, colors);
 
@@ -189,27 +173,29 @@ class AppTokens {
   int get hashCode => Object.hash(brightness, colors);
 }
 
-/// 主题宿主：把 [AppTokens] 注入整树（挂载于 Navigator 之上，覆盖全部路由）。
-class AppThemeHost extends InheritedWidget {
-  const AppThemeHost({super.key, required this.tokens, required super.child});
+/// Teak 主题宿主：把 [TeakTokens] 注入整树（挂载于 Navigator 之上）。
+///
+/// 形状 / 外壳 / 字距为静态单例，不经 InheritedWidget；
+/// 仅明暗、调色板与墨色走本宿主。
+class TeakTheme extends InheritedWidget {
+  const TeakTheme({super.key, required this.tokens, required super.child});
 
-  final AppTokens tokens;
+  final TeakTokens tokens;
 
-  /// 按明暗构造一套 Token（调色板取项目常量，Token 数据零改动）。
-  static AppTokens tokensFor(Brightness brightness, {bool pureBlack = false}) =>
-      AppTokens(
+  /// 按明暗构造一套 Token。
+  static TeakTokens tokensFor(Brightness brightness, {bool pureBlack = false}) =>
+      TeakTokens(
         brightness: brightness,
         colors: (brightness == Brightness.dark && pureBlack)
-            ? AppPalette.darkPureBlack
-            : AppPalette.forBrightness(brightness),
+            ? TeakColorScheme.darkPureBlack
+            : TeakColorScheme.forBrightness(brightness),
       );
 
   /// 取当前 Token；未挂宿主时按平台亮度回退（防测试/未包裹子树崩溃）。
-  static AppTokens of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppThemeHost>()?.tokens ??
+  static TeakTokens of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TeakTheme>()?.tokens ??
       tokensFor(MediaQuery.platformBrightnessOf(context));
 
   @override
-  bool updateShouldNotify(AppThemeHost oldWidget) =>
-      oldWidget.tokens != tokens;
+  bool updateShouldNotify(TeakTheme oldWidget) => oldWidget.tokens != tokens;
 }

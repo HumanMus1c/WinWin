@@ -25,10 +25,8 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
-import 'package:teak_ui/teak_ui.dart'
-    show MiuixPressable, MiuixPressFeedbackType;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixPressable, MiuixPressFeedbackType;
 
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/theme/miuix_theme_bridge.dart';
 import 'package:winwin/theme/app_shapes.dart';
 
@@ -52,7 +50,7 @@ class AppDialogShell extends StatelessWidget {
   /// 尺寸约束，对齐 Material 默认 `minWidth: 280`。
   final BoxConstraints constraints;
 
-  /// 表面底色；null ⇒ `AppPalette.surfaceContainerHigh`（M3 对话框默认）。
+  /// 表面底色；null ⇒ `TeakColorScheme.surfaceContainerHigh`（M3 对话框默认）。
   final Color? backgroundColor;
 
   /// 圆角半径；null ⇒ `AppShapes.large`（= 主题 `dialogTheme` 的 `_miuixRadiusLarge`）。
@@ -62,7 +60,7 @@ class AppDialogShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     // 对齐 Material：`MediaQuery.viewInsetsOf(context) + insetPadding`。
     final EdgeInsets effectivePadding =
         MediaQuery.viewInsetsOf(context) + insetPadding;
@@ -140,7 +138,7 @@ class AppAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final TextDirection? textDirection = Directionality.maybeOf(context);
     final double paddingScaleFactor =
         _scalePadding(MediaQuery.textScalerOf(context).scale(1.0));
@@ -301,7 +299,7 @@ class AppSimpleDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final TextDirection? textDirection = Directionality.maybeOf(context);
     final double paddingScaleFactor =
         _scalePadding(MediaQuery.textScalerOf(context).scale(1.0));

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:teak_ui/teak_ui.dart' show MiuixCard, MiuixIconButton, MiuixTextButton, MiuixButton, MiuixButtonColors;
+import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixCard, MiuixIconButton, MiuixTextButton, MiuixButton, MiuixButtonColors;
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -12,7 +12,6 @@ import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_empty_state.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_theme_host.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -135,7 +134,7 @@ class _DownloadPageState extends State<DownloadPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppThemeHost.of(context);
+    final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const shapes = AppShapes.miuix;
 
