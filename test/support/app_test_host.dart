@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalMaterialLocalizations;
 
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/input/app_escape_scope.dart';
@@ -66,6 +68,14 @@ Widget _buildHost({
         navigatorKey: key,
         navigatorObservers: navigatorObservers,
         pageRouteBuilder: appPageRouteBuilder,
+        // 与 AppShell 同构：根级提供 MaterialLocalizations（文本框选择工具栏
+        // 构建于根 Overlay，缺失时 release 崩溃）。
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: const <Locale>[
+          Locale('zh', 'CN'),
+          Locale('en', 'US'),
+        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
         builder: (BuildContext context, Widget? child) => AppEscapeScope(
           navigatorKey: key,

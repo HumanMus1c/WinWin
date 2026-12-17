@@ -1,7 +1,8 @@
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show DefaultCupertinoLocalizations;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalMaterialLocalizations;
 
 import 'package:winwin/common/widgets/app_scroll_bar.dart';
 import 'package:winwin/core/app_messenger.dart';
@@ -138,13 +139,19 @@ class AppShell extends StatelessWidget {
       navigatorKey: navigatorKey,
       navigatorObservers: navigatorObservers,
       pageRouteBuilder: appPageRouteBuilder,
-      // 本地化：widgets 层由 WidgetsApp 自带；此处仅保留 Cupertino 委托。
-      // material_ui 的 DefaultMaterialLocalizations 随 B7 退役摘除——应用侧已无
-      // material_ui 控件；flutter_miuix 内部 SDK TextField 读的是 **SDK 类型**的
-      // MaterialLocalizations（与 material_ui 类型不可互换），由 MiuixCompat 提供。
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-        DefaultCupertinoLocalizations.delegate,
+      // 本地化：Cupertino + SDL Material/Widgets 三委托。
+      // 根级 MaterialLocalizations 不可缺：flutter_miuix 内部 SDK TextField 的
+      // 选择工具栏（AdaptiveTextSelectionToolbar）构建在**根 Overlay** 上下文，
+      // 不在页面内 MiuixCompat 的作用域里；缺失时索引文本即空断言崩溃
+      // （2026-12-17 release 崩溃复盘）。
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const <Locale>[
+        Locale('zh', 'CN'),
+        Locale('en', 'US'),
       ],
+      // `delegates`（复数）一次性声明 Material + Cupertino + Widgets，
+      // 三者在 zh_CN 下均有资源（单用 DefaultCupertinoLocalizations 会告警）。
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: home,
       builder: (BuildContext context, Widget? child) {
         final Widget routed = AppSearchShortcutScope(

@@ -283,7 +283,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Style.lg),
                 child: MiuixCompat(
-                  child: MiuixTextField(
+                  child: TeakTextField(
                     controller: _searchController,
                     onChanged: _onSearch,
                     label: '搜索字体…',

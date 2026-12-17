@@ -779,7 +779,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             autofocus: true,
             textStyle: const TextStyle(color: AppColors.white),
             hint: '输入弹幕内容...',
-            colors: MiuixTextFieldColors(
+            colors: TeakTextFieldColors(
               backgroundColor: AppColors.white.withValues(alpha: 0.08),
               labelColor: AppColors.white54,
               borderColor: AppColors.white70,

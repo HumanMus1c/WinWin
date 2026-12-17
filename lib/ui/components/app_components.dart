@@ -167,14 +167,14 @@ class AppPrimaryButton extends StatefulWidget {
 class _AppPrimaryButtonState extends State<AppPrimaryButton> {
   @override
   Widget build(BuildContext context) {
-    // 阶段5d-L1：M3 分支已移除；原生 MiuixButton（纯色 + squircle + folme 按压）。
-    final button = MiuixButton(
+    // 阶段5B：主按钮改经 TeakButton（暂委托 flutter_miuix 实现）。
+    final button = TeakButton(
       onPressed: widget.onPressed,
-      colors: MiuixButtonDefaults.buttonColorsPrimary(context),
-      minWidth: widget.minWidth ?? MiuixButtonDefaults.minWidth,
-      minHeight: widget.minHeight ?? MiuixButtonDefaults.minHeight,
-      insideMargin: widget.insideMargin ?? MiuixButtonDefaults.insideMargin,
-      cornerRadius: widget.cornerRadius ?? MiuixButtonDefaults.cornerRadius,
+      colors: TeakButtonDefaults.primaryColors(context),
+      minWidth: widget.minWidth ?? TeakButtonDefaults.minWidth,
+      minHeight: widget.minHeight ?? TeakButtonDefaults.minHeight,
+      insideMargin: widget.insideMargin ?? TeakButtonDefaults.insideMargin,
+      cornerRadius: widget.cornerRadius ?? TeakButtonDefaults.cornerRadius,
       child: widget.child,
     );
     return widget.expanded
@@ -365,7 +365,7 @@ class AppTextField extends StatefulWidget {
   final Color? cursorColor;
 
   /// 上游配色覆盖（深色弹窗等定制场景；null 取 Miuix 主题色）。
-  final MiuixTextFieldColors? colors;
+  final TeakTextFieldColors? colors;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -386,10 +386,10 @@ class _AppTextFieldState extends State<AppTextField>
 
   @override
   Widget build(BuildContext context) {
-    // 阶段5d-L1：M3 分支已移除；原生 MiuixTextField + 控制器层格式化桥接。
+    // 阶段5B：输入框改经 TeakTextField（暂委托 flutter_miuix 实现）。
     final formatters = widget.inputFormatters;
     final hasFormatters = formatters?.isNotEmpty ?? false;
-    final field = MiuixTextField(
+    final field = TeakTextField(
       controller: hasFormatters
           ? ensureBridge(widget.controller, formatters!)
           : widget.controller,
@@ -612,7 +612,7 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
     final hasFormatters = formatters?.isNotEmpty ?? false;
     final margin = widget.insideMargin ??
         const EdgeInsets.symmetric(horizontal: Style.md, vertical: Style.sm);
-    final field = MiuixTextField(
+    final field = TeakTextField(
       controller: hasFormatters
           ? ensureBridge(controller, formatters!)
           : controller,
@@ -636,7 +636,7 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
       textStyle: widget.textStyle,
       cornerRadius: widget.cornerRadius ?? AppShapes.miuix.pill.x,
       insideMargin: margin,
-      colors: MiuixTextFieldColors(
+      colors: TeakTextFieldColors(
         backgroundColor: widget.fillColor ??
             tokens.colors.surfaceContainer.withValues(alpha: 0.5),
         labelColor: tokens.colors.onSurfaceVariant,

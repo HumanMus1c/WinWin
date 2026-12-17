@@ -1,7 +1,9 @@
 /// Teak 组件层（按页面批次逐步内化）。
 ///
-/// 当前批次（关于页试点）：分隔线、图标按钮。
+/// 当前批次：5A 关于页（分隔线、图标按钮）；5B 登录页（按钮、输入框）。
 library;
 
+export 'teak_button.dart';
 export 'teak_divider.dart';
 export 'teak_icon_button.dart';
+export 'teak_text_field.dart';

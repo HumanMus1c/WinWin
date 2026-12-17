@@ -126,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
               }),
             ),
           ),
-          const MiuixHorizontalDivider(),
+          const TeakHorizontalDivider(),
           // ── 内容区：懒加载 + 状态保留 ──
           Expanded(
             child: IndexedStack(
@@ -649,7 +649,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             prefix: AppIcon(AppIcons.smsCodeField()),
-            suffix: MiuixButton(onPressed: (_cooldown > 0 || _sending) ? null : _sendSms, child: Row(mainAxisSize: MainAxisSize.min, children: [_sending
+            suffix: TeakButton(onPressed: (_cooldown > 0 || _sending) ? null : _sendSms, child: Row(mainAxisSize: MainAxisSize.min, children: [_sending
                   ? const SizedBox(
                       width: 16,
                       height: 16,
