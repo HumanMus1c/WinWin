@@ -197,23 +197,36 @@ class _TeakTextFieldState extends State<TeakTextField>
     return _LabelAnimState.normal;
   }
 
-  bool get _isFloating => _labelState == _LabelAnimState.floating;
+  /// 标签是否上浮：聚焦或已有文本（隐藏 / 占位态除外）。
+  ///
+  /// Teak 口径：聚焦即上浮，避免光标与占位标签重叠（Miuix 仅在文本非空时上浮）。
+  bool get _isFloating {
+    if (_labelState == _LabelAnimState.hidden ||
+        _labelState == _LabelAnimState.placeholder) {
+      return false;
+    }
+    return _focusNode.hasFocus || _labelState == _LabelAnimState.floating;
+  }
 
   bool get _showLabel =>
       _labelState == _LabelAnimState.normal ||
       _labelState == _LabelAnimState.floating;
 
-  void _onTextChanged() {
-    final shouldFloat = _isFloating;
-    if (shouldFloat && _labelController.value != 1.0) {
+  void _syncLabel() {
+    if (_isFloating) {
       _labelController.forward();
-    } else if (!shouldFloat && _labelController.value != 0.0) {
+    } else {
       _labelController.reverse();
     }
+  }
+
+  void _onTextChanged() {
+    _syncLabel();
     setState(() {});
   }
 
   void _onFocusChanged() {
+    _syncLabel();
     if (_focusNode.hasFocus) {
       _borderController.forward();
     } else {
@@ -247,13 +260,20 @@ class _TeakTextFieldState extends State<TeakTextField>
       builder: (context, _) {
         final labelProgress = _labelController.value;
         final borderProgress = _borderController.value;
-        final borderWidth =
-            borderProgress * TeakTextFieldDefaults.borderWidth;
-        final borderColor = Color.lerp(
-          colors.backgroundColor,
-          colors.borderColor,
+        // 默认样式：未聚焦 1dp outlineVariant 细描边，聚焦过渡到 2dp 品牌描边；
+        // 显式 colors（胶囊输入条 / 弹幕 / 搜索）保持原“无边框”口径。
+        final bool defaultColors = widget.colors == null;
+        final double baseBorderWidth = defaultColors ? 1 : 0;
+        final Color baseBorderColor = defaultColors
+            ? tokens.colors.outlineVariant
+            : colors.backgroundColor;
+        final borderWidth = lerpDouble(
+          baseBorderWidth,
+          TeakTextFieldDefaults.borderWidth,
           borderProgress,
         )!;
+        final borderColor =
+            Color.lerp(baseBorderColor, colors.borderColor, borderProgress)!;
 
         return GestureDetector(
           // 整块区域可点击聚焦；更深层的手势（输入区、尾部按钮）优先。
@@ -282,7 +302,10 @@ class _TeakTextFieldState extends State<TeakTextField>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (widget.leadingIcon != null) widget.leadingIcon!,
+                  if (widget.leadingIcon != null) ...[
+                    widget.leadingIcon!,
+                    const SizedBox(width: 8),
+                  ],
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(
@@ -369,7 +392,9 @@ class _TeakTextFieldState extends State<TeakTextField>
                 style: TextStyle(
                   fontSize: labelFontSize,
                   color: labelColor,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: labelProgress >= 0.5
+                      ? FontWeight.w500
+                      : FontWeight.w400,
                 ),
               ),
             ),

@@ -673,7 +673,9 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(
-                          left: widget.prefix != null ? 0 : margin.left,
+                          // 与 TeakTextField 的 leadingIcon 后 8px 间距对齐，
+                          // 保证自绘占位与输入文字左缘一致。
+                          left: widget.prefix != null ? 8 : margin.left,
                           right: widget.suffix != null ? 0 : margin.right,
                         ),
                         child: Align(
