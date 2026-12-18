@@ -639,10 +639,21 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppIcon(AppIcons.call(), color: cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
+                    AppIcon(
+                      AppIcons.call(),
+                      color: cs.onSurfaceVariant,
+                    ),
+                    // 冠码前缀内距：图标→冠码 8dp（与输入框 leading 口径一致），
+                    // 冠码→折角箭头 2dp；箭头取 16dp 行内尺寸，避免 24dp 图标
+                    // 顶住号码、视觉过重。
+                    const SizedBox(width: 8),
                     Text('+${_country.dialCode}'),
-                    AppIcon(AppIcons.countryArrow()),
+                    const SizedBox(width: 2),
+                    AppIcon(
+                      AppIcons.countryArrow(),
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ),
