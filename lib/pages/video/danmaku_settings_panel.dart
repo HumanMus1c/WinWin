@@ -497,7 +497,7 @@ class _SwitchRow extends StatelessWidget {
           Text(label, style: TeakTheme.of(context).ink),
           const Spacer(),
           // 阶段5d-L1：M3 分支已移除。
-          MiuixSwitch(value: value, onChanged: onChanged),
+          TeakSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );

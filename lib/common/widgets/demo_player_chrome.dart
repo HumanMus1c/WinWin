@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/core/demo/demo_player_presets.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_media_colors.dart';
@@ -36,7 +36,7 @@ const double _kDemoVolumeBarMaxHeight = 28;
 ///   hover 白 0.12 背景 + 默认色 white@0.82 → hover 纯白 + tooltip）。
 ///
 /// 二级弹层（对齐正常模式"就近对角展开"范式，互斥展开）：
-/// - 画质 / 倍速 / 音频设置 → `MiuixPopupMenu` 毛玻璃菜单；
+/// - 画质 / 倍速 / 音频设置 → `AppPopupMenu` 毛玻璃菜单；
 /// - 音量 → `MiuixAnchoredPopup` + `MiuixOverlayPanel` + `MiuixSlider`（本地音量，
 ///   轨道粗细随音量实时变化）；
 /// - 弹幕设置 / 字幕设置 → `MiuixAnchoredPopup` + `MiuixOverlayPanel`（**本地态**：
@@ -456,26 +456,26 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
     );
   }
 
-  /// 音频编码标签（对齐正常模式 `_buildAudioCodecLabel`：`MiuixPopupMenu`，
+  /// 音频编码标签（对齐正常模式 `_buildAudioCodecLabel`：`AppPopupMenu`，
   /// 第二组为音质切换：Hi-Res / 杜比全景声 / 普通 AAC）。
   Widget _buildAudioCodecLabel() {
     final quality = _audioQualitySteps[_audioQualityIndex];
-    return MiuixPopupMenu(
+    return AppPopupMenu(
       entries: [
-        MiuixDropdownEntry(
+        TeakDropdownEntry(
           items: [
             for (int i = 0; i < _audioTrackSteps.length; i++)
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: _audioTrackSteps[i],
                 selected: i == _audioTrackIndex,
                 onClick: () => setState(() => _audioTrackIndex = i),
               ),
           ],
         ),
-        MiuixDropdownEntry(
+        TeakDropdownEntry(
           items: [
             for (int i = 0; i < _audioQualitySteps.length; i++)
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text:
                     '${_audioQualitySteps[i].desc} · '
                     '${_audioQualitySteps[i].codec}',
@@ -529,14 +529,14 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
     );
   }
 
-  /// 画质标签（对齐正常模式 `_buildQualityLabel`：`MiuixPopupMenu`）。
+  /// 画质标签（对齐正常模式 `_buildQualityLabel`：`AppPopupMenu`）。
   Widget _buildQualityLabel() {
-    return MiuixPopupMenu(
+    return AppPopupMenu(
       entries: [
-        MiuixDropdownEntry(
+        TeakDropdownEntry(
           items: [
             for (int i = 0; i < _qualitySteps.length; i++)
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: _qualitySteps[i],
                 selected: i == _qualityIndex,
                 onClick: () => setState(() => _qualityIndex = i),
@@ -565,14 +565,14 @@ class _DemoPlayerChromeState extends State<DemoPlayerChrome> {
     );
   }
 
-  /// 倍速标签（对齐正常模式 `_buildSpeedLabel`：`MiuixPopupMenu`）。
+  /// 倍速标签（对齐正常模式 `_buildSpeedLabel`：`AppPopupMenu`）。
   Widget _buildSpeedLabel() {
-    return MiuixPopupMenu(
+    return AppPopupMenu(
       entries: [
-        MiuixDropdownEntry(
+        TeakDropdownEntry(
           items: [
             for (final s in _speedSteps)
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: s == 1.0 ? '倍速' : '${s.toStringAsFixed(1)}x',
                 selected: s == _speed,
                 onClick: () => setState(() => _speed = s),
@@ -1337,7 +1337,7 @@ class _DemoSliderRow extends StatelessWidget {
   }
 }
 
-/// 通用开关行（label + MiuixSwitch）。
+/// 通用开关行（label + TeakSwitch）。
 class _DemoSwitchRow extends StatelessWidget {
   const _DemoSwitchRow({
     required this.label,
@@ -1357,7 +1357,7 @@ class _DemoSwitchRow extends StatelessWidget {
         children: [
           Text(label, style: TeakTheme.of(context).ink),
           const Spacer(),
-          MiuixSwitch(value: value, onChanged: onChanged),
+          TeakSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );

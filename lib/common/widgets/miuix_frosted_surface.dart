@@ -86,7 +86,7 @@ class MiuixFrostedSurface extends StatelessWidget {
   static double bleedFor(double blurSigma) => blurSigma * 3;
 
   /// 浮层 1px 描边的**单一来源**（毛玻璃面板 [MiuixOverlayPanel] 与弹层菜单
-  /// `MiuixPopupMenu` 共用），保证两处弹层的边线口径一致。
+  /// `AppPopupMenu` 共用），保证两处弹层的边线口径一致。
   ///
   /// 对比度高于初版（0.12/0.08）：压在已与背景混合的半透明底上，需要更高
   /// alpha 才能定义一条稳定可见的边线。

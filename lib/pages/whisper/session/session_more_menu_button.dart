@@ -5,7 +5,7 @@ import 'package:winwin/theme/app_shapes.dart';
 
 import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/common/widgets/miuix_context_menu.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/http/loading_state.dart';
@@ -99,7 +99,7 @@ List<ContextMenuAction> buildSessionMenuActions({
 
 /// 会话列表项右侧的现代化更多操作菜单按钮。
 ///
-/// - 弹层壳为自研 [MiuixPopupMenu]（阶段4h 起替代上游组件）；
+/// - 弹层壳为自研 [AppPopupMenu]（阶段4h 起替代上游组件）；
 /// - 菜单项文本颜色保持统一内容色，「举报 / 删除会话」以红色图标区分；
 /// - 图标经 [AppIcon] 分发为 Miuix 矢量，尺寸随行文本（不再硬编码 18）；
 /// - 动作列表由 [buildSessionMenuActions] 构建，与右键菜单共用。
@@ -134,31 +134,31 @@ class SessionMoreMenuButton extends StatelessWidget {
       onRemove: onRemove,
     );
     // 阶段5d-L1：M3 冻结分支已移除，弹层壳为唯一实现。
-    return MiuixPopupMenu(
+    return AppPopupMenu(
         title: '更多选项',
         entries: [
-          MiuixDropdownEntry(
+          TeakDropdownEntry(
             items: [
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: actions[0].title,
                 icon: actions[0].icon,
                 onClick: actions[0].onTap,
               ),
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: actions[1].title,
                 icon: actions[1].icon,
                 onClick: actions[1].onTap,
               ),
             ],
           ),
-          MiuixDropdownEntry(
+          TeakDropdownEntry(
             items: [
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: actions[2].title,
                 icon: actions[2].icon,
                 onClick: actions[2].onTap,
               ),
-              MiuixDropdownItem(
+              TeakDropdownItem(
                 text: actions[3].title,
                 icon: actions[3].icon,
                 onClick: actions[3].onTap,

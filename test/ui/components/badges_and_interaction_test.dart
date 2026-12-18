@@ -1,5 +1,6 @@
 import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teak_ui/teak_ui.dart' show TeakSwitch;
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -188,8 +189,7 @@ void main() {
       expect(find.text('16'), findsOneWidget);
     });
 
-    testWidgets('renders AppSwitch and AppSegmentedControl via flutter_miuix',
-        (tester) async {
+    testWidgets('renders TeakSwitch and AppSegmentedControl', (tester) async {
       await tester.pumpWidget(
         AppTestApp(
           home: AppTestScaffold(
@@ -209,7 +209,7 @@ void main() {
 
       expect(find.text('TabA'), findsOneWidget);
       // 阶段5d-L1/L4-2：M3 冻结分支与双风格宿主均已移除——恒渲染 flutter_miuix 组件。
-      expect(find.byType(MiuixSwitch), findsOneWidget);
+      expect(find.byType(TeakSwitch), findsOneWidget);
       // 不得出现 Material 的 Switch（按 runtimeType 判定，避免直接依赖 material_ui）。
       expect(
         find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Switch'),

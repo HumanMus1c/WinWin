@@ -189,8 +189,8 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton> {
 /// 自适应开关。
 ///
 /// - MD3：[Switch]（M3 标准 thumb 与轨道）。
-/// - Miuix：[MiuixSwitch]（49×28 胶囊轨道 + 20dp thumb，点击/拖拽切换 +
-///   folme 弹簧，flutter_miuix 阶段1 起替换原 0.85 缩放近似实现）。
+/// - Teak：[TeakSwitch]（49×28 胶囊轨道 + 20dp thumb，点击/拖拽/键盘切换，
+///   阶段5C 起由 teak_ui 自绘）。
 class AppSwitch extends StatelessWidget {
   const AppSwitch({super.key, required this.value, this.onChanged});
 
@@ -199,8 +199,8 @@ class AppSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 阶段5d-L1：M3 分支已移除；原生 MiuixSwitch 恒用。
-    return MiuixSwitch(value: value, onChanged: onChanged);
+    // 阶段5C：开关改经 TeakSwitch（teak_ui 原生实现）。
+    return TeakSwitch(value: value, onChanged: onChanged);
   }
 }
 

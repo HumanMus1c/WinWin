@@ -17,7 +17,7 @@ import 'package:winwin/common/widgets/demo_mask.dart';
 import 'package:winwin/common/widgets/demo_player_chrome.dart';
 import 'package:winwin/ui/components/hover_container.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/account/login_guard.dart';
@@ -1417,14 +1417,14 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             const Spacer(),
 
             // 5. 画质/清晰度切换菜单（阶段5d-L1：M3 冻结分支已移除）
-            MiuixPopupMenu(
+            AppPopupMenu(
                 title: '画质清晰度',
                 itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                 entries: [
-                  MiuixDropdownEntry(
+                  TeakDropdownEntry(
                     items: [
                       for (final qn in availableQn)
-                        MiuixDropdownItem(
+                        TeakDropdownItem(
                           text: LiveQuality.descFromCode(qn),
                           selected: _currentQn == qn,
                           onClick: () => _changeQuality(qn),
@@ -1466,14 +1466,14 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
 
             // 6. 推流线路切换菜单（阶段5d-L1：M3 冻结分支已移除）
             if (_streamLines.isNotEmpty)
-              MiuixPopupMenu(
+              AppPopupMenu(
                   title: '推流线路/CDN',
                   itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                   entries: [
-                    MiuixDropdownEntry(
+                    TeakDropdownEntry(
                       items: [
                         for (int idx = 0; idx < _streamLines.length; idx++)
-                          MiuixDropdownItem(
+                          TeakDropdownItem(
                             text: _streamLines[idx].title,
                             selected: _currentStreamIndex == idx,
                             onClick: () => _switchLine(idx),
@@ -1514,11 +1514,11 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
             const SizedBox(width: 6),
 
             // 7. 画面比例模式切换（阶段5d-L1：M3 冻结分支已移除）
-            MiuixPopupMenu(
+            AppPopupMenu(
                 title: '画面比例',
                 itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
                 entries: [
-                  MiuixDropdownEntry(
+                  TeakDropdownEntry(
                     items: [
                       for (final (fit, label) in const <(VideoFitType, String)>[
                         (VideoFitType.ratio_16x9, '16:9'),
@@ -1526,7 +1526,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                         (VideoFitType.contain, '原始比例'),
                         (VideoFitType.fill, '铺满拉伸'),
                       ])
-                        MiuixDropdownItem(
+                        TeakDropdownItem(
                           text: label,
                           selected: _videoFit == fit,
                           onClick: () => setState(() => _videoFit = fit),

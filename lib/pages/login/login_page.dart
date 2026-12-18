@@ -7,7 +7,7 @@ import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/core/account/account.dart';
 import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/account/accounts.dart';
@@ -612,13 +612,13 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
             label: '手机号',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            prefix: MiuixPopupMenu(
+            prefix: AppPopupMenu(
                     title: '选择国际冠码',
                     entries: [
-                      MiuixDropdownEntry(
+                      TeakDropdownEntry(
                         items: [
                           for (final item in _countryCodes)
-                            MiuixDropdownItem(
+                            TeakDropdownItem(
                               text: '${item.$2}  +${item.$1}',
                               selected: item.$1 == _countryId,
                               onClick: () =>

@@ -10,7 +10,8 @@ import 'package:winwin/theme/app_icons.dart';
 ///
 /// 移植自 PiliPlus 的 `SetSwitchItem`，去除 GetX/SmartDialog 依赖。
 /// [isSplit] 为 true 时左侧点击进入子设置（[onTap]），右侧独立开关。
-/// Miuix 非 split 分支使用 flutter_miuix 的 [MiuixSwitchPreference]（阶段2）。
+/// 非 split 分支沿用 MiuixBasicComponent 行（Preference 类别后续批次），
+/// 尾部开关自阶段5C 起改为 [AppSwitch]（TeakSwitch）。
 class SetSwitchItem extends StatefulWidget {
   final String title;
   final String? subtitle;
@@ -176,9 +177,9 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
         }
 
         final Color? customTitleColor = widget.titleStyle?.color;
-        return MiuixSwitchPreference(
-          value: val,
-          onChanged: switchChange,
+        // 阶段5C：行沿用 MiuixBasicComponent（Preference 类别后续批次），
+        // 尾部开关改为 TeakSwitch；行点击即切换（与原 SwitchPreference 一致）。
+        return MiuixBasicComponent(
           title: widget.title,
           summary: widget.subtitle,
           titleColor: customTitleColor == null
@@ -193,11 +194,13 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
               : IconTheme(
                   data: IconThemeData(
                     color: tokens.colors.primary,
-                    // 与行标题同口径：MiuixSwitchPreference 标题即 headline1。
                     size: appRowIconSize(context),
                   ),
                   child: widget.leading!,
                 ),
+          endActions: [miuixSwitchBtn],
+          onClick: () => switchChange(!val),
+          role: MiuixBasicComponentRole.switchControl,
           insideMargin: widget.contentPadding ??
               const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         );

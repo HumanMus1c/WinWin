@@ -572,7 +572,7 @@ class _SwitchRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Style.md),
-        MiuixSwitch(value: value, onChanged: onChanged),
+        TeakSwitch(value: value, onChanged: onChanged),
       ],
     );
   }

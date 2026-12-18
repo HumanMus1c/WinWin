@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
@@ -119,12 +119,12 @@ void main() {
         ),
       );
 
-      expect(find.byType(MiuixSwitch), findsOneWidget);
+      expect(find.byType(TeakSwitch), findsOneWidget);
       expect(find.byType(TeakButton), findsOneWidget);
       expect(find.byType(MiuixCard), findsOneWidget);
       expect(find.byType(MiuixLinearProgressIndicator), findsOneWidget);
 
-      await tester.tap(find.byType(MiuixSwitch));
+      await tester.tap(find.byType(TeakSwitch));
       await tester.pumpAndSettle();
       expect(toggled, isTrue);
     });
@@ -147,7 +147,7 @@ void main() {
 
       // 阶段5d-L1：M3 冻结分支已移除——material3 风格下同样由 flutter_miuix
       // 驱动（渐进退役的预期行为）。
-      expect(find.byType(MiuixSwitch), findsOneWidget);
+      expect(find.byType(TeakSwitch), findsOneWidget);
       // 按 runtimeType 判定，避免直接依赖 material_ui。
       expect(
         find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Switch'),
@@ -784,21 +784,21 @@ void main() {
       expect(find.byIcon(CupertinoIcons.heart), findsOneWidget);
     });
 
-    testWidgets('MiuixPopupMenu：点开显示条目、单组选择后收起并回调', (tester) async {
+    testWidgets('AppPopupMenu：点开显示条目、单组选择后收起并回调', (tester) async {
       var clicked = false;
       await tester.pumpWidget(
         wrapMiuix(
           Center(
-            child: MiuixPopupMenu(
+            child: AppPopupMenu(
               title: '测试菜单',
               entries: [
-                MiuixDropdownEntry(
+                TeakDropdownEntry(
                   items: [
-                    MiuixDropdownItem(
+                    TeakDropdownItem(
                       text: '选项甲',
                       onClick: () => clicked = true,
                     ),
-                    MiuixDropdownItem(text: '选项乙'),
+                    TeakDropdownItem(text: '选项乙'),
                   ],
                 ),
               ],
@@ -814,7 +814,7 @@ void main() {
 
       expect(find.text('测试菜单'), findsOneWidget);
       expect(find.text('选项甲'), findsOneWidget);
-      // c860698：弹层材质收敛——MiuixPopupMenu 面板已由自绘 MiuixSurface
+      // c860698：弹层材质收敛——AppPopupMenu 面板已由自绘 MiuixSurface
       // 换成 MiuixFrostedSurface（与 MiuixOverlayPanel 同源）。断言随代码更新。
       expect(find.byType(MiuixFrostedSurface), findsOneWidget);
 

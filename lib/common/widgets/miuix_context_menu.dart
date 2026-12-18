@@ -5,7 +5,7 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/core/input/escape_layer_registry.dart';
 import 'package:winwin/theme/app_icons.dart';
 
@@ -111,9 +111,8 @@ class _MiuixContextMenuOverlayState extends State<_MiuixContextMenuOverlay>
   @override
   Widget build(BuildContext context) {
     final tokens = TeakTheme.of(context);
-    final baseColors = MiuixDropdownDefaults.dropdownColors(context);
-    final contentColor = baseColors.contentColor;
-    final selectedContentColor = baseColors.selectedContentColor;
+    final contentColor = tokens.colors.onSurface;
+    final selectedContentColor = tokens.colors.primary;
     // 文本基底（覆写黄绿双下划线错误样式）+ 反色行配色（与弹层壳一致）。
     final rowTextStyle =
         tokens.ink.copyWith(
@@ -153,7 +152,7 @@ class _MiuixContextMenuOverlayState extends State<_MiuixContextMenuOverlay>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final action in widget.actions)
-                  MiuixPopupMenuRow(
+                  AppPopupMenuRow(
                     text: action.title,
                     leading: IconTheme(
                       data: IconThemeData(color: contentColor, size: iconSize),
@@ -374,9 +373,8 @@ class _MiuixSelectionMenuState extends State<_MiuixSelectionMenu>
   @override
   Widget build(BuildContext context) {
     final tokens = TeakTheme.of(context);
-    final baseColors = MiuixDropdownDefaults.dropdownColors(context);
-    final contentColor = baseColors.contentColor;
-    final selectedContentColor = baseColors.selectedContentColor;
+    final contentColor = tokens.colors.onSurface;
+    final selectedContentColor = tokens.colors.primary;
     // 文本基底（覆写黄绿双下划线错误样式）+ 反色行配色（与右键菜单一致）。
     final rowTextStyle =
         tokens.ink.copyWith(
@@ -404,7 +402,7 @@ class _MiuixSelectionMenuState extends State<_MiuixSelectionMenu>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final item in widget.items)
-                MiuixPopupMenuRow(
+                AppPopupMenuRow(
                   text: _labelFor(item),
                   leading: IconTheme(
                     data: IconThemeData(color: contentColor, size: iconSize),

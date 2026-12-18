@@ -323,7 +323,7 @@ class GlobalBackButton extends StatelessWidget {
 /// 外框、同一伪粗体叠绘字形。此前各页各自实现「半透明黑圆底」，会与返回按钮的
 /// 毛玻璃观感割裂。
 ///
-/// [onPressed] 为 null 时仅作**视觉载体**（如挂在 [MiuixPopupMenu] 上的触发控件，
+/// [onPressed] 为 null 时仅作**视觉载体**（如挂在 [AppPopupMenu] 上的触发控件，
 /// 点击交由外层手势处理），此时不提供 hover/按压反馈。
 class FrostedCircleIconButton extends StatelessWidget {
   const FrostedCircleIconButton({

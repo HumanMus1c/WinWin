@@ -27,7 +27,7 @@ import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/common/widgets/video_card/video_card_adapter.dart';
@@ -1797,19 +1797,19 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                   ),
                 if (!isOwner) const SizedBox(width: Style.sm),
                 // 阶段5d-L1：M3 冻结分支已移除
-                MiuixPopupMenu(
+                AppPopupMenu(
                   title: '更多选项',
                   entries: [
-                    MiuixDropdownEntry(
+                    TeakDropdownEntry(
                       items: [
-                        MiuixDropdownItem(
+                        TeakDropdownItem(
                           text: '复制 UID',
                           onClick: () => _copyToClipboard(
                             widget.mid.toString(),
                             'UID 已复制',
                           ),
                         ),
-                        MiuixDropdownItem(
+                        TeakDropdownItem(
                           text: '复制主页链接',
                           onClick: () => _copyToClipboard(
                             'https://space.bilibili.com/${widget.mid}',
@@ -1817,14 +1817,14 @@ class _MemberSpacePageState extends State<MemberSpacePage>
                           ),
                         ),
                         if (!isOwner)
-                          MiuixDropdownItem(
+                          TeakDropdownItem(
                             text: '举报该用户',
                             onClick: () => showToast(context, '已收到举报请求'),
                           ),
                       ],
                     ),
                   ],
-                  // 触发控件仅是视觉载体（点击由外层 MiuixPopupMenu 手势处理）：
+                  // 触发控件仅是视觉载体（点击由外层 AppPopupMenu 手势处理）：
                   // 不传 onPressed，外观仍与返回按钮同一毛玻璃圆底。
                   child: FrostedCircleIconButton(
                     icon: AppIcons.more(),

@@ -14,7 +14,7 @@ import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/common/widgets/miuix_overlay_panel.dart';
-import 'package:winwin/common/widgets/miuix_popup_menu.dart';
+import 'package:winwin/common/widgets/app_popup_menu.dart';
 import 'package:winwin/common/widgets/progress_bar/audio_video_progress_bar.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/input/escape_layer_registry.dart';
@@ -286,7 +286,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
     }
   }
 
-  /// 控制条内 `MiuixPopupMenu`（画质 / 音轨 / 倍速）展开态变化 → 挂起/恢复
+  /// 控制条内 `AppPopupMenu`（画质 / 音轨 / 倍速）展开态变化 → 挂起/恢复
   /// 控制条自动隐藏（弹层锚定于控制条按钮，弹层开着时控制条必须保持外露）。
   void _onMenuOpenChanged(bool open) {
     if (open) {
@@ -1513,12 +1513,12 @@ class _PlayerPanelState extends State<PlayerPanel> {
         final current = c.currentQualityIndex;
         if (labels.isEmpty) return const SizedBox.shrink();
         // 阶段5d-L1：M3 冻结分支已移除，弹层壳为唯一实现。
-        return MiuixPopupMenu(
+        return AppPopupMenu(
             entries: [
-              MiuixDropdownEntry(
+              TeakDropdownEntry(
                 items: [
                   for (int i = 0; i < labels.length; i++)
-                    MiuixDropdownItem(
+                    TeakDropdownItem(
                       text: labels[i],
                       selected: i == current,
                       onClick: () => c.switchQuality(i),
@@ -1685,12 +1685,12 @@ class _PlayerPanelState extends State<PlayerPanel> {
         final qualities = c.audioQualityOptions;
         final currentQa = c.currentAudioQualityCode;
         final quality = AudioQuality.fromCode(currentQa);
-        final entries = <MiuixDropdownEntry>[
+        final entries = <TeakDropdownEntry>[
           if (tracks.length > 1)
-            MiuixDropdownEntry(
+            TeakDropdownEntry(
               items: [
                 for (final t in tracks)
-                  MiuixDropdownItem(
+                  TeakDropdownItem(
                     text: t.title,
                     selected: t.index == activeIndex,
                     onClick: () => c.switchAudioTrack(t.index),
@@ -1698,10 +1698,10 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ],
             ),
           if (qualities.isNotEmpty)
-            MiuixDropdownEntry(
+            TeakDropdownEntry(
               items: [
                 for (final q in qualities)
-                  MiuixDropdownItem(
+                  TeakDropdownItem(
                     text: q.codec.isEmpty ? q.desc : '${q.desc} · ${q.codec}',
                     selected: q.code == currentQa,
                     onClick: () => c.switchAudioQuality(q.code),
@@ -1754,7 +1754,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
         );
         // 无可选项（如 durl 兜底流）：保留编码标签展示，不弹空菜单。
         if (entries.isEmpty) return label;
-        return MiuixPopupMenu(
+        return AppPopupMenu(
           entries: entries,
           title: '音频设置',
           itemTextStyle: const TextStyle(fontSize: AppFontSizes.bodySmall),
@@ -2332,12 +2332,12 @@ class _PlayerPanelState extends State<PlayerPanel> {
       valueListenable: c.playbackSpeed,
       builder: (context, speed, _) {
         // 阶段5d-L1：M3 冻结分支已移除，弹层壳为唯一实现。
-        return MiuixPopupMenu(
+        return AppPopupMenu(
             entries: [
-              MiuixDropdownEntry(
+              TeakDropdownEntry(
                 items: [
                   for (final v in c.speedList)
-                    MiuixDropdownItem(
+                    TeakDropdownItem(
                       text: '${v.toStringAsFixed(1)}x',
                       selected: v == speed,
                       onClick: () => c.setPlaybackSpeed(v),
