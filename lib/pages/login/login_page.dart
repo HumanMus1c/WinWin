@@ -21,10 +21,7 @@ import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
-import 'package:winwin/ui/components/app_tab_view.dart' show kAppTabBreakpoint;
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
 
@@ -48,35 +45,19 @@ import 'package:winwin/theme/app_typography.dart';
 /// 已知限制（与 PiliPlus 对齐时的 stub）：
 ///   - RSA 密码加密未实现（需引入 `encrypt` 包），密码以 salt+plaintext 发送
 ///   - 密码登录返回 status==2（需安全中心手机号验证）的完整流程未实现
-/// 登录页双形态入口：
-/// - 宽屏（≥ [kAppTabBreakpoint]）：非全屏覆盖页的居中弹窗；
-/// - 窄屏：全屏覆盖页（fullscreenDialog，页面转场 + 壳层返回键）。
-Future<void> showLoginPage(BuildContext context) async {
-  final bool wide = MediaQuery.sizeOf(context).width >= kAppTabBreakpoint;
-  if (wide) {
-    await showAppDialog<void>(
-      context: context,
-      builder: (_) => const _LoginDialogPage(),
-    );
-    return;
-  }
-  await Navigator.of(context).push(
-    AppRoute<void>(
-      builder: (_) => const LoginPage(),
-      fullscreenDialog: true,
-    ),
+/// 登录入口：桌面端统一为非全屏覆盖页的居中弹窗。
+///
+/// 形态评审（2026-12-18）：Windows 窗口最小 640×400，460dp 卡片在最小
+/// 窗口下仍成立；全屏页只是移动端移植遗产，故收敛为单一弹窗形态，
+/// 小窗口由卡片尺寸收缩 + 内容滚动自适配。
+Future<void> showLoginPage(BuildContext context) {
+  return showAppDialog<void>(
+    context: context,
+    builder: (_) => const _LoginDialogPage(),
   );
 }
 
-/// 登录页（窄屏全屏形态）。
-class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const AppScaffold(body: _LoginContent());
-}
-
-/// 登录弹窗形态（宽屏）：居中浮层卡片，内容与全屏页同构。
+/// 登录弹窗形态：非全屏覆盖页的居中卡片，替代原全屏页。
 class _LoginDialogPage extends StatelessWidget {
   const _LoginDialogPage();
 

@@ -87,7 +87,39 @@ void main() {
 
     await sweepPage(const FavPage(), '收藏');
     await sweepPage(const DownloadPage(), '下载');
-    await sweepPage(const LoginPage(), '登录');
+    // 登录（2026-12-18 收敛为单一弹窗形态）：从主壳层打开 → 150% 缩放校验 → 关闭。
+    showLoginPage(tester.element(find.byType(MainLayout)));
+    expect(
+      await pumpUntil(
+        tester,
+        () => find
+            .byKey(const Key('login-dialog-card'))
+            .evaluate()
+            .isNotEmpty,
+        timeout: const Duration(seconds: 20),
+      ),
+      isTrue,
+      reason: '登录弹窗未挂载',
+    );
+    expect(tester.takeException(), isNull, reason: '登录弹窗挂载出现未捕获异常');
+    AppearanceNotifier.setTextScale(1.5);
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(tester.takeException(), isNull, reason: '登录在 150% 缩放下溢出');
+    AppearanceNotifier.setTextScale(1.0);
+    await tester.pump(const Duration(milliseconds: 300));
+    navigator!.maybePop();
+    expect(
+      await pumpUntil(
+        tester,
+        () => find.byKey(const Key('login-dialog-card')).evaluate().isEmpty,
+        timeout: const Duration(seconds: 15),
+      ),
+      isTrue,
+      reason: '登录弹窗未能关闭',
+    );
+    expect(tester.takeException(), isNull, reason: '登录弹窗关闭出现未捕获异常');
+    debugPrint('[ACCEPT] stage4b swept 登录');
 
     // 搜索页（Ctrl+K 统一入口）。
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
