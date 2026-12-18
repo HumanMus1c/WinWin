@@ -37,19 +37,30 @@ class TeakDropdownMenu extends StatefulWidget {
   const TeakDropdownMenu({
     super.key,
     required this.entries,
-    required this.child,
+    this.child,
+    this.triggerBuilder,
     this.title,
     this.searchHint,
     this.maxHeight = 420,
     this.maxWidth = 320,
     this.minWidth = 220,
     this.onOpenChanged,
-  });
+  }) : assert(
+          child != null || triggerBuilder != null,
+          'child 与 triggerBuilder 至少提供一项',
+        );
 
   final List<TeakDropdownEntry> entries;
 
   /// 触发器（点击由本组件接管，不吞掉 child 自身 hover 视觉）。
-  final Widget child;
+  ///
+  /// 与 [triggerBuilder] 二选一；后者用于需要自带按压反馈 / 键盘语义的
+  /// 入口（如输入框内胶囊按钮）。
+  final Widget? child;
+
+  /// 自定义触发器构建器：接管触发器绘制，并在需要开关面板时调用回调。
+  final Widget Function(BuildContext context, VoidCallback toggle)?
+      triggerBuilder;
 
   /// 面板标题；null 时不渲染标题行。
   final String? title;
@@ -142,10 +153,12 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final builder = widget.triggerBuilder;
+    if (builder != null) return builder(context, _toggle);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toggle,
-      child: widget.child,
+      child: widget.child!,
     );
   }
 }

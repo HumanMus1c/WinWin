@@ -609,54 +609,65 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
               style: tokens.ink,
               textAlign: TextAlign.center),
           const SizedBox(height: Style.lg),
-          // 手机号：区号选择器作为 prefix 内嵌入自适应输入框
+          // 手机号：冠码选择器以「输入框内胶囊按钮」形态作为 prefix
           AppTextField(
             controller: _telCtrl,
             label: '手机号',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            prefix: TeakDropdownMenu(
-              title: '选择国际冠码',
-              searchHint: '搜索国家/地区或冠码',
-              maxWidth: 360,
-              entries: [
-                TeakDropdownEntry(
-                  items: [
-                    for (final country in BiliCountryCodes.common)
-                      _countryItem(country),
-                  ],
-                ),
-                TeakDropdownEntry(
-                  items: [
-                    for (final country in BiliCountryCodes.others)
-                      _countryItem(country),
+            prefix: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIcon(AppIcons.call(), color: cs.onSurfaceVariant),
+                const SizedBox(width: 8),
+                TeakDropdownMenu(
+                  title: '选择国际冠码',
+                  searchHint: '搜索国家/地区或冠码',
+                  maxWidth: 360,
+                  // 触发器与「获取验证码 / 显示密码」同口径：28dp 子胶囊，
+                  // 由 TeakButton 提供按压/悬停/键盘反馈。
+                  triggerBuilder: (_, toggle) => AppTooltip(
+                    message:
+                        '选择国际冠码，当前为${_country.name} +${_country.dialCode}',
+                    child: TeakButton(
+                      onPressed: toggle,
+                      minHeight: 28,
+                      cornerRadius: 14,
+                      insideMargin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 3,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '+${_country.dialCode}',
+                            style: const TextStyle(
+                              fontSize: AppFontSizes.titleSmall,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          AppIcon(AppIcons.countryArrow(), size: 16),
+                        ],
+                      ),
+                    ),
+                  ),
+                  entries: [
+                    TeakDropdownEntry(
+                      items: [
+                        for (final country in BiliCountryCodes.common)
+                          _countryItem(country),
+                      ],
+                    ),
+                    TeakDropdownEntry(
+                      items: [
+                        for (final country in BiliCountryCodes.others)
+                          _countryItem(country),
+                      ],
+                    ),
                   ],
                 ),
               ],
-              child: AppTooltip(
-                message:
-                    '选择国际冠码，当前为${_country.name} +${_country.dialCode}',
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(
-                      AppIcons.call(),
-                      color: cs.onSurfaceVariant,
-                    ),
-                    // 冠码前缀内距：图标→冠码 8dp（与输入框 leading 口径一致），
-                    // 冠码→折角箭头 2dp；箭头取 16dp 行内尺寸，避免 24dp 图标
-                    // 顶住号码、视觉过重。
-                    const SizedBox(width: 8),
-                    Text('+${_country.dialCode}'),
-                    const SizedBox(width: 2),
-                    AppIcon(
-                      AppIcons.countryArrow(),
-                      size: 16,
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
           const SizedBox(height: Style.md),
