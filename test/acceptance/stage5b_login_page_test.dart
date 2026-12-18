@@ -109,5 +109,35 @@ void main() {
       await tester.pump();
       expect(controller.text, 'demo');
     });
+
+    testWidgets('TeakTextField：聚焦/输入不改变高度，占位不位移', (tester) async {
+      // Teak 规范：静态占位（输入后消失）+ 聚焦仅改描边，尺寸恒定。
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: TeakTextField(controller: controller, label: '账号'),
+            ),
+          ),
+        ),
+      );
+
+      final double heightBefore =
+          tester.getSize(find.byType(TeakTextField)).height;
+      final Offset placeholderBefore = tester.getTopLeft(find.text('账号'));
+
+      await tester.tap(find.byType(TeakTextField));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(TeakTextField)).height, heightBefore);
+      expect(tester.getTopLeft(find.text('账号')), placeholderBefore);
+
+      await tester.enterText(find.byType(TeakTextField), 'demo');
+      await tester.pump();
+      expect(find.text('账号'), findsNothing);
+      expect(tester.getSize(find.byType(TeakTextField)).height, heightBefore);
+    });
   });
 }

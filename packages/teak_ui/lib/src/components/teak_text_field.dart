@@ -43,10 +43,8 @@ class TeakTextFieldDefaults {
   static const double cornerRadius = 16;
   static const EdgeInsets insideMargin = EdgeInsets.all(16);
   static const double borderWidth = 2;
-  static const double labelFontSizeFloating = 10;
-  static const double labelFontSizeNormal = 17;
 
-  /// 默认配色：卡片面 + 次要墨标签 + 品牌聚焦边框。
+  /// 默认配色：卡片面 + 次要墨占位 + 品牌聚焦边框。
   static TeakTextFieldColors textFieldColors(BuildContext context) {
     final cs = TeakTheme.of(context).colors;
     return TeakTextFieldColors(
@@ -59,9 +57,13 @@ class TeakTextFieldDefaults {
 
 /// Teak 文本输入框（teak_ui 原生实现，不再委托 flutter_miuix）。
 ///
-/// HyperOS 4 观感：超椭圆圆角、浮动标签、聚焦 2dp 品牌描边；
-/// 内部为 SDK `TextField`（输入法 / 选择 / 快捷键行为与系统一致），
-/// 所需 Material 祖先、主题与本地化由 [_TeakFieldHost] 就地提供。
+/// HyperOS 4 / bdFun 口径：
+/// - **静态占位**：`label` 仅在文本为空时作为占位显示，输入后直接消失；
+///   不做浮动标签（无位移、无字号动画），聚焦不改变占位位置；
+/// - **尺寸恒定**：聚焦只改变描边颜色/宽度，不改变输入框高度；
+/// - 超椭圆圆角；默认未聚焦 1dp `outlineVariant` 细描边，聚焦 2dp 品牌描边；
+/// - 输入内核为 SDK `TextField`（输入法 / 选择 / 快捷键行为与系统一致），
+///   所需 Material 祖先、主题与本地化由 [_TeakFieldHost] 就地提供。
 class TeakTextField extends StatefulWidget {
   const TeakTextField({
     super.key,
@@ -93,8 +95,13 @@ class TeakTextField extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
+
+  /// 占位文本（文本为空时显示，输入后消失）。
   final String label;
+
+  /// 兼容旧 Miuix 参数：Teak 输入框统一静态占位，该参数不再影响渲染。
   final bool useLabelAsPlaceholder;
+
   final bool enabled;
   final bool readOnly;
   final TextStyle? textStyle;
@@ -118,12 +125,8 @@ class TeakTextField extends StatefulWidget {
   State<TeakTextField> createState() => _TeakTextFieldState();
 }
 
-/// 标签动画状态（移植自 flutter_miuix `MiuixTextField`）。
-enum _LabelAnimState { hidden, placeholder, normal, floating }
-
 class _TeakTextFieldState extends State<TeakTextField>
-    with TickerProviderStateMixin {
-  late final AnimationController _labelController;
+    with SingleTickerProviderStateMixin {
   late final AnimationController _borderController;
 
   TextEditingController? _internalController;
@@ -132,6 +135,9 @@ class _TeakTextFieldState extends State<TeakTextField>
   TextEditingController get _controller =>
       widget.controller ?? _internalController!;
   FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode!;
+
+  bool get _showPlaceholder =>
+      widget.label.isNotEmpty && _controller.text.isEmpty;
 
   @override
   void initState() {
@@ -142,11 +148,6 @@ class _TeakTextFieldState extends State<TeakTextField>
     if (widget.focusNode == null) {
       _internalFocusNode = FocusNode();
     }
-    _labelController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 150),
-      value: _isFloating ? 1.0 : 0.0,
-    );
     _borderController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
@@ -180,53 +181,17 @@ class _TeakTextFieldState extends State<TeakTextField>
   void dispose() {
     _controller.removeListener(_onTextChanged);
     _focusNode.removeListener(_onFocusChanged);
-    _labelController.dispose();
     _borderController.dispose();
     _internalController?.dispose();
     _internalFocusNode?.dispose();
     super.dispose();
   }
 
-  _LabelAnimState get _labelState {
-    final text = _controller.text;
-    if (widget.label.isEmpty) return _LabelAnimState.hidden;
-    if (widget.useLabelAsPlaceholder && text.isNotEmpty) {
-      return _LabelAnimState.placeholder;
-    }
-    if (text.isNotEmpty) return _LabelAnimState.floating;
-    return _LabelAnimState.normal;
-  }
-
-  /// 标签是否上浮：聚焦或已有文本（隐藏 / 占位态除外）。
-  ///
-  /// Teak 口径：聚焦即上浮，避免光标与占位标签重叠（Miuix 仅在文本非空时上浮）。
-  bool get _isFloating {
-    if (_labelState == _LabelAnimState.hidden ||
-        _labelState == _LabelAnimState.placeholder) {
-      return false;
-    }
-    return _focusNode.hasFocus || _labelState == _LabelAnimState.floating;
-  }
-
-  bool get _showLabel =>
-      _labelState == _LabelAnimState.normal ||
-      _labelState == _LabelAnimState.floating;
-
-  void _syncLabel() {
-    if (_isFloating) {
-      _labelController.forward();
-    } else {
-      _labelController.reverse();
-    }
-  }
-
   void _onTextChanged() {
-    _syncLabel();
     setState(() {});
   }
 
   void _onFocusChanged() {
-    _syncLabel();
     if (_focusNode.hasFocus) {
       _borderController.forward();
     } else {
@@ -256,9 +221,8 @@ class _TeakTextFieldState extends State<TeakTextField>
         : colors.labelColor.withValues(alpha: 0.38);
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_labelController, _borderController]),
+      animation: _borderController,
       builder: (context, _) {
-        final labelProgress = _labelController.value;
         final borderProgress = _borderController.value;
         // 默认样式：未聚焦 1dp outlineVariant 细描边，聚焦过渡到 2dp 品牌描边；
         // 显式 colors（胶囊输入条 / 弹幕 / 搜索）保持原“无边框”口径。
@@ -321,7 +285,6 @@ class _TeakTextFieldState extends State<TeakTextField>
                           textStyle: textStyle,
                           cursorColor: cursorColor,
                           labelColor: labelColor,
-                          labelProgress: labelProgress,
                         ),
                       ),
                     ),
@@ -340,62 +303,47 @@ class _TeakTextFieldState extends State<TeakTextField>
     required TextStyle textStyle,
     required Color cursorColor,
     required Color labelColor,
-    required double labelProgress,
   }) {
-    final floatOffset = widget.insideMargin.top / 2 * labelProgress;
-    final labelFontSize = lerpDouble(
-      TeakTextFieldDefaults.labelFontSizeNormal,
-      TeakTextFieldDefaults.labelFontSizeFloating,
-      labelProgress,
-    )!;
-
     return Stack(
       alignment: Alignment.topLeft,
       children: [
-        Padding(
-          padding: EdgeInsets.only(top: floatOffset),
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            enabled: widget.enabled,
-            readOnly: widget.readOnly,
-            autofocus: widget.autofocus,
-            style: textStyle,
-            cursorColor: cursorColor,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            obscureText: widget.obscureText,
-            // obscureText 时 Flutter 强制 maxLines=1；singleLine 同样强制单行。
-            maxLines:
-                (widget.singleLine || widget.obscureText) ? 1 : widget.maxLines,
-            minLines: widget.minLines,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            decoration: const InputDecoration(
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-            ),
+        TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
+          autofocus: widget.autofocus,
+          style: textStyle,
+          cursorColor: cursorColor,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          obscureText: widget.obscureText,
+          // obscureText 时 Flutter 强制 maxLines=1；singleLine 同样强制单行。
+          maxLines:
+              (widget.singleLine || widget.obscureText) ? 1 : widget.maxLines,
+          minLines: widget.minLines,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          decoration: const InputDecoration(
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
           ),
         ),
-        // 标签：浮动时上移；必须 IgnorePointer，避免标签吞掉点击。
-        if (_showLabel)
+        // 静态占位：仅在文本为空时显示；不随聚焦/输入位移（Teak 规范）。
+        if (_showPlaceholder)
           IgnorePointer(
-            child: Transform.translate(
-              offset: Offset(0, -floatOffset),
-              child: Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: labelFontSize,
-                  color: labelColor,
-                  fontWeight: labelProgress >= 0.5
-                      ? FontWeight.w500
-                      : FontWeight.w400,
-                ),
+            child: Text(
+              widget.label,
+              style: TextStyle(
+                fontSize: 17,
+                color: labelColor,
+                fontWeight: FontWeight.w400,
+                fontFamily: textStyle.fontFamily,
               ),
             ),
           ),
@@ -406,9 +354,9 @@ class _TeakTextFieldState extends State<TeakTextField>
 
 /// 就地提供 SDK TextField 所需环境（Material 祖先 / Theme / 本地化）。
 ///
-/// 与 app 侧 `MiuixCompat` 同源思路：flutter_miuix 退役后输入框仍基于 SDK
-/// `TextField`，需要 MaterialLocalizations（release 缺失会空断言）与
-/// TextSelectionTheme；作用域仅包住输入区，不影响其他子树。
+/// flutter_miuix 退役后输入框仍基于 SDK `TextField`，需要
+/// MaterialLocalizations（release 缺失会空断言）与 TextSelectionTheme；
+/// 作用域仅包住输入区，不影响其他子树。
 class _TeakFieldHost extends StatelessWidget {
   const _TeakFieldHost({required this.child});
 
