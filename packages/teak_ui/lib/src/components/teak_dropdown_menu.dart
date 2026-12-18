@@ -1,5 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui'
+    show BlurStyle, ImageFilter, MaskFilter, PathOperation;
 
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
@@ -187,6 +188,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
     with TickerProviderStateMixin {
   static const double _gap = 6;
   static const double _screenInset = 12;
+  static const double _shadowPadding = 48;
   static const double _startWidthFactor = 0.69;
   static const double _startRatio = 0.2;
   static const double _startRadius = 4;
@@ -422,6 +424,26 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
           return Stack(
             children: <Widget>[
               listener,
+              // 阴影画在玻璃面板外侧，并裁掉与面板重叠的区域——
+              // 玻璃半透明，若阴影在面板底下会透出灰色条带（回弹时最明显）。
+              Positioned.fromRect(
+                rect: rect.inflate(_shadowPadding),
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: opacity.clamp(0.0, 1.0),
+                    child: CustomPaint(
+                      painter: _PanelShadowPainter(
+                        panelSize: Size(rect.width, rect.height),
+                        radius: radius,
+                        color: TeakTheme.of(context)
+                            .colors
+                            .scrim
+                            .withValues(alpha: 0.22),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Positioned.fromRect(
                 rect: rect,
                 child: IgnorePointer(
@@ -492,20 +514,11 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
   Widget _buildPanel(BuildContext context) {
     final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_endRadius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: cs.scrim.withValues(alpha: 0.22),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_endRadius),
-        child: BackdropFilter(
+    // 面板本体不带阴影：阴影由外层 _PanelShadowPainter 画在玻璃外侧，
+    // 避免半透明玻璃把面板底下的阴影透成灰色条带。
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_endRadius),
+      child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -572,7 +585,6 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
             ),
           ),
         ),
-      ),
     );
   }
 
@@ -733,6 +745,46 @@ class _TeakCheckMark extends StatelessWidget {
       child: CustomPaint(painter: _TeakCheckPainter(color)),
     );
   }
+}
+
+/// 面板外阴影：只画在玻璃面板轮廓**之外**，避免半透明面板透出灰色阴影。
+class _PanelShadowPainter extends CustomPainter {
+  const _PanelShadowPainter({
+    required this.panelSize,
+    required this.radius,
+    required this.color,
+  });
+
+  final Size panelSize;
+  final double radius;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double pad = 48;
+    final Rect panelRect =
+        Rect.fromLTWH(pad, pad, panelSize.width, panelSize.height);
+    final RRect inner =
+        RRect.fromRectAndRadius(panelRect, Radius.circular(radius));
+    final Path outer = Path()..addRect(Offset.zero & size);
+    final Path innerPath = Path()..addRRect(inner);
+    canvas.save();
+    // 裁掉与面板重叠的区域，仅保留面板外侧的阴影。
+    canvas.clipPath(
+      Path.combine(PathOperation.difference, outer, innerPath),
+    );
+    final Paint paint = Paint()
+      ..color = color
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15.5);
+    canvas.drawRRect(inner.shift(const Offset(0, 10)), paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PanelShadowPainter oldDelegate) =>
+      oldDelegate.panelSize != panelSize ||
+      oldDelegate.radius != radius ||
+      oldDelegate.color != color;
 }
 
 class _TeakCheckPainter extends CustomPainter {
