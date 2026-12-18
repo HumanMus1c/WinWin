@@ -193,7 +193,9 @@ class AppNavRail extends StatelessWidget {
           blurSigma: AppGlassTokens.topBarBlurSigma,
           child: Column(
             children: [
-              const SizedBox(height: 12),
+              // 顶部内距与底部内距均取 [AppShellMetrics] 常量：
+              // 最小窗口高度由同一组 Token 推导（见 railMinContentHeight）。
+              const SizedBox(height: AppShellMetrics.railTopPadding),
               AppMaterialNotifier.advanced.value
                   ? MiuixGlassIconButton(
                       onPressed: () => _openSearch(context),
@@ -288,7 +290,7 @@ class AppNavRail extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppShellMetrics.railBottomPadding),
             ],
           ),
         ),

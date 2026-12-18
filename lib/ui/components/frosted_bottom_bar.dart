@@ -43,6 +43,11 @@ class NavDestination {
 }
 
 /// 默认导航项顺序（可后续接入 [SettingBoxKey.navBarSort] 用户重排）。
+///
+/// 列表数量是侧栏最小窗口高度的**唯一来源**：`WindowStateController
+/// .minimumWindowSize` 按 `navDestinations.length` 推导最小高度。未来自定义
+/// 导航栏增删 TAB 后，调用 `WindowStateController.applyMinimumWindowSize()`
+/// 即可让窗口最小高度自动适配新的 TAB 数量。
 const List<NavDestination> navDestinations = [
   NavDestination(AppPage.home, '首页'),
   NavDestination(AppPage.dynamic, '动态'),

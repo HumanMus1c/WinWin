@@ -10,7 +10,10 @@ import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/core/window/app_exit.dart';
 import 'package:winwin/core/window/desktop_fullscreen.dart';
 import 'package:winwin/core/window/tray_controller.dart';
+import 'package:winwin/pages/setting/appearance_notifier.dart';
 import 'package:winwin/pages/video/desktop_pip.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
+import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 
 /// 窗口位置/大小记忆控制器。
 ///
@@ -24,16 +27,66 @@ class WindowStateController with WindowListener {
   WindowStateController._();
   static final WindowStateController instance = WindowStateController._();
 
-  /// 单形态策略（2026-12-19）：窄屏形态停用后最小宽度对齐宽屏断点 900；
-  /// 历史保存的小窗口尺寸（< 900 宽）不再恢复，回落到默认 1280×720。
-  static const Size _minSize = Size(900, 400);
+  /// 窗口最小尺寸（window_manager 的窗口逻辑像素）。
+  ///
+  /// - 宽度：单形态策略下恒为 [AppShellMetrics.minWindowWidth]（900），
+  ///   保证侧栏 + 宽屏双栏/TAB 布局始终有完整空间；
+  /// - 高度：**由侧栏导航项数量推导**——[AppShellMetrics.railMinContentHeight]
+  ///   + 标题条占位 + 边框余量，保证最小窗口下左侧 TAB 导航栏完整可见；
+  ///   未来自定义导航栏增删 TAB 后调用 [applyMinimumWindowSize] 即自动适配；
+  /// - 界面缩放：整树逻辑空间按 [AppearanceNotifier.uiScale] 缩小，最小尺寸
+  ///   必须同比例放大，否则缩放后侧栏仍会被窗口底边裁切。
+  static Size get minimumWindowSize {
+    final scale = AppearanceNotifier.uiScale.value;
+    final titleBar = Pref.useNativeTitleBar
+        ? _nativeTitleBarAllowance
+        : kWindowCaptionHeight;
+    return Size(
+      AppShellMetrics.minWindowWidth * scale,
+      (AppShellMetrics.railMinContentHeight(navDestinations.length) +
+              titleBar +
+              _windowFrameSlack) *
+          scale,
+    );
+  }
+
+  /// 原生标题栏模式（设置里的逃生舱）的标题条 + 边框经验占位。
+  static const double _nativeTitleBarAllowance = 48;
+
+  /// 窗口非客户区边框 / 缩放取整余量，避免「刚好贴底」被边框裁掉一项。
+  static const double _windowFrameSlack = 16;
+
+  /// 应用最小窗口尺寸（幂等；导航项数量 / 界面缩放变化后可重复调用）。
+  ///
+  /// 窗口管理器只在**用户拖拽**时按最小尺寸夹取，已存在的更小窗口不会
+  /// 自动增长，故这里主动把当前窗口补到最小尺寸；最大化 / 全屏 / PiP
+  /// 状态下不改窗口尺寸。
+  static Future<void> applyMinimumWindowSize() async {
+    final min = minimumWindowSize;
+    await windowManager.setMinimumSize(min);
+    if (await windowManager.isMaximized()) return;
+    if (DesktopFullscreen.isFullScreen) return;
+    if (DesktopPipController.instance.isInPipMode) return;
+    final size = await windowManager.getSize();
+    final width = size.width < min.width ? min.width : size.width;
+    final height = size.height < min.height ? min.height : size.height;
+    if (width == size.width && height == size.height) return;
+    await windowManager.setSize(Size(width, height));
+  }
 
   bool _listening = false;
   Timer? _saveTimer;
 
   Size get savedWindowSize {
     final raw = GStorage.setting.get(SettingBoxKey.windowSize);
-    return _readSize(raw) ?? const Size(1280, 720);
+    final size = _readSize(raw) ?? const Size(1280, 720);
+    // 默认尺寸（1280×720）在界面缩放 > 100% 时可能小于最小尺寸，
+    // 这里统一向上夹取，避免启动瞬间出现侧栏裁切的一帧。
+    final min = minimumWindowSize;
+    return Size(
+      size.width < min.width ? min.width : size.width,
+      size.height < min.height ? min.height : size.height,
+    );
   }
 
   bool get isMaximized =>
@@ -45,9 +98,15 @@ class WindowStateController with WindowListener {
       windowManager.addListener(this);
       // 拦截关闭：交由 onWindowClose 决定「最小化到托盘」还是真正退出。
       windowManager.setPreventClose(true);
+      // 界面缩放变化会改变整树逻辑空间：同比例重算并应用最小窗口尺寸
+      // （未来导航项数量可配置后，数量变化同样调用 applyMinimumWindowSize）。
+      AppearanceNotifier.uiScale.addListener(_onUiScaleChanged);
+      unawaited(applyMinimumWindowSize());
       _listening = true;
     }
   }
+
+  void _onUiScaleChanged() => unawaited(applyMinimumWindowSize());
 
   /// 恢复窗口状态并开始监听（需 [GStorage.init] 完成后调用）。
   Future<void> restoreAndListen() async {
@@ -87,7 +146,8 @@ class WindowStateController with WindowListener {
     if (raw is List && raw.length >= 2) {
       final w = (raw[0] as num?)?.toDouble() ?? 0;
       final h = (raw[1] as num?)?.toDouble() ?? 0;
-      if (w >= _minSize.width && h >= _minSize.height) return Size(w, h);
+      final min = minimumWindowSize;
+      if (w >= min.width && h >= min.height) return Size(w, h);
     }
     return null;
   }

@@ -178,9 +178,10 @@ void main() async {
   if ((Platform.isWindows || Platform.isMacOS || Platform.isLinux) &&
       bootstrapError == null) {
     final windowOptions = WindowOptions(
-      // 单形态策略（2026-12-19）：窄屏形态停用后恒走宽屏布局，最小宽度
-      // 对齐宽屏断点 900，保证侧栏 + 双栏/TAB 始终有完整空间。
-      minimumSize: const Size(900, 400),
+      // 单形态策略（2026-12-19）：最小尺寸统一由窗口控制器推导——
+      // 宽 = 宽屏断点，高 = 标题条 + 侧栏内容（搜索键 + 导航项 × 数量）
+      // + 边框余量，随自定义导航栏 TAB 数量与界面缩放自动适配。
+      minimumSize: WindowStateController.minimumWindowSize,
       skipTaskbar: false,
       titleBarStyle: Pref.useNativeTitleBar
           ? TitleBarStyle.normal
