@@ -11,7 +11,8 @@ import 'dart:io';
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:teak_ui/teak_ui.dart' show TeakButton, TeakTextField;
+import 'package:teak_ui/teak_ui.dart'
+    show TeakButton, TeakColorScheme, TeakTextField;
 
 import '../support/app_test_host.dart';
 
@@ -135,8 +136,35 @@ void main() {
       expect(iconLeft - fieldLeft, 16);
     });
 
-    testWidgets('TeakTextField：聚焦/输入不改变高度，占位不位移', (tester) async {
-      // Teak 规范：静态占位（输入后消失）+ 聚焦仅改描边，尺寸恒定。
+    testWidgets('TeakTextField：默认 Miuix 口径（secondaryContainer 面、无静止描边）',
+        (tester) async {
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: TeakTextField(label: '账号'),
+            ),
+          ),
+        ),
+      );
+      final DecoratedBox box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(TeakTextField),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final ShapeDecoration decoration = box.decoration as ShapeDecoration;
+      expect(decoration.color, TeakColorScheme.light.secondaryContainer);
+      expect(decoration.shape, isA<RoundedSuperellipseBorder>());
+      // 未聚焦无描边（Miuix TextField 口径）。
+      expect((decoration.shape as RoundedSuperellipseBorder).side,
+          BorderSide.none);
+    });
+
+    testWidgets('TeakTextField：聚焦不浮动、不位移、高度恒定', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
@@ -152,17 +180,43 @@ void main() {
 
       final double heightBefore =
           tester.getSize(find.byType(TeakTextField)).height;
-      final Offset placeholderBefore = tester.getTopLeft(find.text('账号'));
+      final Offset labelBefore = tester.getTopLeft(find.text('账号'));
 
       await tester.tap(find.byType(TeakTextField));
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byType(TeakTextField)).height, heightBefore);
-      expect(tester.getTopLeft(find.text('账号')), placeholderBefore);
+      expect(tester.getTopLeft(find.text('账号')), labelBefore);
+    });
+
+    testWidgets('TeakTextField：输入触发浮动标签（17→10sp 上浮）且高度恒定',
+        (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: TeakTextField(controller: controller, label: '账号'),
+            ),
+          ),
+        ),
+      );
+
+      final double heightBefore =
+          tester.getSize(find.byType(TeakTextField)).height;
+      final Offset labelBefore = tester.getTopLeft(find.text('账号'));
+      expect(tester.widget<Text>(find.text('账号')).style!.fontSize, 17);
 
       await tester.enterText(find.byType(TeakTextField), 'demo');
-      await tester.pump();
-      expect(find.text('账号'), findsNothing);
+      await tester.pumpAndSettle();
+
+      // 浮动标签保留在树中：字号缩到 10sp，位置整体上移。
+      expect(tester.widget<Text>(find.text('账号')).style!.fontSize, 10);
+      expect(tester.getTopLeft(find.text('账号')).dy, lessThan(labelBefore.dy));
+      // 输入框整体高度不变（预留浮动空间，修复输入时 +8dp 跳变）。
       expect(tester.getSize(find.byType(TeakTextField)).height, heightBefore);
+      expect(find.text('demo'), findsOneWidget);
     });
   });
 }

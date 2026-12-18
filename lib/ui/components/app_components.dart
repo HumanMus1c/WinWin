@@ -299,7 +299,7 @@ class AppSegmentedControl<T extends Object> extends StatelessWidget {
 /// 自适应文本输入框。
 ///
 /// - MD3：outlined + M3 label（原生 [TextField]，格式化器直传）。
-/// - Teak：[TeakTextField]（静态占位 + 聚焦超椭圆描边，尺寸恒定；
+/// - Teak：[TeakTextField]（Miuix 浮动标签 + 聚焦超椭圆描边，尺寸恒定；
 ///   阶段5B-实现替换起由 teak_ui 自绘）。
 ///
 /// 桥接说明：`TeakTextField` 暂未暴露 `inputFormatters` 参数，而调用侧需要

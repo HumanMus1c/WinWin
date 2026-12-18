@@ -36,20 +36,37 @@ class TeakTextFieldColors {
   final Color borderColor;
 }
 
-/// Teak 输入框默认值（HyperOS 4 口径）。
+/// Teak 输入框默认值（HyperOS 4 / Miuix TextField 口径）。
 class TeakTextFieldDefaults {
   TeakTextFieldDefaults._();
 
   static const double cornerRadius = 16;
   static const EdgeInsets insideMargin = EdgeInsets.all(16);
+
+  /// 聚焦描边宽度（未聚焦无描边）。
   static const double borderWidth = 2;
 
-  /// 默认配色：卡片面 + 次要墨占位 + 品牌聚焦边框。
+  /// 标签静止字号（占位态）与浮动字号。
+  static const double labelFontSizeNormal = 17;
+  static const double labelFontSizeFloating = 10;
+
+  /// 输入行盒行高因子（标签同因子，保证静止态与输入文字同轴）。
+  static const double textHeightFactor = 1.4;
+
+  /// 浮动时输入区下移量（Miuix `insideMargin.top / 2`）。
+  static const double labelFloatOffset = 8;
+
+  /// 静止态整行上移量（`labelFloatOffset / 2`）：输入区与标签始终按
+  /// “预留浮动空间后的盒子”居中等分，聚焦/输入不改变盒子高度。
+  static const double labelRestOffset = 4;
+
+  /// 默认配色：`secondaryContainer` 填充面 + `onSecondaryContainer` 标签 +
+  /// 品牌聚焦描边（未聚焦无描边，与 Miuix TextField 一致）。
   static TeakTextFieldColors textFieldColors(BuildContext context) {
     final cs = TeakTheme.of(context).colors;
     return TeakTextFieldColors(
-      backgroundColor: cs.surfaceContainer,
-      labelColor: cs.onSurfaceVariant,
+      backgroundColor: cs.secondaryContainer,
+      labelColor: cs.onSecondaryContainer,
       borderColor: cs.primary,
     );
   }
@@ -57,13 +74,16 @@ class TeakTextFieldDefaults {
 
 /// Teak 文本输入框（teak_ui 原生实现，不再委托 flutter_miuix）。
 ///
-/// HyperOS 4 / bdFun 口径：
-/// - **静态占位**：`label` 仅在文本为空时作为占位显示，输入后直接消失；
-///   不做浮动标签（无位移、无字号动画），聚焦不改变占位位置；
-/// - **尺寸恒定**：聚焦只改变描边颜色/宽度，不改变输入框高度；
-/// - 超椭圆圆角；默认未聚焦 1dp `outlineVariant` 细描边，聚焦 2dp 品牌描边；
-/// - 输入内核为 SDK `TextField`（输入法 / 选择 / 快捷键行为与系统一致），
-///   所需 Material 祖先、主题与本地化由 [_TeakFieldHost] 就地提供。
+/// HyperOS 4 / Miuix TextField 口径：
+/// - **浮动标签**：`label` 在空文本时作为 17sp 占位，文本非空后 150ms
+///   上浮并缩为 10sp（w500）；`useLabelAsPlaceholder` 为 hint 口径
+///   （输入后直接消失、不浮动）；
+/// - **尺寸恒定**：始终预留 8dp 浮动空间，聚焦/输入只改描边与标签位置，
+///   输入框高度不变（修复 flutter_miuix 浮动时整体高度 +8dp 的跳变）；
+/// - **配色**：`secondaryContainer` 填充面 + `onSecondaryContainer` 标签；
+///   未聚焦无描边，聚焦淡入 2dp `primary` 描边；
+/// - 超椭圆圆角；输入内核为 SDK `TextField`（输入法 / 选择 / 快捷键行为与
+///   系统一致），所需 Material 祖先、主题与本地化由 [_TeakFieldHost] 就地提供。
 class TeakTextField extends StatefulWidget {
   const TeakTextField({
     super.key,
@@ -96,10 +116,10 @@ class TeakTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
 
-  /// 占位文本（文本为空时显示，输入后消失）。
+  /// 标签文本：空文本时作为占位显示，文本非空后上浮缩小（Miuix 浮动标签）。
   final String label;
 
-  /// 兼容旧 Miuix 参数：Teak 输入框统一静态占位，该参数不再影响渲染。
+  /// hint 口径：为 true 时 [label] 仅作占位，输入后直接消失、不浮动。
   final bool useLabelAsPlaceholder;
 
   final bool enabled;
@@ -126,7 +146,8 @@ class TeakTextField extends StatefulWidget {
 }
 
 class _TeakTextFieldState extends State<TeakTextField>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  late final AnimationController _labelController;
   late final AnimationController _borderController;
 
   TextEditingController? _internalController;
@@ -136,8 +157,16 @@ class _TeakTextFieldState extends State<TeakTextField>
       widget.controller ?? _internalController!;
   FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode!;
 
-  bool get _showPlaceholder =>
-      widget.label.isNotEmpty && _controller.text.isEmpty;
+  /// 浮动标签是否可见（hint 口径下输入后直接消失）。
+  bool get _labelVisible =>
+      widget.label.isNotEmpty &&
+      !(widget.useLabelAsPlaceholder && _controller.text.isNotEmpty);
+
+  /// 是否处于浮动态：仅由文本非空触发（聚焦不浮动，与 Miuix 一致）。
+  bool get _isFloating =>
+      widget.label.isNotEmpty &&
+      !widget.useLabelAsPlaceholder &&
+      _controller.text.isNotEmpty;
 
   @override
   void initState() {
@@ -148,6 +177,11 @@ class _TeakTextFieldState extends State<TeakTextField>
     if (widget.focusNode == null) {
       _internalFocusNode = FocusNode();
     }
+    _labelController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+      value: _isFloating ? 1.0 : 0.0,
+    );
     _borderController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
@@ -175,20 +209,34 @@ class _TeakTextFieldState extends State<TeakTextField>
       }
       _focusNode.addListener(_onFocusChanged);
     }
+    if (widget.label != oldWidget.label ||
+        widget.useLabelAsPlaceholder != oldWidget.useLabelAsPlaceholder) {
+      _syncLabel();
+    }
   }
 
   @override
   void dispose() {
     _controller.removeListener(_onTextChanged);
     _focusNode.removeListener(_onFocusChanged);
+    _labelController.dispose();
     _borderController.dispose();
     _internalController?.dispose();
     _internalFocusNode?.dispose();
     super.dispose();
   }
 
+  void _syncLabel() {
+    if (_isFloating) {
+      _labelController.forward();
+    } else {
+      _labelController.reverse();
+    }
+  }
+
   void _onTextChanged() {
     setState(() {});
+    _syncLabel();
   }
 
   void _onFocusChanged() {
@@ -210,9 +258,12 @@ class _TeakTextFieldState extends State<TeakTextField>
     // 字族沿环境继承（应用字体设置），字号/行高保持输入框口径。
     final String? ambientFamily =
         DefaultTextStyle.of(context).style.fontFamily;
+    // 行高显式收口为 1.4：SDK TextField 会把 style 叠到 M3 bodyLarge
+    // （height 1.5）上，浮动标签需与输入行盒同高才能静止态同轴对齐。
     final textStyle = (widget.textStyle ?? const TextStyle(fontSize: 17))
         .copyWith(
       fontFamily: widget.textStyle?.fontFamily ?? ambientFamily,
+      height: widget.textStyle?.height ?? TeakTextFieldDefaults.textHeightFactor,
       color: textColor,
       decoration: TextDecoration.none,
     );
@@ -221,23 +272,17 @@ class _TeakTextFieldState extends State<TeakTextField>
         : colors.labelColor.withValues(alpha: 0.38);
 
     return AnimatedBuilder(
-      animation: _borderController,
+      animation: Listenable.merge([_labelController, _borderController]),
       builder: (context, _) {
         final borderProgress = _borderController.value;
-        // 默认样式：未聚焦 1dp outlineVariant 细描边，聚焦过渡到 2dp 品牌描边；
-        // 显式 colors（胶囊输入条 / 弹幕 / 搜索）保持原“无边框”口径。
-        final bool defaultColors = widget.colors == null;
-        final double baseBorderWidth = defaultColors ? 1 : 0;
-        final Color baseBorderColor = defaultColors
-            ? tokens.colors.outlineVariant
-            : colors.backgroundColor;
-        final borderWidth = lerpDouble(
-          baseBorderWidth,
-          TeakTextFieldDefaults.borderWidth,
+        // Miuix 口径：未聚焦无描边；聚焦 2dp 品牌描边，颜色由填充面淡入。
+        final borderWidth =
+            TeakTextFieldDefaults.borderWidth * borderProgress;
+        final borderColor = Color.lerp(
+          colors.backgroundColor,
+          colors.borderColor,
           borderProgress,
         )!;
-        final borderColor =
-            Color.lerp(baseBorderColor, colors.borderColor, borderProgress)!;
 
         return GestureDetector(
           // 整块区域可点击聚焦；更深层的手势（输入区、尾部按钮）优先。
@@ -288,6 +333,7 @@ class _TeakTextFieldState extends State<TeakTextField>
                           textStyle: textStyle,
                           cursorColor: cursorColor,
                           labelColor: labelColor,
+                          labelProgress: _labelController.value,
                         ),
                       ),
                     ),
@@ -309,47 +355,90 @@ class _TeakTextFieldState extends State<TeakTextField>
     required TextStyle textStyle,
     required Color cursorColor,
     required Color labelColor,
+    required double labelProgress,
   }) {
+    // 仅「可浮动」口径预留顶部空间：无标签（胶囊输入条）与 hint 口径
+    // （useLabelAsPlaceholder）保持原紧凑高度，避免消费面整体 +8dp。
+    final bool floatable =
+        widget.label.isNotEmpty && !widget.useLabelAsPlaceholder;
+    // 恒定高度：始终按“标签已浮动”的口径预留 labelFloatOffset 顶部空间；
+    // 静止态整行上移 labelRestOffset，使内容在盒子内上下等分。浮动只改变
+    // 标签位置/字号与输入区偏移，输入框整体高度不变。
+    final double textShift = floatable
+        ? lerpDouble(-TeakTextFieldDefaults.labelRestOffset, 0, labelProgress)!
+        : 0;
+    final double labelShift = floatable
+        ? lerpDouble(TeakTextFieldDefaults.labelRestOffset,
+            -TeakTextFieldDefaults.labelFloatOffset, labelProgress)!
+        : 0;
+    final double labelFontSize = floatable
+        ? lerpDouble(
+            TeakTextFieldDefaults.labelFontSizeNormal,
+            TeakTextFieldDefaults.labelFontSizeFloating,
+            labelProgress,
+          )!
+        : TeakTextFieldDefaults.labelFontSizeNormal;
+
     return Stack(
       alignment: Alignment.topLeft,
+      // 浮动标签绘制在输入框顶部内边距内，不能被 Stack 边界裁掉。
+      clipBehavior: Clip.none,
       children: [
-        TextField(
-          controller: _controller,
-          focusNode: _focusNode,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          style: textStyle,
-          cursorColor: cursorColor,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          obscureText: widget.obscureText,
-          // obscureText 时 Flutter 强制 maxLines=1；singleLine 同样强制单行。
-          maxLines:
-              (widget.singleLine || widget.obscureText) ? 1 : widget.maxLines,
-          minLines: widget.minLines,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          decoration: const InputDecoration(
-            isDense: true,
-            contentPadding: EdgeInsets.zero,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
+        Transform.translate(
+          offset: Offset(0, textShift),
+          child: Padding(
+            // 预留浮动空间：输入区恒定从标签浮动位置起排，行高由内容决定。
+            padding: EdgeInsets.only(
+              top: floatable ? TeakTextFieldDefaults.labelFloatOffset : 0,
+            ),
+            child: TextField(
+              controller: _controller,
+              focusNode: _focusNode,
+              enabled: widget.enabled,
+              readOnly: widget.readOnly,
+              autofocus: widget.autofocus,
+              style: textStyle,
+              cursorColor: cursorColor,
+              keyboardType: widget.keyboardType,
+              textInputAction: widget.textInputAction,
+              textCapitalization: widget.textCapitalization,
+              obscureText: widget.obscureText,
+              // obscureText 时 Flutter 强制 maxLines=1；singleLine 同样强制单行。
+              maxLines: (widget.singleLine || widget.obscureText)
+                  ? 1
+                  : widget.maxLines,
+              minLines: widget.minLines,
+              onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
+              decoration: const InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+              ),
+            ),
           ),
         ),
-        // 静态占位：仅在文本为空时显示；不随聚焦/输入位移（Teak 规范）。
-        if (_showPlaceholder)
-          IgnorePointer(
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontSize: 17,
-                color: labelColor,
-                fontWeight: FontWeight.w400,
-                fontFamily: textStyle.fontFamily,
+        // 标签：静止态与输入文字同轴（17sp）；文本非空后上浮并缩为 10sp。
+        // 必须 IgnorePointer——文本参与命中测试会吞掉点击导致无法聚焦。
+        if (_labelVisible)
+          Transform.translate(
+            offset: Offset(0, labelShift),
+            child: IgnorePointer(
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: labelFontSize,
+                  height: textStyle.height,
+                  color: labelColor,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: textStyle.fontFamily,
+                ),
               ),
             ),
           ),

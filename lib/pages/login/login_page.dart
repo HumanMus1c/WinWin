@@ -339,12 +339,12 @@ class _PasswordLoginTabState extends State<_PasswordLoginTab> {
           ),
           Row(
             children: [
+              // HyperOS 偏好行口径：标题在左，开关在行尾。
+              const Expanded(child: Text('显示密码')),
               AppSwitch(
                 value: _showPassword,
                 onChanged: (v) => setState(() => _showPassword = v),
               ),
-              const SizedBox(width: Style.sm),
-              const Text('显示密码'),
             ],
           ),
           const SizedBox(height: Style.md),
@@ -650,15 +650,31 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             prefix: AppIcon(AppIcons.smsCodeField()),
-            suffix: TeakButton(onPressed: (_cooldown > 0 || _sending) ? null : _sendSms, child: Row(mainAxisSize: MainAxisSize.min, children: [_sending
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: AppProgressIndicator(strokeWidth: 2),
-                    )
-                  : AppIcon(AppIcons.send()), const SizedBox(width: 6), Text(
-                _cooldown > 0 ? '等待$_cooldown秒' : '获取验证码',
-              )])),
+            suffix: TeakButton(
+              onPressed: (_cooldown > 0 || _sending) ? null : _sendSms,
+              // 紧凑胶囊：与输入框文本区同高（28dp），避免后缀把整行撑高。
+              minHeight: 28,
+              cornerRadius: 14,
+              insideMargin:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _sending
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: AppProgressIndicator(strokeWidth: 2),
+                        )
+                      : AppIcon(AppIcons.send(), size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    _cooldown > 0 ? '等待$_cooldown秒' : '获取验证码',
+                    style: const TextStyle(fontSize: AppFontSizes.titleSmall),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: Style.lg),
           AppPrimaryButton(
