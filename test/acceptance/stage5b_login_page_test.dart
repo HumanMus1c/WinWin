@@ -110,6 +110,31 @@ void main() {
       expect(controller.text, 'demo');
     });
 
+    testWidgets('TeakTextField：前导图标距输入框边缘 16dp', (tester) async {
+      const iconKey = Key('teak-leading-icon');
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: TeakTextField(
+                label: '账号',
+                leadingIcon: const SizedBox(
+                  key: iconKey,
+                  width: 20,
+                  height: 20,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final double fieldLeft =
+          tester.getTopLeft(find.byType(TeakTextField)).dx;
+      final double iconLeft = tester.getTopLeft(find.byKey(iconKey)).dx;
+      expect(iconLeft - fieldLeft, 16);
+    });
+
     testWidgets('TeakTextField：聚焦/输入不改变高度，占位不位移', (tester) async {
       // Teak 规范：静态占位（输入后消失）+ 聚焦仅改描边，尺寸恒定。
       final controller = TextEditingController();

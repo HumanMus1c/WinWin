@@ -266,7 +266,10 @@ class _TeakTextFieldState extends State<TeakTextField>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // HyperOS 口径：前导图标距输入框边缘一个 insideMargin，
+                  // 图标与文字间隔 8dp（无图标时由文本区自身吃 insideMargin）。
                   if (widget.leadingIcon != null) ...[
+                    SizedBox(width: widget.insideMargin.left),
                     widget.leadingIcon!,
                     const SizedBox(width: 8),
                   ],
@@ -289,7 +292,10 @@ class _TeakTextFieldState extends State<TeakTextField>
                       ),
                     ),
                   ),
-                  if (widget.trailingIcon != null) widget.trailingIcon!,
+                  if (widget.trailingIcon != null) ...[
+                    widget.trailingIcon!,
+                    SizedBox(width: widget.insideMargin.right),
+                  ],
                 ],
               ),
             ),

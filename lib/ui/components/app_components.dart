@@ -663,6 +663,9 @@ class _AppCapsuleTextFieldState extends State<AppCapsuleTextField>
                 child: Row(
                   children: [
                     if (widget.prefix != null)
+                      // 与 TeakTextField 的 leadingIcon 前 insideMargin 对齐。
+                      SizedBox(width: margin.left),
+                    if (widget.prefix != null)
                       Visibility(
                         visible: false,
                         maintainSize: true,
