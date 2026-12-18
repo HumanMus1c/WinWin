@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
@@ -9,13 +10,27 @@ import '../theme/teak_theme.dart';
 import 'teak_dropdown.dart';
 import 'teak_text_field.dart';
 
-/// Teak 下拉选择菜单（bdFun HyperOS 4 口径，teak_ui 原生实现）。
+/// 由阻尼比与响应时间构造弹簧（对应 Miuix `folmeSpring`：
+/// stiffness = (2π / response)²）。
+SpringDescription _teakSpring({required double damping, required double response}) {
+  return SpringDescription.withDampingRatio(
+    mass: 1.0,
+    stiffness: math.pow(2.0 * math.pi / response, 2).toDouble(),
+    ratio: damping,
+  );
+}
+
+/// Teak 下拉选择菜单（对齐 bdFun / Miuix HyperOS 4 玻璃下拉）。
 ///
-/// - **玻璃锚定菜单**：面板带背景模糊 + 半透明卡片面 + 细描边 + 阴影；
-///   从触发控件矩形生长到最终面板（尺寸/圆角插值，内容固定不重排）；
-/// - 可选搜索框（[searchHint]），按条目文本实时过滤；
-/// - 分组（[TeakDropdownEntry]）之间细分隔线，选中行品牌粉 + 自绘勾选；
-/// - 行规格对齐 Miuix 菜单：15sp、44dp 行高、16dp 横向内距；
+/// 动效参数按 Miuix `GlassDropdownPopup` 复刻：
+/// - 尺寸（[0.69W × 0.69W×0.2] 胶囊 → 最终面板）与中心分别走**两条不同弹簧**
+///   （进 0.8/0.35 与 0.8/0.22，出 0.8/0.22 与 0.8/0.35），形成飞出抬升 /
+///   收回下落的弧线；
+/// - 面板内容按 0.69 → 1 同步缩放，起始圆角 4dp → 24dp；
+/// - 淡入 50ms / 淡出 200ms 线性；尺寸进度 ≤ 10% 时不显示；
+/// - 仅退场施加 30dp 运动模糊（进场为 snap，无模糊）；
+/// - 玻璃面：背景模糊 + 半透明卡片 + 细描边 + 阴影；
+/// - 可选搜索框、分组分隔线、选中品牌粉 + 自绘勾选；
 /// - 点击外部 / Esc 收起；选择后自动收起并回调条目 `onClick`。
 class TeakDropdownMenu extends StatefulWidget {
   const TeakDropdownMenu({
@@ -52,14 +67,9 @@ class TeakDropdownMenu extends StatefulWidget {
   State<TeakDropdownMenu> createState() => _TeakDropdownMenuState();
 }
 
-class _TeakDropdownMenuState extends State<TeakDropdownMenu>
-    with SingleTickerProviderStateMixin {
+class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
   OverlayEntry? _entry;
-  late final AnimationController _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 220),
-    reverseDuration: const Duration(milliseconds: 140),
-  );
+  ValueNotifier<bool>? _visible;
   final FocusNode _focusNode = FocusNode(debugLabel: 'TeakDropdownMenu');
   final TextEditingController _searchController = TextEditingController();
 
@@ -67,9 +77,10 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu>
   void dispose() {
     _entry?.remove();
     _entry = null;
+    _visible?.dispose();
+    _visible = null;
     _focusNode.dispose();
     _searchController.dispose();
-    _anim.dispose();
     super.dispose();
   }
 
@@ -88,6 +99,8 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu>
 
     final triggerRect = box.localToGlobal(Offset.zero) & box.size;
     _searchController.clear();
+    final visible = ValueNotifier<bool>(true);
+    _visible = visible;
     _entry = OverlayEntry(
       builder: (_) => _TeakDropdownOverlay(
         triggerRect: triggerRect,
@@ -98,7 +111,7 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu>
         maxWidth: widget.maxWidth,
         minWidth: widget.minWidth,
         maxHeight: widget.maxHeight,
-        animation: _anim,
+        visible: visible,
         focusNode: _focusNode,
         onDismiss: _close,
         onSelect: _handleSelect,
@@ -114,7 +127,9 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu>
     if (entry == null) return;
     _entry = null;
     widget.onOpenChanged?.call(false);
-    _anim.reverse().whenComplete(entry.remove);
+    _visible?.value = false;
+    // 退场弹簧约 400ms；期间弹层继续绘制，结束后移除。
+    Future<void>.delayed(const Duration(milliseconds: 420), entry.remove);
   }
 
   void _handleSelect(TeakDropdownItem item) {
@@ -134,7 +149,7 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu>
   }
 }
 
-/// 弹层宿主：测量 → 从触发矩形生长 → 玻璃面板。
+/// 弹层宿主：测量 → 弧线生长（尺寸/中心双弹簧）→ 玻璃面板。
 class _TeakDropdownOverlay extends StatefulWidget {
   const _TeakDropdownOverlay({
     required this.triggerRect,
@@ -145,7 +160,7 @@ class _TeakDropdownOverlay extends StatefulWidget {
     required this.maxWidth,
     required this.minWidth,
     required this.maxHeight,
-    required this.animation,
+    required this.visible,
     required this.focusNode,
     required this.onDismiss,
     required this.onSelect,
@@ -159,7 +174,7 @@ class _TeakDropdownOverlay extends StatefulWidget {
   final double maxWidth;
   final double minWidth;
   final double maxHeight;
-  final AnimationController animation;
+  final ValueNotifier<bool> visible;
   final FocusNode focusNode;
   final VoidCallback onDismiss;
   final ValueChanged<TeakDropdownItem> onSelect;
@@ -168,22 +183,47 @@ class _TeakDropdownOverlay extends StatefulWidget {
   State<_TeakDropdownOverlay> createState() => _TeakDropdownOverlayState();
 }
 
-class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
+class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
+    with TickerProviderStateMixin {
   static const double _gap = 6;
   static const double _screenInset = 12;
+  static const double _startWidthFactor = 0.69;
+  static const double _startRatio = 0.2;
+  static const double _startRadius = 4;
+  static const double _endRadius = 24;
 
   String _query = '';
   Size? _panelSize;
+
+  late final AnimationController _sizeCtrl =
+      AnimationController.unbounded(vsync: this);
+  late final AnimationController _posCtrl =
+      AnimationController.unbounded(vsync: this);
+  late final AnimationController _fadeCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 50),
+  );
+  late final AnimationController _sharpCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+    value: 1,
+  );
 
   @override
   void initState() {
     super.initState();
     widget.searchController.addListener(_onQueryChanged);
+    widget.visible.addListener(_onVisibleChanged);
   }
 
   @override
   void dispose() {
     widget.searchController.removeListener(_onQueryChanged);
+    widget.visible.removeListener(_onVisibleChanged);
+    _sizeCtrl.dispose();
+    _posCtrl.dispose();
+    _fadeCtrl.dispose();
+    _sharpCtrl.dispose();
     super.dispose();
   }
 
@@ -201,7 +241,53 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
   void _onMeasured(Size size) {
     if (!mounted || _panelSize != null) return;
     setState(() => _panelSize = size);
-    widget.animation.forward(from: 0);
+    _startEnter();
+  }
+
+  void _startEnter() {
+    _sizeCtrl.value = 0;
+    _posCtrl.value = 0;
+    _fadeCtrl.value = 0;
+    _sharpCtrl.value = 1;
+    _sizeCtrl.animateWith(
+      SpringSimulation(
+        _teakSpring(damping: 0.8, response: 0.35),
+        0,
+        1,
+        0,
+      ),
+    );
+    _posCtrl.animateWith(
+      SpringSimulation(
+        _teakSpring(damping: 0.8, response: 0.22),
+        0,
+        1,
+        0,
+      ),
+    );
+    _fadeCtrl.animateTo(1, duration: const Duration(milliseconds: 50));
+  }
+
+  void _onVisibleChanged() {
+    if (widget.visible.value || _panelSize == null) return;
+    _sizeCtrl.animateWith(
+      SpringSimulation(
+        _teakSpring(damping: 0.8, response: 0.22),
+        _sizeCtrl.value,
+        0,
+        0,
+      ),
+    );
+    _posCtrl.animateWith(
+      SpringSimulation(
+        _teakSpring(damping: 0.8, response: 0.35),
+        _posCtrl.value,
+        0,
+        0,
+      ),
+    );
+    _fadeCtrl.animateTo(0, duration: const Duration(milliseconds: 200));
+    _sharpCtrl.animateTo(0, duration: const Duration(milliseconds: 200));
   }
 
   @override
@@ -220,7 +306,6 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
       ),
     );
 
-    // 第一帧：以最终约束离屏测量高度，随后启动生长动画。
     if (_panelSize == null) {
       return Focus(
         focusNode: widget.focusNode,
@@ -235,7 +320,6 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
                   gap: _gap,
                   inset: _screenInset,
                   width: width,
-                  height: null,
                   maxHeight: widget.maxHeight,
                 ),
                 child: IgnorePointer(
@@ -255,39 +339,96 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
     }
 
     final Size panelSize = _panelSize!;
+    final Rect finalRect = _finalRect(media, panelSize);
+    final bool alignLeft =
+        widget.triggerRect.center.dx <= media.size.width / 2;
     final bool placeAbove = _spaceAbove(media) > _spaceBelow(media);
-    final Rect finalRect = _resolveRect(media, width, panelSize.height);
+    final Alignment contentAlignment = placeAbove
+        ? (alignLeft ? Alignment.bottomLeft : Alignment.bottomRight)
+        : (alignLeft ? Alignment.topLeft : Alignment.topRight);
+
+    final Widget fixedContent = SizedBox(
+      width: panelSize.width,
+      height: panelSize.height,
+      child: _buildPanel(context),
+    );
 
     return Focus(
       focusNode: widget.focusNode,
       onKeyEvent: _onKeyEvent,
       child: AnimatedBuilder(
-        animation: widget.animation,
+        animation: Listenable.merge(
+          <Listenable>[_sizeCtrl, _posCtrl, _fadeCtrl, _sharpCtrl],
+        ),
         builder: (context, child) {
-          final double t = Curves.easeOutCubic.transform(widget.animation.value);
-          final Rect rect = Rect.lerp(widget.triggerRect, finalRect, t)!;
-          final double radius = 10 + 6 * t;
-          final double opacity = Curves.easeOut.transform(
-            Interval(0, 0.35).transform(widget.animation.value),
+          final double sizeF = _sizeCtrl.value.clamp(0.0, 1.0);
+          final double posF = _posCtrl.value.clamp(0.0, 1.0);
+          final double fade = _fadeCtrl.value;
+          final double sharpness = _sharpCtrl.value;
+
+          final double startW = panelSize.width * _startWidthFactor;
+          final double startH = startW * _startRatio;
+          final double w = startW + (panelSize.width - startW) * sizeF;
+          final double endRatio =
+              panelSize.width > 0 ? panelSize.height / panelSize.width : 1.0;
+          final double ratio = _startRatio + (endRatio - _startRatio) * sizeF;
+          final double h = ratio * w;
+
+          final Offset startCenter = Offset(
+            alignLeft
+                ? finalRect.left + startW / 2
+                : finalRect.right - startW / 2,
+            placeAbove
+                ? finalRect.bottom - startH / 2
+                : finalRect.top + startH / 2,
           );
+          final Offset center =
+              Offset.lerp(startCenter, finalRect.center, posF)!;
+          final Rect rect =
+              Rect.fromCenter(center: center, width: w, height: h);
+          final double radius =
+              _startRadius + (_endRadius - _startRadius) * sizeF;
+          final double contentScale =
+              _startWidthFactor + (1 - _startWidthFactor) * sizeF;
+
+          // 进场尺寸进度 ≤10% 时不可见（对应 Miuix ARC_VISIBLE_FRACTION）。
+          final double opacity = (widget.visible.value && sizeF <= 0.1)
+              ? 0
+              : fade;
+          final double blur = (1 - sharpness) * 30;
+
+          // 内容按最终尺寸布局（不受动画矩形约束），再缩放到当前生长比例。
+          Widget body = OverflowBox(
+            alignment: contentAlignment,
+            minWidth: panelSize.width,
+            maxWidth: panelSize.width,
+            minHeight: panelSize.height,
+            maxHeight: panelSize.height,
+            child: Transform.scale(
+              scale: contentScale,
+              alignment: contentAlignment,
+              child: child,
+            ),
+          );
+          if (blur > 0.5) {
+            body = ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              child: body,
+            );
+          }
+
           return Stack(
             children: <Widget>[
               listener,
               Positioned.fromRect(
                 rect: rect,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(radius),
+                child: IgnorePointer(
+                  ignoring: !widget.visible.value,
                   child: Opacity(
-                    opacity: opacity,
-                    child: OverflowBox(
-                      alignment: placeAbove
-                          ? Alignment.bottomLeft
-                          : Alignment.topLeft,
-                      minWidth: panelSize.width,
-                      maxWidth: panelSize.width,
-                      minHeight: panelSize.height,
-                      maxHeight: panelSize.height,
-                      child: child,
+                    opacity: opacity.clamp(0.0, 1.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(radius),
+                      child: body,
                     ),
                   ),
                 ),
@@ -295,11 +436,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
             ],
           );
         },
-        child: SizedBox(
-          width: panelSize.width,
-          height: panelSize.height,
-          child: _buildPanel(context),
-        ),
+        child: fixedContent,
       ),
     );
   }
@@ -319,25 +456,35 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
   double _spaceAbove(MediaQueryData media) =>
       widget.triggerRect.top - _gap - _screenInset;
 
-  Rect _resolveRect(MediaQueryData media, double width, double height) {
+  Rect _finalRect(MediaQueryData media, Size panelSize) {
     final double spaceBelow = _spaceBelow(media);
     final double spaceAbove = _spaceAbove(media);
     final double y = spaceAbove > spaceBelow
-        ? widget.triggerRect.top - _gap - height
+        ? widget.triggerRect.top - _gap - panelSize.height
         : widget.triggerRect.bottom + _gap;
-    final double x = widget.triggerRect.left
+    final bool alignLeft =
+        widget.triggerRect.center.dx <= media.size.width / 2;
+    final double rawX =
+        alignLeft ? widget.triggerRect.left : widget.triggerRect.right - panelSize.width;
+    final double x = rawX
         .clamp(
           _screenInset,
-          math.max(_screenInset, media.size.width - width - _screenInset),
+          math.max(
+            _screenInset,
+            media.size.width - panelSize.width - _screenInset,
+          ),
         )
         .toDouble();
     final double clampedY = y
         .clamp(
           _screenInset,
-          math.max(_screenInset, media.size.height - height - _screenInset),
+          math.max(
+            _screenInset,
+            media.size.height - panelSize.height - _screenInset,
+          ),
         )
         .toDouble();
-    return Rect.fromLTWH(x, clampedY, width, height);
+    return Rect.fromLTWH(x, clampedY, panelSize.width, panelSize.height);
   }
 
   Widget _buildPanel(BuildContext context) {
@@ -345,7 +492,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
     final cs = tokens.colors;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_endRadius),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: cs.scrim.withValues(alpha: 0.22),
@@ -355,13 +502,13 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_endRadius),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: cs.surfaceContainer.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(_endRadius),
               border: Border.all(
                 color: cs.outlineVariant.withValues(alpha: 0.8),
                 width: 1,
@@ -373,7 +520,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay> {
               children: <Widget>[
                 if (widget.title != null)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
                     child: Text(
                       widget.title!,
                       style: TextStyle(
@@ -611,7 +758,7 @@ class _TeakCheckPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// 首帧尺寸测量（离屏布局后回传，随后启动生长动画）。
+/// 首帧尺寸测量（离屏布局后回传，随后启动弧线生长）。
 class _MeasureSize extends SingleChildRenderObjectWidget {
   const _MeasureSize({required this.onSize, required super.child});
 
@@ -654,7 +801,6 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
     required this.gap,
     required this.inset,
     required this.width,
-    required this.height,
     required this.maxHeight,
   });
 
@@ -662,7 +808,6 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
   final double gap;
   final double inset;
   final double width;
-  final double? height;
   final double maxHeight;
 
   @override
@@ -700,6 +845,5 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
       gap != oldDelegate.gap ||
       inset != oldDelegate.inset ||
       width != oldDelegate.width ||
-      height != oldDelegate.height ||
       maxHeight != oldDelegate.maxHeight;
 }
