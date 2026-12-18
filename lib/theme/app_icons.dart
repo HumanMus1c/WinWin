@@ -320,6 +320,9 @@ abstract final class AppIcons {
   /// 浏览 / 阅读数（眼睛）
   static IconData eye() => CupertinoIcons.eye;
 
+  /// 隐藏 / 不可见（密码明文切换）
+  static IconData eyeOff() => CupertinoIcons.eye_slash;
+
   // ---------------------------------------------------------------------------
   // 9. 设置面语义（B6-2e：直参收敛——原 `AppIcon(AppIcons.xxx())` 的 1:1 语义封装，
   //    字形暂与 M3 一致（零视觉变化），后续美术替换只改此处一处）。
@@ -772,6 +775,7 @@ final Map<IconData, MiuixVectorIcon> _miuixVectorByGlyph = {
   // ── 阶段5e-L5-3b 补充语义 ──
   CupertinoIcons.add: MiuixIcons.extended.byName('add')!,
   CupertinoIcons.eye: MiuixIcons.extended.byName('show')!,
+  CupertinoIcons.eye_slash: MiuixIcons.extended.byName('hide')!,
   // ── 阶段5e-L5-4 补齐（OS4 图集）：通知 / 气泡 / 发送 / 重播 ──
   // 未选中（线条）走 os4 线条版；bell_fill 无实心对应 → 回退实心字形。
   CupertinoIcons.bell: MiuixIcons.os4.byName('notifications')!,

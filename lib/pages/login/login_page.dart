@@ -336,16 +336,22 @@ class _PasswordLoginTabState extends State<_PasswordLoginTab> {
             keyboardType: TextInputType.visiblePassword,
             prefix: AppIcon(AppIcons.passwordField()),
             inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
-          ),
-          Row(
-            children: [
-              // HyperOS 偏好行口径：标题在左，开关在行尾。
-              const Expanded(child: Text('显示密码')),
-              AppSwitch(
-                value: _showPassword,
-                onChanged: (v) => setState(() => _showPassword = v),
+            // 密码可见性切换：输入框末端眼睛按钮（HyperOS 输入框口径）。
+            suffix: AppTooltip(
+              message: _showPassword ? '隐藏密码' : '显示密码',
+              child: TeakIconButton(
+                onPressed: () =>
+                    setState(() => _showPassword = !_showPassword),
+                minWidth: 28,
+                minHeight: 28,
+                cornerRadius: 14,
+                child: AppIcon(
+                  _showPassword ? AppIcons.eyeOff() : AppIcons.eye(),
+                  size: 20,
+                  color: cs.onSurfaceVariant,
+                ),
               ),
-            ],
+            ),
           ),
           const SizedBox(height: Style.md),
           AppPrimaryButton(
