@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:flutter/widgets.dart';
@@ -19,9 +20,11 @@ import 'package:winwin/pages/login/geetest_webview_dialog.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
 import 'package:winwin/ui/components/app_progress.dart';
+import 'package:winwin/ui/components/app_tab_view.dart' show kAppTabBreakpoint;
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/theme/app_typography.dart';
 
@@ -45,8 +48,19 @@ import 'package:winwin/theme/app_typography.dart';
 /// 已知限制（与 PiliPlus 对齐时的 stub）：
 ///   - RSA 密码加密未实现（需引入 `encrypt` 包），密码以 salt+plaintext 发送
 ///   - 密码登录返回 status==2（需安全中心手机号验证）的完整流程未实现
-Future<void> showLoginPage(BuildContext context) {
-  return Navigator.of(context).push(
+/// 登录页双形态入口：
+/// - 宽屏（≥ [kAppTabBreakpoint]）：非全屏覆盖页的居中弹窗；
+/// - 窄屏：全屏覆盖页（fullscreenDialog，页面转场 + 壳层返回键）。
+Future<void> showLoginPage(BuildContext context) async {
+  final bool wide = MediaQuery.sizeOf(context).width >= kAppTabBreakpoint;
+  if (wide) {
+    await showAppDialog<void>(
+      context: context,
+      builder: (_) => const _LoginDialogPage(),
+    );
+    return;
+  }
+  await Navigator.of(context).push(
     AppRoute<void>(
       builder: (_) => const LoginPage(),
       fullscreenDialog: true,
@@ -54,14 +68,90 @@ Future<void> showLoginPage(BuildContext context) {
   );
 }
 
-class LoginPage extends StatefulWidget {
+/// 登录页（窄屏全屏形态）。
+class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  Widget build(BuildContext context) => const AppScaffold(body: _LoginContent());
 }
 
-class _LoginPageState extends State<LoginPage> {
+/// 登录弹窗形态（宽屏）：居中浮层卡片，内容与全屏页同构。
+class _LoginDialogPage extends StatelessWidget {
+  const _LoginDialogPage();
+
+  /// 卡片尺寸上限（小窗按可用空间收缩，内容自身滚动）。
+  static const double _maxWidth = 460;
+  static const double _maxHeight = 620;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TeakTheme.of(context);
+    final cs = tokens.colors;
+    final Size screen = MediaQuery.sizeOf(context);
+    final double width = math.min(_maxWidth, screen.width - 48);
+    final double height = math.min(_maxHeight, screen.height - 64);
+    // HyperOS 4 弹窗面：超椭圆大圆角 + 页面同源容器面 + 投影。
+    final shape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(28),
+    );
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      child: Center(
+        child: SizedBox(
+          key: const Key('login-dialog-card'),
+          width: width,
+          height: height,
+          child: PhysicalShape(
+            clipper: ShapeBorderClipper(shape: shape),
+            color: cs.surfaceContainer,
+            shadowColor: cs.scrim,
+            elevation: 24,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                // 标题行：登录 + 关闭（弹窗形态无壳层返回键，自备关闭入口）。
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 8, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '登录',
+                          style: tokens.ink.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      TeakIconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: AppTooltip(
+                          message: '关闭',
+                          child: AppIcon(AppIcons.clear(), size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Expanded(child: _LoginContent()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 登录内容（双形态共用）：分段切换 + 懒加载 tab 内容。
+class _LoginContent extends StatefulWidget {
+  const _LoginContent();
+
+  @override
+  State<_LoginContent> createState() => _LoginContentState();
+}
+
+class _LoginContentState extends State<_LoginContent> {
   /// 当前选中的登录方式索引。
   int _currentTab = 0;
 
@@ -101,69 +191,67 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
-      body: Column(
-        children: [
-          // ── 风格自适应分段控件：切换 4 种登录方式 ──
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Style.lg,
-              Style.sm,
-              Style.lg,
-              Style.md,
-            ),
-            child: AppSegmentedControl<int>(
-              segments: const [
-                (0, '密码'),
-                (1, '短信'),
-                (2, '扫码'),
-                (3, 'Cookie'),
-              ],
-              value: _currentTab,
-              onChanged: (v) => setState(() {
-                _currentTab = v;
-                _visited.add(v);
-              }),
-            ),
+    return Column(
+      children: [
+        // ── 风格自适应分段控件：切换 4 种登录方式 ──
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Style.lg,
+            Style.sm,
+            Style.lg,
+            Style.md,
           ),
-          const TeakHorizontalDivider(),
-          // ── 内容区：懒加载 + 状态保留 ──
-          Expanded(
-            child: IndexedStack(
-              index: _currentTab,
-              children: [
-                if (_visited.contains(0))
-                  _PasswordLoginTab(
-                    onToast: _toast,
-                    onSetAccount: _setAccount,
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (_visited.contains(1))
-                  _SmsLoginTab(
-                    onToast: _toast,
-                    onSetAccount: _setAccount,
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (_visited.contains(2))
-                  _QRLoginTab(
-                    onToast: _toast,
-                    onSetAccount: _setAccount,
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (_visited.contains(3))
-                  _CookieLoginTab(
-                    onToast: _toast,
-                  )
-                else
-                  const SizedBox.shrink(),
-              ],
-            ),
+          child: AppSegmentedControl<int>(
+            segments: const [
+              (0, '密码'),
+              (1, '短信'),
+              (2, '扫码'),
+              (3, 'Cookie'),
+            ],
+            value: _currentTab,
+            onChanged: (v) => setState(() {
+              _currentTab = v;
+              _visited.add(v);
+            }),
           ),
-        ],
-      ),
+        ),
+        const TeakHorizontalDivider(),
+        // ── 内容区：懒加载 + 状态保留 ──
+        Expanded(
+          child: IndexedStack(
+            index: _currentTab,
+            children: [
+              if (_visited.contains(0))
+                _PasswordLoginTab(
+                  onToast: _toast,
+                  onSetAccount: _setAccount,
+                )
+              else
+                const SizedBox.shrink(),
+              if (_visited.contains(1))
+                _SmsLoginTab(
+                  onToast: _toast,
+                  onSetAccount: _setAccount,
+                )
+              else
+                const SizedBox.shrink(),
+              if (_visited.contains(2))
+                _QRLoginTab(
+                  onToast: _toast,
+                  onSetAccount: _setAccount,
+                )
+              else
+                const SizedBox.shrink(),
+              if (_visited.contains(3))
+                _CookieLoginTab(
+                  onToast: _toast,
+                )
+              else
+                const SizedBox.shrink(),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
