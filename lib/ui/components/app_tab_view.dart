@@ -10,6 +10,7 @@ import 'package:teak_ui/teak_ui.dart' show TeakTheme, TeakColorScheme, MiuixTabR
 import 'package:winwin/common/widgets/app_top_bar_surface.dart';
 import 'package:winwin/common/widgets/miuix_frosted_surface.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/theme/style.dart';
 
 /// 宽/窄形态切换阈值（**逻辑像素，按窗口宽度**判定）。
@@ -17,6 +18,8 @@ import 'package:winwin/theme/style.dart';
 /// 选 700 的依据：窗口最小宽度为 640（`main.dart` 的 `minimumSize`），
 /// 640–699 是桌面实测可拖出的窄屏带；Material 的 600 在该约束下几乎不可达，
 /// 840 则会把 800×600 的桌面窗口误判为移动形态。
+/// **2026-12-19 起窄屏形态已随单形态策略停用**，本阈值仅在
+/// `AppShellMetrics.compactFormEnabled` 恢复为 `true` 时生效。
 ///
 /// 判定读 `MediaQuery.sizeOf`（整窗宽）而不是控件自身约束：同一窗口内
 /// 首页顶栏、历史分类条、动态页 Tab 的左右内距不同，按控件宽度判定会让
@@ -28,18 +31,23 @@ const double kAppTabBreakpoint = 700;
 /// - [rail]：**宽屏/鼠标**——紧凑胶囊轨道，内容自适应宽、左对齐、横向滚动，
 ///   hover + 手型光标 + 滚轮横滚（首页/历史现行观感）；
 /// - [wide]：**窄屏/手指**——宽体页签（76–98 × 42），胶囊选中、横向滚动并可
-///   自动居中选中项（动态页现行观感）；
+///   自动居中选中项（动态页现行观感）；**2026-12-19 起随单形态策略停用，
+///   代码保留供恢复双形态**；
 /// - [auto]：按 [kAppTabBreakpoint] 自动选择。
 enum AppTabForm { auto, rail, wide }
 
 /// 解析当前窗口宽度对应的形态。
 ///
-/// 显式传入 [form]（非 auto）时直接采用，供页面按语义强制形态。
+/// 单形态策略（[AppShellMetrics.compactFormEnabled] = false）下**恒返回
+/// [AppTabForm.rail]**，显式传入的形态同样被忽略；窄屏宽体页签代码保留。
+/// 恢复双形态后：显式传入 [form]（非 auto）时直接采用，供页面按语义强制形态。
 AppTabForm resolveAppTabForm(
   BuildContext context, {
   AppTabForm form = AppTabForm.auto,
   double breakpoint = kAppTabBreakpoint,
 }) {
+  final singleForm = !AppShellMetrics.compactFormEnabled;
+  if (singleForm) return AppTabForm.rail;
   if (form != AppTabForm.auto) return form;
   return MediaQuery.sizeOf(context).width >= breakpoint
       ? AppTabForm.rail

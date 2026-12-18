@@ -10,6 +10,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/follow_cancel_menu.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/image/network_img_layer.dart';
 import 'package:winwin/core/account/accounts.dart';
@@ -34,7 +35,8 @@ import 'package:winwin/theme/app_typography.dart';
 
 /// 番剧 / 影视详情主页（对标 BiliPai `BangumiDetailScreen` 与 PiliPlus）。
 ///
-/// 支持宽屏（>= 900）双栏分治与窄屏单列自适应响应式布局：
+/// 支持宽屏（>= 900）双栏分治；窄屏单列布局代码保留，但已随单形态策略停用
+/// （`AppShellMetrics.compactFormEnabled` = false 时恒走宽屏）：
 /// - 宽屏左栏（40%）：封面海报（3:4）、评分、播放/追番数据、主播放按钮、追番按钮（已追番时点击在按钮下方弹出取消确认）、元信息（风格/开播/声优/制作）、折叠简介；
 /// - 宽屏右栏（60%）：多季切换选择器、选集控制台（正倒序、50集分页、快速跳转、16:9卡片网格）、衍生内容（花絮/预告/特典）；
 /// - 点击选集或“开始播放”直接进入带有独立选集切流与评论的 [BangumiPlayerPage]。
@@ -423,10 +425,13 @@ class _BangumiDetailPageState extends State<BangumiDetailPage> {
   }
 
   /// 宽/窄屏自适应布局分派（正常模式与演示模式共用，保证 1:1 一致）。
+  ///
+  /// 单形态策略下恒走宽屏双栏；窄屏单列分支代码保留供回退。
   Widget _buildDetailLayout(BangumiDetail detail, TeakColorScheme cs) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= kDetailNarrowBreakpoint;
+        final isWide = !AppShellMetrics.compactFormEnabled ||
+            constraints.maxWidth >= kDetailNarrowBreakpoint;
         return isWide
             ? _buildWideLayout(detail, cs)
             : _buildNarrowLayout(detail, cs);

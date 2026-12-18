@@ -13,15 +13,16 @@ import 'components/frosted_bottom_bar.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/app_chrome.dart';
 
-/// 宽屏断点（≥ 此宽度启用侧边 [AppNavRail]，否则底部浮动栏）。
+/// 宽屏断点（双形态开关开启时：≥ 此宽度启用侧边 [AppNavRail]，否则底部
+/// 浮动栏；当前单形态策略下恒走侧栏，见 [AppShellMetrics.compactFormEnabled]）。
 const double kRailBreakpoint = AppShellMetrics.railBreakpoint;
 
 /// 主导航壳层 — PiliPlus 三槽位架构（sideBar / bottomNav / body）。
 ///
-/// 宽屏（≥ [kRailBreakpoint]）显示左侧 [AppNavRail]；窄屏显示底部
-/// [FrostedBottomBar]。底部栏支持滚动联动隐藏：内部用
-/// [NotificationListener] 监听 body 滚动，超过阈值后用 [AnimatedSlide]
-/// 滑出底部栏，停顿后滑回。
+/// 双形态开关开启时：宽屏（≥ [kRailBreakpoint]）显示左侧 [AppNavRail]，
+/// 窄屏显示底部 [FrostedBottomBar]（滚动联动隐藏）。**2026-12-19 起窄屏
+/// 形态已停用**（[AppShellMetrics.compactFormEnabled] = false）：恒走宽屏
+/// 侧栏，底部栏分支代码与交互保留，仅不再参与窗口宽度判定。
 class MainLayout extends StatefulWidget {
   const MainLayout({
     super.key,
@@ -96,7 +97,9 @@ class _MainLayoutState extends State<MainLayout> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= kRailBreakpoint;
+        // 单形态策略：开关关闭时恒走宽屏侧栏（窄屏底部栏分支保留供回退）。
+        final wide = !AppShellMetrics.compactFormEnabled ||
+            constraints.maxWidth >= kRailBreakpoint;
         return Row(
           children: [
             if (wide)
@@ -112,7 +115,8 @@ class _MainLayoutState extends State<MainLayout> {
                     child: widget.body,
                   ),
                   // 阶段5d-L3：M3 底栏分支已移除，毛玻璃浮动底栏恒用。
-                  if (!wide)
+                  // 单形态策略下本分支不再构建（代码保留，供开关恢复双形态）。
+                  if (AppShellMetrics.compactFormEnabled && !wide)
                     Positioned(
                       left: 0,
                       right: 0,

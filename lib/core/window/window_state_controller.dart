@@ -24,7 +24,9 @@ class WindowStateController with WindowListener {
   WindowStateController._();
   static final WindowStateController instance = WindowStateController._();
 
-  static const Size _minSize = Size(640, 400);
+  /// 单形态策略（2026-12-19）：窄屏形态停用后最小宽度对齐宽屏断点 900；
+  /// 历史保存的小窗口尺寸（< 900 宽）不再恢复，回落到默认 1280×720。
+  static const Size _minSize = Size(900, 400);
 
   bool _listening = false;
   Timer? _saveTimer;

@@ -302,6 +302,8 @@ class _WhisperPageState extends State<WhisperPage>
         ];
         // 形态按**整窗宽**切换（与全局 TAB 体系同一断点 [kAppTabBreakpoint]）：
         // - 窄屏移动端：四项 spaceAround 铺满整行（手指可点面积最大）；
+        //   该分支已随单形态策略停用（resolveAppTabForm 恒返回 rail），
+        //   代码保留供恢复双形态；
         // - 宽屏桌面端：固定间距、左对齐的紧凑组，不再被拉开到整窗宽。
         if (resolveAppTabForm(context) != AppTabForm.rail) {
           return Row(

@@ -8,6 +8,7 @@ import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/common/widgets/app_scroll_bar.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/skeleton/video_card_h.dart';
@@ -68,6 +69,8 @@ import 'package:winwin/theme/app_typography.dart';
 
 /// 详情页窄屏断点：窗口宽度低于该值时切换单列布局
 /// （对标 BiliPai Tablet/Phone 按宽度分发）。
+/// **2026-12-19 起随单形态策略停用**（`AppShellMetrics.compactFormEnabled`
+/// = false 时恒走宽屏双栏），单列布局代码保留供恢复双形态。
 const double kDetailNarrowBreakpoint = 900;
 
 /// 评论互动胶囊的字号口径 = 评论正文行高的 70%：
@@ -91,9 +94,9 @@ const EdgeInsets kDetailContentPadding = EdgeInsets.only(
 /// 视频详情页 — 桌面宽屏双栏布局（对标 BiliPai TabletVideoLayout）。
 ///
 /// 左栏（flex 7）：播放器、弹幕发送栏、标题/数据/UP、简介、标签；
-/// 右栏（flex 3）：评论 (N) / 相关推荐双 Tab。窄屏断点以下
-/// 退化为单列（评论内联左栏，推荐追加尾部）。视觉沿用 BiliPai 的
-/// iOS 风格（圆角卡片、safeSpace 边距、扁平无阴影）。
+/// 右栏（flex 3）：评论 (N) / 相关推荐双 Tab。窄屏单列分支（评论内联左栏、
+/// 推荐追加尾部）代码保留，但已随单形态策略停用，恒走双栏。视觉沿用
+/// BiliPai 的 iOS 风格（圆角卡片、safeSpace 边距、扁平无阴影）。
 class VideoDetailPage extends StatefulWidget {
   const VideoDetailPage({
     super.key,
@@ -1369,9 +1372,10 @@ class _VideoDetailPageState extends State<VideoDetailPage>
             )
           : LayoutBuilder(
               builder: (context, constraints) {
-                // 窄屏断点适配：窄于 [kDetailNarrowBreakpoint] 时单列布局，
-                // 相关推荐追加到左栏滚动视图尾部（复用 _relatedState）。
-                if (constraints.maxWidth < kDetailNarrowBreakpoint) {
+                // 窄屏断点适配：双形态开关开启且窄于 [kDetailNarrowBreakpoint]
+                // 时单列布局（相关推荐追加到左栏尾部）；单形态策略下恒走双栏。
+                if (AppShellMetrics.compactFormEnabled &&
+                    constraints.maxWidth < kDetailNarrowBreakpoint) {
                   return _buildLeftColumn(appendRelated: true);
                 }
                 return Row(

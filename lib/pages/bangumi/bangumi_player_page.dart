@@ -10,6 +10,7 @@ import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tab_view.dart';
 import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/common/widgets/comment/comment_action_pill.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
@@ -65,7 +66,7 @@ import 'package:winwin/theme/app_typography.dart';
 /// 桌面宽屏采用双栏分治布局：
 /// - 左栏（flex 7）：播放器面板（MDK/纹理/画质/倍速/HDR/弹幕/全屏/PiP）、弹幕发送栏、当集信息、互动按钮组；
 /// - 右栏（flex 3）：选集（即时一键换集，无缝切流无需退页）、评论（当集独立评论流）、简介。
-/// 窄屏自动平滑退化为单列流式布局。
+/// 窄屏单列流式布局代码保留，但已随单形态策略停用（恒走双栏）。
 class BangumiPlayerPage extends StatefulWidget {
   const BangumiPlayerPage({
     super.key,
@@ -901,7 +902,8 @@ class _BangumiPlayerPageState extends State<BangumiPlayerPage>
                 reserveTopStrip: false,
                 body: LayoutBuilder(
                   builder: (context, constraints) {
-                    final isWide =
+                    // 单形态策略：恒走宽屏双栏；窄屏单列分支代码保留供回退。
+                    final isWide = !AppShellMetrics.compactFormEnabled ||
                         constraints.maxWidth >= kDetailNarrowBreakpoint;
                     return isWide
                         ? _buildWideLayout(cs)

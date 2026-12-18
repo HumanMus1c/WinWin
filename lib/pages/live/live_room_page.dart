@@ -10,6 +10,7 @@ import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_media_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
+import 'package:winwin/theme/app_shell_metrics.dart';
 import 'package:winwin/common/skeleton/skeleton.dart';
 import 'package:winwin/common/widgets/comment/comment_input_bar.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
@@ -937,7 +938,9 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
                 ? _buildFullscreenPlayer()
                 : LayoutBuilder(
                     builder: (context, constraints) {
-                      final isWide = constraints.maxWidth >= 850;
+                      // 单形态策略：恒走宽屏双栏；窄屏上下堆叠分支代码保留供回退。
+                      final isWide = !AppShellMetrics.compactFormEnabled ||
+                          constraints.maxWidth >= 850;
                       if (isWide) {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
