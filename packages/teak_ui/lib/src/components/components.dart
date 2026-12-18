@@ -7,6 +7,7 @@ library;
 export 'teak_button.dart';
 export 'teak_divider.dart';
 export 'teak_dropdown.dart';
+export 'teak_dropdown_menu.dart';
 export 'teak_icon_button.dart';
 export 'teak_switch.dart';
 export 'teak_text_field.dart';

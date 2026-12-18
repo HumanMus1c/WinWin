@@ -10,23 +10,52 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teak_ui/teak_ui.dart'
-    show TeakDropdownEntry, TeakDropdownItem, TeakSwitch;
+    show
+        TeakDropdownEntry,
+        TeakDropdownItem,
+        TeakDropdownMenu,
+        TeakSwitch,
+        TeakTextField;
 
 import 'package:winwin/common/widgets/app_popup_menu.dart' show AppPopupMenu;
+import 'package:winwin/models/common/country_code.dart';
 import 'package:winwin/ui/components/app_components.dart' show AppSwitch;
 
 import '../support/app_test_host.dart';
 
 void main() {
   group('阶段5C·源码闸门', () {
-    test('登录页零 Miuix 下拉/弹层直连', () {
+    test('登录页零 Miuix 下拉/旧弹层直连，改用 TeakDropdownMenu', () {
       final source =
           File('lib/pages/login/login_page.dart').readAsStringSync();
       expect(source.contains('MiuixPopupMenu'), isFalse);
       expect(source.contains('MiuixDropdown'), isFalse);
-      expect(source.contains('AppPopupMenu('), isTrue);
+      expect(source.contains('AppPopupMenu('), isFalse);
+      expect(source.contains('TeakDropdownMenu('), isTrue);
       expect(source.contains('TeakDropdownEntry('), isTrue);
       expect(source.contains('TeakDropdownItem('), isTrue);
+    });
+
+    test('登录页国家码来自官方接口快照（18 + 222 条）', () {
+      expect(BiliCountryCodes.common.length, 18);
+      expect(BiliCountryCodes.others.length, 222);
+      expect(BiliCountryCodes.all.length, 240);
+      expect(BiliCountryCodes.common.first.name, '中国大陆');
+      expect(BiliCountryCodes.common.first.dialCode, 86);
+      expect(
+        BiliCountryCodes.all.every((c) => c.id > 0 && c.dialCode > 0),
+        isTrue,
+      );
+      expect(
+        BiliCountryCodes.all.map((c) => c.id).toSet().length,
+        BiliCountryCodes.all.length,
+      );
+      expect(
+        BiliCountryCodes.all.any(
+          (c) => c.name == '中国香港特别行政区' && c.dialCode == 852,
+        ),
+        isTrue,
+      );
     });
 
     test('弹层壳改用 Teak 下拉数据模型与 Teak 分割线', () {
@@ -129,6 +158,59 @@ void main() {
         ),
       );
       expect(find.byType(TeakSwitch), findsOneWidget);
+    });
+  });
+
+  group('阶段5C·TeakDropdownMenu 行为', () {
+    testWidgets('打开 → 搜索过滤 → 选择回调并收起', (tester) async {
+      var picked = '';
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: TeakDropdownMenu(
+              title: '选择国际冠码',
+              searchHint: '搜索国家/地区或冠码',
+              entries: [
+                TeakDropdownEntry(
+                  items: [
+                    TeakDropdownItem(
+                      text: '中国大陆  +86',
+                      onClick: () => picked = '86',
+                    ),
+                    TeakDropdownItem(
+                      text: '中国香港特别行政区  +852',
+                      onClick: () => picked = '852',
+                    ),
+                    TeakDropdownItem(
+                      text: '日本  +81',
+                      onClick: () => picked = '81',
+                    ),
+                  ],
+                ),
+              ],
+              child: const Text('+86'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('+86'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('选择国际冠码'), findsOneWidget);
+      expect(find.text('日本  +81'), findsOneWidget);
+
+      await tester.enterText(find.byType(TeakTextField), '香港');
+      await tester.pump();
+      expect(find.text('日本  +81'), findsNothing);
+      expect(find.text('中国香港特别行政区  +852'), findsOneWidget);
+
+      await tester.tap(find.text('中国香港特别行政区  +852'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(picked, '852');
+      expect(find.text('中国香港特别行政区  +852'), findsNothing);
     });
   });
 

@@ -7,7 +7,7 @@ import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
-import 'package:winwin/common/widgets/app_popup_menu.dart';
+import 'package:winwin/models/common/country_code.dart';
 import 'package:winwin/core/account/account.dart';
 import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/account/accounts.dart';
@@ -388,18 +388,6 @@ class _PasswordLoginTabState extends State<_PasswordLoginTab> {
 // 2. 短信验证码登录
 // ───────────────────────────────────────────────────────────────
 
-/// 常用国际冠号（简化版，PiliPlus 使用完整 dial_prefix 数据）。
-const _countryCodes = [
-  ('86', '中国大陆'),
-  ('852', '中国香港'),
-  ('853', '中国澳门'),
-  ('886', '中国台湾'),
-  ('1', '美国/加拿大'),
-  ('81', '日本'),
-  ('82', '韩国'),
-  ('44', '英国'),
-];
-
 class _SmsLoginTab extends StatefulWidget {
   final void Function(String) onToast;
   final Future<void> Function(Map<String, dynamic>, List) onSetAccount;
@@ -413,7 +401,7 @@ class _SmsLoginTab extends StatefulWidget {
 class _SmsLoginTabState extends State<_SmsLoginTab> {
   final TextEditingController _telCtrl = TextEditingController();
   final TextEditingController _codeCtrl = TextEditingController();
-  String _countryId = '86';
+  CountryCode _country = BiliCountryCodes.common.first;
   String _captchaKey = '';
   int _cooldown = 0;
   Timer? _cooldownTimer;
@@ -456,7 +444,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
     setState(() => _sending = true);
     try {
       final res = await LoginHttp.sendSmsCode(
-        cid: _countryId,
+        cid: '${_country.dialCode}',
         tel: tel,
         geeChallenge: _geeChallenge,
         geeSeccode: _geeSeccode,
@@ -573,7 +561,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
         tel: tel,
         code: code,
         captchaKey: _captchaKey,
-        cid: _countryId,
+        cid: '${_country.dialCode}',
         key: key,
       );
       if (res['status'] == true) {
@@ -590,6 +578,15 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// 官方国家码 → 下拉条目（选中态按服务端 id 判定，避免重码歧义）。
+  TeakDropdownItem _countryItem(CountryCode country) {
+    return TeakDropdownItem(
+      text: '${country.name}  +${country.dialCode}',
+      selected: country.id == _country.id,
+      onClick: () => setState(() => _country = country),
+    );
   }
 
   @override
@@ -612,34 +609,38 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
             label: '手机号',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            prefix: AppPopupMenu(
-                    title: '选择国际冠码',
-                    entries: [
-                      TeakDropdownEntry(
-                        items: [
-                          for (final item in _countryCodes)
-                            TeakDropdownItem(
-                              text: '${item.$2}  +${item.$1}',
-                              selected: item.$1 == _countryId,
-                              onClick: () =>
-                                  setState(() => _countryId = item.$1),
-                            ),
-                        ],
-                      ),
-                    ],
-                    child: AppTooltip(
-                      message: '选择国际冠码，当前为+$_countryId',
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppIcon(AppIcons.call(), color: cs.onSurfaceVariant),
-                          const SizedBox(width: 4),
-                          Text('+$_countryId'),
-                          AppIcon(AppIcons.countryArrow()),
-                        ],
-                      ),
-                    ),
-                  ),
+            prefix: TeakDropdownMenu(
+              title: '选择国际冠码',
+              searchHint: '搜索国家/地区或冠码',
+              maxWidth: 360,
+              entries: [
+                TeakDropdownEntry(
+                  items: [
+                    for (final country in BiliCountryCodes.common)
+                      _countryItem(country),
+                  ],
+                ),
+                TeakDropdownEntry(
+                  items: [
+                    for (final country in BiliCountryCodes.others)
+                      _countryItem(country),
+                  ],
+                ),
+              ],
+              child: AppTooltip(
+                message:
+                    '选择国际冠码，当前为${_country.name} +${_country.dialCode}',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIcon(AppIcons.call(), color: cs.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Text('+${_country.dialCode}'),
+                    AppIcon(AppIcons.countryArrow()),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: Style.md),
           // 验证码：获取按钮作为 suffix 内嵌入自适应输入框
