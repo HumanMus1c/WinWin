@@ -361,8 +361,10 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
           <Listenable>[_sizeCtrl, _posCtrl, _fadeCtrl, _sharpCtrl],
         ),
         builder: (context, child) {
-          final double sizeF = _sizeCtrl.value.clamp(0.0, 1.0);
-          final double posF = _posCtrl.value.clamp(0.0, 1.0);
+          // 不做 clamp：Miuix 的尺寸/中心弹簧允许过冲（damping 0.8），
+          // 过冲后回落正是下拉的弹性回弹来源；钳制会把回弹削掉。
+          final double sizeF = _sizeCtrl.value;
+          final double posF = _posCtrl.value;
           final double fade = _fadeCtrl.value;
           final double sharpness = _sharpCtrl.value;
 
