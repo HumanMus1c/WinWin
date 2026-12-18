@@ -195,13 +195,16 @@ void main() {
       );
 
       await tester.tap(find.text('+86'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+      // 首帧测量 → 启动生长动画；多泵几帧确保测量帧与动画起点都被处理。
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
       expect(find.text('选择国际冠码'), findsOneWidget);
       expect(find.text('日本  +81'), findsOneWidget);
 
       await tester.enterText(find.byType(TeakTextField), '香港');
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
       expect(find.text('日本  +81'), findsNothing);
       expect(find.text('中国香港特别行政区  +852'), findsOneWidget);
 
