@@ -8,6 +8,14 @@ import 'package:winwin/theme/app_motion.dart';
 import 'app_transition.dart';
 import 'app_transparent_host.dart';
 
+/// 弹窗转场缩放层 Key（供无头测试读取实际缩放矩阵）。
+const Key kAppDialogTransitionScaleKey =
+    ValueKey<String>('app-dialog-transition-scale');
+
+/// 弹窗转场运动模糊层 Key（退场中段存在，静止/进场不存在）。
+const Key kAppDialogTransitionBlurKey =
+    ValueKey<String>('app-dialog-transition-blur');
+
 /// 对话框路由替身（取代 Material `showDialog` / `DialogRoute`）。
 ///
 /// 关键契约（与 Material 版一致，保证切换后行为不变）：
@@ -16,10 +24,11 @@ import 'app_transparent_host.dart';
 /// - `barrierDismissible` / `barrierColor`（默认 42% 黑）/ `barrierLabel` 语义一致；
 /// - 返回 `Future<T?>`，`await` 结果与 `showDialog` 相同。
 ///
-/// 转场（2026-12-19 全局升级为 HyperOS 4 弹窗动效）：
-/// - 进场：弹簧曲线缩放 0.92 → 1（Miuix 弹簧采样，长尾收敛）+ 淡入；
-/// - 退场：反向缩放 1 → 0.96 + 淡出 + 运动模糊（0 → 30dp，与
-///   `TeakDropdownMenu` 同一 `ImageFiltered` 技术）；
+/// 转场（2026-12-19 全局升级为 HyperOS 4 弹窗动效，2026-12-19 修订幅度）：
+/// - 进场：弹簧缩放 **0.80 → 1**（对齐 Miuix 玻璃弹窗 `largeScreen` 的
+///   0.8 + 0.2p 口径），透明度与缩放同进度（弹簧采样）；
+/// - 退场：反向缩放 **1 → 0.82** + 淡出 + 运动模糊（**中段峰值 24dp**，
+///   0 → 24 → 0 的钟形曲线，保证模糊出现在弹窗仍可见时）；
 /// - 遮罩由 `PopupRoute` 跟随 animation 同步淡入淡出。
 class AppDialogRoute<T> extends PopupRoute<T> {
   AppDialogRoute({
@@ -89,13 +98,13 @@ class AppDialogRoute<T> extends PopupRoute<T> {
 
 /// HyperOS 4 弹窗转场核（全局 `showAppDialog` 共用）。
 ///
-/// 进场与退场必须区分方向：
-/// - 进场用**弹簧曲线**缩放（0.92 → 1），无模糊（与下拉弹层「进场 snap」
-///   同一口径，避免打开瞬间糊一下）；
-/// - 退场用 framework 反向进度（1 → 0）驱动缩放 1 → 0.96、淡出与
-///   **运动模糊 0 → 30dp**（尾段快速增强，复刻 HyperOS 4 退场签名）。
-///
-/// 模糊放在最后几帧才启用（> 0.5dp 才挂 `ImageFiltered`），开销可控。
+/// 参数取自 Miuix 玻璃弹窗（`MiuixGlassDialog`）：
+/// - 进场缩放 **0.80 → 1**（大屏口径 `0.8 + 0.2p`），透明度与缩放共用弹簧
+///   进度；无模糊（避免打开瞬间糊一下）；
+/// - 退场用 framework 反向进度（1 → 0）驱动缩放 **1 → 0.82**、淡出与
+///   **运动模糊钟形曲线 0 → 24 → 0dp**：模糊峰值落在退场中段（弹窗仍有
+///   约 50% 不透明度），不会像「尾段才增强」那样看不见；
+/// - 模糊 > 0.5dp 才挂 `ImageFiltered`，开销可控。
 class _HyperOsDialogTransition extends StatefulWidget {
   const _HyperOsDialogTransition({
     required this.animation,
@@ -156,23 +165,31 @@ class _HyperOsDialogTransitionState extends State<_HyperOsDialogTransition> {
           // 退场：t 1 → 0。
           final out = 1 - t;
           final eased = Curves.easeInCubic.transform(out);
-          scale = 1 - 0.04 * eased;
+          scale = 1 - 0.18 * eased;
           opacity = 1 - Curves.easeIn.transform(out);
-          blur = 30 * eased * eased;
+          // 钟形模糊：0 → 峰值 → 0（峰值落在 out=0.5，此时仍有约 50% 不透明度）。
+          final bell = 1 - (2 * out - 1).abs();
+          blur = 24 * bell;
         } else {
-          // 进场：t 0 → 1；淡入在前 60% 完成，弹簧只管缩放落定。
+          // 进场：t 0 → 1；缩放 0.80 → 1（Miuix 大弹窗口径），
+          // 透明度与缩放共用弹簧进度。
           final spring = MiuixSpringCurve.standard.transform(t);
-          scale = 0.92 + 0.08 * spring;
-          opacity = Curves.easeOutCubic.transform((t / 0.6).clamp(0.0, 1.0));
+          scale = 0.80 + 0.20 * spring;
+          opacity = spring.clamp(0.0, 1.0);
           blur = 0;
         }
 
         Widget result = Opacity(
           opacity: opacity.clamp(0.0, 1.0),
-          child: Transform.scale(scale: scale, child: child),
+          child: Transform.scale(
+            key: kAppDialogTransitionScaleKey,
+            scale: scale,
+            child: child,
+          ),
         );
         if (blur > 0.5) {
           result = ImageFiltered(
+            key: kAppDialogTransitionBlurKey,
             imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
             child: result,
           );
