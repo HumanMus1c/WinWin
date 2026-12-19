@@ -1,6 +1,5 @@
-import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:teak_ui/teak_ui.dart' show TeakSwitch;
+import 'package:teak_ui/teak_ui.dart' show TeakSegmentedBar, TeakSwitch;
 import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/common/widgets/medal_widget.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -215,7 +214,7 @@ void main() {
         find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Switch'),
         findsNothing,
       );
-      expect(find.byType(MiuixTabRow), findsOneWidget);
+      expect(find.byType(TeakSegmentedBar), findsOneWidget);
     });
   });
 }

@@ -450,7 +450,7 @@ class _PasswordLoginTabState extends State<_PasswordLoginTab> {
             '当前 RSA 加密为 stub，密码登录可能因风控失败；遇到风控时会弹出极验滑块验证。',
             textAlign: TextAlign.center,
             style: tokens.ink.copyWith(
-              color: cs.onSurface.withValues(alpha: 0.4),
+              color: cs.onSurfaceVariant,
             ),
           ),
         ],
@@ -800,7 +800,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
             '遇到风控时会弹出极验滑块验证，验证通过后自动重试。',
             textAlign: TextAlign.center,
             style: tokens.ink.copyWith(
-              color: cs.onSurface.withValues(alpha: 0.4),
+              color: cs.onSurfaceVariant,
             ),
           ),
         ],
@@ -942,9 +942,13 @@ class _QRLoginTabState extends State<_QRLoginTab> {
             else if (_qrUrl != null)
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
+                // 二维码必须白底；轮廓用 HyperOS 超椭圆（不再用普通圆角）。
+                decoration: ShapeDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(AppShapes.miuix.small.x),
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppShapes.miuix.small.x),
+                  ),
                 ),
                 child: Image.network(
                   'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${Uri.encodeComponent(_qrUrl!)}',
@@ -1096,7 +1100,8 @@ class _CookieLoginTabState extends State<_CookieLoginTab> {
             '使用 App 端 Api 实现的功能将不可用。',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: cs.primary,
+              // 说明性警示文案：用次要墨色，不再误用品牌粉 primary。
+              color: cs.onSurfaceVariant,
               fontSize: AppFontSizes.bodyMedium,
             ),
           ),

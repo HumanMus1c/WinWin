@@ -16,7 +16,6 @@ import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/pages/onboarding/user_agreement_page.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
-import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
@@ -199,7 +198,7 @@ void main() {
       expect(denyCtrl.text, 'abc');
     });
 
-    testWidgets('AppSegmentedControl：渲染 MiuixTabRow 且切换回调正确', (tester) async {
+    testWidgets('AppSegmentedControl：渲染 TeakSegmentedBar 且切换回调正确', (tester) async {
       var selected = 0;
       await tester.pumpWidget(
         wrapMiuix(
@@ -211,11 +210,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(MiuixTabRow), findsOneWidget);
-      // 2026-12-19：容器背景透明——分段直接渲染在宿主面（登录弹窗卡片）上，
-      // 不再出现与卡片不同色的整条背景带。
-      final row = tester.widget<MiuixTabRow>(find.byType(MiuixTabRow));
-      expect(row.colors?.backgroundColor, AppColors.transparent);
+      // 2026-12-19：分段栏已内化为 teak_ui 原生实现（透明容器 + 弹簧指示器），
+      // 不再渲染 flutter_miuix 的 MiuixTabRow。
+      expect(find.byType(TeakSegmentedBar), findsOneWidget);
+      expect(find.byType(MiuixTabRow), findsNothing);
       await tester.tap(find.text('扫码'));
       await tester.pump();
       expect(selected, 2);

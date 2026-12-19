@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart' show TeakTheme, MiuixMotion;
 import 'package:winwin/theme/app_colors.dart';
@@ -14,7 +16,11 @@ import 'app_transparent_host.dart';
 /// - `barrierDismissible` / `barrierColor`（默认 42% 黑）/ `barrierLabel` 语义一致；
 /// - 返回 `Future<T?>`，`await` 结果与 `showDialog` 相同。
 ///
-/// 转场走 Miuix 规范（淡入 + 轻微放大；缩放 ≤ 1，不越界）。
+/// 转场（2026-12-19 全局升级为 HyperOS 4 弹窗动效）：
+/// - 进场：弹簧曲线缩放 0.92 → 1（Miuix 弹簧采样，长尾收敛）+ 淡入；
+/// - 退场：反向缩放 1 → 0.96 + 淡出 + 运动模糊（0 → 30dp，与
+///   `TeakDropdownMenu` 同一 `ImageFiltered` 技术）；
+/// - 遮罩由 `PopupRoute` 跟随 animation 同步淡入淡出。
 class AppDialogRoute<T> extends PopupRoute<T> {
   AppDialogRoute({
     required this.builder,
@@ -68,20 +74,111 @@ class AppDialogRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: MiuixMotion.standardDecelerate,
-      reverseCurve: MiuixMotion.standardAccelerate,
-    );
+    // 锚定浮层（enableScale=false）只需淡入淡出，内容侧自行驱动缩放。
     if (!enableScale) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: MiuixMotion.standardDecelerate,
+        reverseCurve: MiuixMotion.standardAccelerate,
+      );
       return FadeTransition(opacity: curved, child: child);
     }
-    return FadeTransition(
-      opacity: curved,
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
-        child: child,
-      ),
+    return _HyperOsDialogTransition(animation: animation, child: child);
+  }
+}
+
+/// HyperOS 4 弹窗转场核（全局 `showAppDialog` 共用）。
+///
+/// 进场与退场必须区分方向：
+/// - 进场用**弹簧曲线**缩放（0.92 → 1），无模糊（与下拉弹层「进场 snap」
+///   同一口径，避免打开瞬间糊一下）；
+/// - 退场用 framework 反向进度（1 → 0）驱动缩放 1 → 0.96、淡出与
+///   **运动模糊 0 → 30dp**（尾段快速增强，复刻 HyperOS 4 退场签名）。
+///
+/// 模糊放在最后几帧才启用（> 0.5dp 才挂 `ImageFiltered`），开销可控。
+class _HyperOsDialogTransition extends StatefulWidget {
+  const _HyperOsDialogTransition({
+    required this.animation,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_HyperOsDialogTransition> createState() =>
+      _HyperOsDialogTransitionState();
+}
+
+class _HyperOsDialogTransitionState extends State<_HyperOsDialogTransition> {
+  bool _reversing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reversing = widget.animation.status == AnimationStatus.reverse;
+    widget.animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void didUpdateWidget(_HyperOsDialogTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      oldWidget.animation.removeStatusListener(_onStatus);
+      _reversing = widget.animation.status == AnimationStatus.reverse;
+      widget.animation.addStatusListener(_onStatus);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatus);
+    super.dispose();
+  }
+
+  void _onStatus(AnimationStatus status) {
+    final reversing = status == AnimationStatus.reverse;
+    if (reversing == _reversing || !mounted) return;
+    setState(() => _reversing = reversing);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.animation,
+      child: widget.child,
+      builder: (context, child) {
+        final t = widget.animation.value.clamp(0.0, 1.0);
+        double scale;
+        double opacity;
+        double blur;
+        if (_reversing) {
+          // 退场：t 1 → 0。
+          final out = 1 - t;
+          final eased = Curves.easeInCubic.transform(out);
+          scale = 1 - 0.04 * eased;
+          opacity = 1 - Curves.easeIn.transform(out);
+          blur = 30 * eased * eased;
+        } else {
+          // 进场：t 0 → 1；淡入在前 60% 完成，弹簧只管缩放落定。
+          final spring = MiuixSpringCurve.standard.transform(t);
+          scale = 0.92 + 0.08 * spring;
+          opacity = Curves.easeOutCubic.transform((t / 0.6).clamp(0.0, 1.0));
+          blur = 0;
+        }
+
+        Widget result = Opacity(
+          opacity: opacity.clamp(0.0, 1.0),
+          child: Transform.scale(scale: scale, child: child),
+        );
+        if (blur > 0.5) {
+          result = ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+            child: result,
+          );
+        }
+        return result;
+      },
     );
   }
 }
