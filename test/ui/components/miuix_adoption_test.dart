@@ -16,6 +16,7 @@ import 'package:winwin/core/shell/miuix_compat.dart';
 import 'package:winwin/pages/onboarding/user_agreement_page.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
 import 'package:winwin/theme/app_shell_metrics.dart';
@@ -211,6 +212,10 @@ void main() {
       );
 
       expect(find.byType(MiuixTabRow), findsOneWidget);
+      // 2026-12-19：容器背景透明——分段直接渲染在宿主面（登录弹窗卡片）上，
+      // 不再出现与卡片不同色的整条背景带。
+      final row = tester.widget<MiuixTabRow>(find.byType(MiuixTabRow));
+      expect(row.colors?.backgroundColor, AppColors.transparent);
       await tester.tap(find.text('扫码'));
       await tester.pump();
       expect(selected, 2);

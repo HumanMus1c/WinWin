@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:teak_ui/teak_ui.dart';
 
 import 'package:winwin/theme/app_chrome.dart';
+import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/style.dart';
@@ -265,9 +266,11 @@ class AppListItem extends StatelessWidget {
 
 /// 自适应分段控件。
 ///
-/// - MD3：[SegmentedButton] 标准 M3 带边框容器。
-/// - Miuix：[MiuixTabRow]（原生胶囊选中指示 + squircle 揭示；
-///   flutter_miuix 阶段2 起替换原自绘胶囊实现）。
+/// 恒用 flutter_miuix [MiuixTabRow]，但**容器背景透明**（2026-12-19）：
+/// 四个分段直接渲染在宿主面（登录弹窗卡片）上，不再出现与卡片不同色的
+/// 整条背景带；选中胶囊改用 `secondaryContainer`（与输入框默认填充同档灰），
+/// 保证去掉背景带后选中态在卡片面上仍然可读（明暗两套均有对比）。
+/// 未选中项保留库的 1px 内描边。
 class AppSegmentedControl<T extends Object> extends StatelessWidget {
   const AppSegmentedControl({
     super.key,
@@ -282,9 +285,18 @@ class AppSegmentedControl<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 阶段5d-L1：M3 分支已移除；MiuixTabRow 恒用。
     final index = segments.indexWhere((e) => e.$1 == value);
+    final cs = TeakTheme.of(context).colors;
     return MiuixTabRow(
+      // 容器透明：TAB 直接落在弹窗卡片面上（不再有页面底色的整条色带）。
+      // 选中胶囊取 secondaryContainer，避免沿用 surfaceContainer（与卡片
+      // 同色）导致选中态不可见。
+      colors: MiuixTabRowColors(
+        backgroundColor: AppColors.transparent,
+        contentColor: cs.onSurfaceVariant,
+        selectedBackgroundColor: cs.secondaryContainer,
+        selectedContentColor: cs.onSecondaryContainer,
+      ),
       tabs: segments.map((e) => e.$2).toList(),
       selectedTabIndex: index < 0 ? 0 : index,
       onTabSelected: (i) => onChanged(segments[i].$1),
