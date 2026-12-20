@@ -7,8 +7,8 @@ import 'package:winwin/theme/style.dart';
 /// 通用滑块设置对话框（字体大小 / 界面缩放 / 缓冲大小 / 缓冲时长共用）。
 ///
 /// - MD3：AlertDialog + Slider（原内联实现行为保留）；
-/// - Miuix：[MiuixDialogShell] + [MiuixSlider]（宽松宽度语境显式撑满，
-///   修复"CustomPaint 坍缩为 0 宽不可见"）+ [MiuixTextButton] 操作区。
+/// - 当前：[MiuixDialogShell] + [TeakSlider]（宽松宽度语境显式撑满，
+///   修复"CustomPaint 坍缩为 0 宽不可见"）+ [TeakButton] 操作区。
 ///
 /// 返回值为 `null`（取消）或所选值（确定）。[decimals] 为 null 时按原缓冲
 /// 对话框的自适应格式（整数不带小数位），否则固定小数位。
@@ -81,7 +81,7 @@ class _AppSliderDialogState extends State<AppSliderDialog> {
               const SizedBox(height: Style.sm),
               SizedBox(
                 width: double.infinity,
-                child: MiuixSlider(
+                child: TeakSlider(
                   value: _value,
                   min: widget.min,
                   max: widget.max,
@@ -93,15 +93,15 @@ class _AppSliderDialogState extends State<AppSliderDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  MiuixTextButton(
-                    '取消',
+                  TeakButton(
                     onPressed: () => Navigator.pop(context),
+                    child: const Text('取消'),
                   ),
                   const SizedBox(width: Style.sm),
-                  MiuixTextButton(
-                    '确定',
-                    colors: MiuixButtonDefaults.buttonColorsPrimary(context),
+                  TeakButton(
+                    colors: TeakButtonDefaults.primaryColors(context),
                     onPressed: () => Navigator.pop(context, _value),
+                    child: const Text('确定'),
                   ),
                 ],
               ),

@@ -388,7 +388,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
       if (mounted) setState(() => _selected = family);
     }
 
-    return MiuixBasicComponent(
+    return TeakBasicComponent(
       startAction: MiuixRadioButton(
         selected: _selected == family,
         onChanged: (_) => select(),

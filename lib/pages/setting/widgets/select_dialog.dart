@@ -15,7 +15,7 @@ import 'package:winwin/ui/components/app_tooltip.dart';
 ///
 /// 外壳统一走 [MiuixDialogShell]（M3 surfaceContainerHigh+24 / Miuix squircle
 /// 16）；选项行在 Miuix 风格下改用 flutter_miuix 的 [MiuixRadioButton] +
-/// [MiuixBasicComponent] 组合行（阶段3a 起替换原 RadioListTile 近似）。
+/// [TeakBasicComponent] 组合行（阶段5C 收尾替换行本体）。
 class SelectDialog<T> extends StatelessWidget {
   final T? value;
   final String title;
@@ -106,7 +106,7 @@ class SelectDialog<T> extends StatelessWidget {
     final subtitle = subtitleBuilder?.call(context, index);
     void commit() => Navigator.of(context).pop(item.$1);
 
-    return MiuixBasicComponent(
+    return TeakBasicComponent(
       startAction: MiuixRadioButton(
         selected: item.$1 == value,
         onChanged: (_) => commit(),

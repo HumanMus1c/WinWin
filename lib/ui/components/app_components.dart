@@ -211,8 +211,8 @@ class AppSwitch extends StatelessWidget {
 /// 自适应列表项 — 图标 + 标题 + 副标题 + 尾部。
 ///
 /// - MD3：标准 [ListTile] + M3 ripple。
-/// - Miuix：[MiuixBasicComponent]（标题/摘要 + 起始图标 + 尾部自定义，
-///   整行按压反馈；flutter_miuix 阶段2 起替换原手绘行）。
+/// - Miuix：[TeakBasicComponent]（标题/摘要 + 起始图标 + 尾部自定义，
+///   整行点击；阶段5C 收尾起为 teak_ui 原生实现）。
 class AppListItem extends StatelessWidget {
   const AppListItem({
     super.key,
@@ -239,16 +239,19 @@ class AppListItem extends StatelessWidget {
     final cs = tokens.colors;
     final tint = iconTint ?? cs.primary;
 
-    // 阶段5d-L1：M3 分支已移除；MiuixBasicComponent 恒用。
-    return MiuixBasicComponent(
+    // 阶段5d-L1：M3 分支已移除；TeakBasicComponent 恒用。
+    return TeakBasicComponent(
       title: title,
       summary: subtitle,
       startAction: IconTheme(
         data: IconThemeData(
           color: tint,
-          // 图标对齐行标题字号：MiuixBasicComponent 标题取 headline1；
+          // 图标对齐行标题字号：TeakBasicComponent 标题取 titleFontSize；
           // 经 TextScaler 换算，与行标签实际渲染高度一致。
-          size: appRowIconSize(context),
+          size: appRowIconSize(
+            context,
+            TeakBasicComponentDefaults.titleFontSize,
+          ),
         ),
         child: icon,
       ),

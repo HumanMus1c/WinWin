@@ -236,7 +236,9 @@ void main() {
       );
 
       expect(find.byType(MiuixCard), findsOneWidget);
-      expect(find.byType(MiuixBasicComponent), findsNWidgets(2));
+      // 阶段5C 收尾：行本体已内化为 teak_ui 原生实现。
+      expect(find.byType(TeakBasicComponent), findsNWidgets(2));
+      expect(find.byType(MiuixBasicComponent), findsNothing);
       expect(find.text('项目说明'), findsOneWidget);
       expect(find.text('设置'), findsOneWidget);
     });
@@ -511,7 +513,7 @@ void main() {
       expect(changed!, greaterThan(0.2));
     });
 
-    testWidgets('AppSliderDialog：miuix 渲染 MiuixSlider 且确定返回当前值', (tester) async {
+    testWidgets('AppSliderDialog：渲染 TeakSlider 且确定返回当前值', (tester) async {
       double? result;
       // B1b：统一宿主 AppTestApp（自建 MiuixThemeScope/ToastHost 链路，零 material）。
       await tester.pumpWidget(
@@ -545,7 +547,8 @@ void main() {
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.byType(MiuixSlider), findsOneWidget);
+      // 阶段5C 收尾：滑块已内化为 teak_ui 原生 TeakSlider。
+      expect(find.byType(TeakSlider), findsOneWidget);
       expect(find.text('1.00x'), findsOneWidget);
 
       await tester.tap(find.text('确定'));

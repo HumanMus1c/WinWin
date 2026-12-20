@@ -7,7 +7,7 @@ import 'package:winwin/theme/app_icons.dart';
 ///
 /// 移植自 PiliPlus 的 `NormalItem`，去除 GetX 依赖。
 /// [onTap] 回调接收 `setState` 用于刷新副标题。
-/// Miuix 分支使用 flutter_miuix 的 [MiuixBasicComponent]（阶段2 起替换）。
+/// 行本体使用 teak_ui 原生 [TeakBasicComponent]（阶段5C 收尾起替换 flutter_miuix）。
 class NormalItem extends StatefulWidget {
   final String? title;
   final ValueGetter<String>? getTitle;
@@ -54,17 +54,17 @@ class _NormalItemState extends State<NormalItem> {
     // trailing 限宽防溢出（对标 BiliPai 数值 maxWidth 200dp）。
     final trailing = widget.getTrailing?.call(tokens);
 
-    // 阶段5d-L1：M3 分支已移除；MiuixBasicComponent 恒用。
+    // 阶段5d-L1：M3 分支已移除；TeakBasicComponent 恒用。
     final Color? customTitleColor = widget.titleStyle?.color;
     final titleColors = customTitleColor == null
-        ? MiuixBasicComponentDefaults.titleColor(context)
-        : MiuixBasicComponentColors(
+        ? TeakBasicComponentDefaults.titleColor(context)
+        : TeakBasicComponentColors(
             color: customTitleColor,
             disabledColor: tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
           );
 
-    return MiuixBasicComponent(
-      // 标题后需挂角标时改用 content 自绘（MiuixBasicComponent 的 title 仅支持字符串）。
+    return TeakBasicComponent(
+      // 标题后需挂角标时改用 content 自绘（TeakBasicComponent 的 title 仅支持字符串）。
       title: widget.titleTrailing == null
           ? (widget.title ?? widget.getTitle!())
           : null,
@@ -80,8 +80,11 @@ class _NormalItemState extends State<NormalItem> {
                 color: widget.enabled
                     ? tokens.colors.primary
                     : tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
-                // 与行标题同口径：MiuixBasicComponent 标题字号（headline1）。
-                size: appRowIconSize(context),
+                // 与行标题同口径：TeakBasicComponent 标题字号。
+                size: appRowIconSize(
+                  context,
+                  TeakBasicComponentDefaults.titleFontSize,
+                ),
               ),
               child: widget.leading!,
             ),
@@ -104,25 +107,26 @@ class _NormalItemState extends State<NormalItem> {
 
   /// 标题 + 尾随角标（如「尚未实现」）+ 副标题。
   ///
-  /// 字号/字重/颜色解析口径与 [MiuixBasicComponent] 内置 title/summary 一致。
+  /// 字号/字重/颜色解析口径与 [TeakBasicComponent] 内置 title/summary 一致。
   List<Widget> _buildContent(
     BuildContext context,
     String? text,
-    MiuixBasicComponentColors titleColors,
+    TeakBasicComponentColors titleColors,
   ) {
-    final textStyles = MiuixTheme.of(context).textStyles;
     return [
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: MiuixText(
+            child: Text(
               widget.title ?? widget.getTitle!(),
-              fontSize: textStyles.headline1.fontSize,
-              fontWeight: FontWeight.w500,
-              color: titleColors.resolve(widget.enabled),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: TeakBasicComponentDefaults.titleFontSize,
+                fontWeight: FontWeight.w500,
+                color: titleColors.resolve(widget.enabled),
+              ),
             ),
           ),
           const SizedBox(width: 6),
@@ -130,11 +134,13 @@ class _NormalItemState extends State<NormalItem> {
         ],
       ),
       if (text != null)
-        MiuixText(
+        Text(
           text,
-          fontSize: textStyles.body2.fontSize,
-          color: MiuixBasicComponentDefaults.summaryColor(context)
-              .resolve(widget.enabled),
+          style: TextStyle(
+            fontSize: TeakBasicComponentDefaults.summaryFontSize,
+            color: TeakBasicComponentDefaults.summaryColor(context)
+                .resolve(widget.enabled),
+          ),
         ),
     ];
   }

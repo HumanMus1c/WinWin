@@ -10,8 +10,8 @@ import 'package:winwin/theme/app_icons.dart';
 ///
 /// 移植自 PiliPlus 的 `SetSwitchItem`，去除 GetX/SmartDialog 依赖。
 /// [isSplit] 为 true 时左侧点击进入子设置（[onTap]），右侧独立开关。
-/// 非 split 分支沿用 MiuixBasicComponent 行（Preference 类别后续批次），
-/// 尾部开关自阶段5C 起改为 [AppSwitch]（TeakSwitch）。
+/// 非 split 分支沿用 TeakBasicComponent 行（flutter_miuix 已不参与），
+/// 尾部开关自阶段5C 起为 [AppSwitch]（TeakSwitch）。
 class SetSwitchItem extends StatefulWidget {
   final String title;
   final String? subtitle;
@@ -177,14 +177,14 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
         }
 
         final Color? customTitleColor = widget.titleStyle?.color;
-        // 阶段5C：行沿用 MiuixBasicComponent（Preference 类别后续批次），
-        // 尾部开关改为 TeakSwitch；行点击即切换（与原 SwitchPreference 一致）。
-        return MiuixBasicComponent(
+        // 阶段5C：行改经 teak_ui 原生 TeakBasicComponent，
+        // 尾部开关为 TeakSwitch；行点击即切换（与原 SwitchPreference 一致）。
+        return TeakBasicComponent(
           title: widget.title,
           summary: widget.subtitle,
           titleColor: customTitleColor == null
               ? null
-              : MiuixBasicComponentColors(
+              : TeakBasicComponentColors(
                   color: customTitleColor,
                   disabledColor:
                       tokens.colors.onSurfaceVariant.withValues(alpha: 0.38),
@@ -194,13 +194,16 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
               : IconTheme(
                   data: IconThemeData(
                     color: tokens.colors.primary,
-                    size: appRowIconSize(context),
+                    size: appRowIconSize(
+                      context,
+                      TeakBasicComponentDefaults.titleFontSize,
+                    ),
                   ),
                   child: widget.leading!,
                 ),
           endActions: [miuixSwitchBtn],
           onClick: () => switchChange(!val),
-          role: MiuixBasicComponentRole.switchControl,
+          role: TeakBasicComponentRole.switchControl,
           insideMargin: widget.contentPadding ??
               const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         );
