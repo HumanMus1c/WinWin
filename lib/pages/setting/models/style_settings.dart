@@ -10,8 +10,6 @@ import 'package:winwin/core/window/tray_controller.dart';
 import 'package:winwin/pages/setting/appearance_notifier.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
 import 'package:winwin/pages/setting/theme_notifier.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
-import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/theme/app_font_notifier.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
@@ -38,23 +36,14 @@ List<SettingsModel> get styleSettings => [
         },
       ),
 
-      // 主题模式
-      NormalModel(
+      // 主题模式（三选一：行末内联单选组）
+      OptionModel<ThemeModeType>(
         title: '主题模式',
         leading: AppIcon(AppIcons.themeMode()),
+        values: ThemeModeType.values.map((e) => (e, e.label)).toList(),
+        value: ThemeNotifier.instance.value,
         getSubtitle: () => '当前模式：${ThemeNotifier.instance.value.label}',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<ThemeModeType>(
-            context,
-            title: '主题模式',
-            value: ThemeNotifier.instance.value,
-            values: ThemeModeType.values.map((e) => (e, e.label)).toList(),
-          );
-          if (res != null) {
-            await ThemeNotifier.instance.setMode(res);
-            setState();
-          }
-        },
+        onChanged: (v) => ThemeNotifier.instance.setMode(v),
       ),
 
       // 纯黑主题（深色模式下背景纯黑）——热生效。
@@ -77,34 +66,20 @@ List<SettingsModel> get styleSettings => [
         onChanged: AppMaterialNotifier.setAdvanced,
       ),
 
-      // 字体大小缩放
-      NormalModel(
+      // 字体大小缩放（行内滑块，松手落库）
+      SliderModel(
         title: '字体大小',
         leading: AppIcon(AppIcons.fontSize()),
-        getSubtitle: () => '当前缩放：${(GStorage.setting.get(SettingBoxKey.defaultTextScale, defaultValue: 1.0) as double).toStringAsFixed(2)}',
-        onTap: (context, setState) async {
-          final current = GStorage.setting.get(SettingBoxKey.defaultTextScale,
-              defaultValue: 1.0) as double;
-          final res = await showAppDialog<double>(
-            context: context,
-            builder: (context) => AppSliderDialog(
-              title: '字体大小',
-              value: current,
-              min: 0.8,
-              max: 1.4,
-              divisions: 12,
-              suffix: 'x',
-              decimals: 2,
-            ),
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.defaultTextScale, res);
-            AppearanceNotifier.setTextScale(res);
-            setState();
-            if (context.mounted) {
-              showToast(context, '已生效', duration: const Duration(seconds: 1));
-            }
-          }
+        value: GStorage.setting.get(SettingBoxKey.defaultTextScale,
+            defaultValue: 1.0) as double,
+        min: 0.8,
+        max: 1.4,
+        divisions: 12,
+        suffix: 'x',
+        decimals: 2,
+        onChanged: (v) async {
+          await GStorage.setting.put(SettingBoxKey.defaultTextScale, v);
+          AppearanceNotifier.setTextScale(v);
         },
       ),
 
@@ -115,34 +90,19 @@ List<SettingsModel> get styleSettings => [
       // `core/shell/scaled_widgets_flutter_binding.dart`），使内容 / Overlay / 自绘
       // 标题栏共享同一坐标空间。范围对齐上游 PiliPlus（0.5–2.0）。
       // [AppearanceNotifier.setUiScale] 同时更新通知器与 `Binding.scaleFactor` ⇒ 即时生效。
-      NormalModel(
+      SliderModel(
         title: '界面缩放',
         leading: AppIcon(AppIcons.uiScale()),
-        getSubtitle: () =>
-            '当前缩放比例：${(GStorage.setting.get(SettingBoxKey.uiScale, defaultValue: 1.0) as double).toStringAsFixed(2)}',
-        onTap: (context, setState) async {
-          final current = GStorage.setting.get(SettingBoxKey.uiScale,
-              defaultValue: 1.0) as double;
-          final res = await showAppDialog<double>(
-            context: context,
-            builder: (context) => AppSliderDialog(
-              title: '界面缩放',
-              value: current,
-              min: 0.5,
-              max: 2.0,
-              divisions: 30,
-              suffix: 'x',
-              decimals: 2,
-            ),
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.uiScale, res);
-            AppearanceNotifier.setUiScale(res);
-            setState();
-            if (context.mounted) {
-              showToast(context, '已生效', duration: const Duration(seconds: 1));
-            }
-          }
+        value: GStorage.setting.get(SettingBoxKey.uiScale, defaultValue: 1.0)
+            as double,
+        min: 0.5,
+        max: 2.0,
+        divisions: 30,
+        suffix: 'x',
+        decimals: 2,
+        onChanged: (v) async {
+          await GStorage.setting.put(SettingBoxKey.uiScale, v);
+          AppearanceNotifier.setUiScale(v);
         },
       ),
 

@@ -326,7 +326,6 @@ class _RenderBasicComponentRow extends RenderBox
     final center = _childFor(_BasicSlotType.center)!;
     final end = _childFor(_BasicSlotType.end);
     final maxWidth = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
-    final maxHeight = constraints.maxHeight;
     final loose = constraints.copyWith(minWidth: 0, minHeight: 0);
 
     start?.layout(loose, parentUsesSize: true);
@@ -334,12 +333,14 @@ class _RenderBasicComponentRow extends RenderBox
     final startSpacer = startWidth > 0 ? _spacer : 0.0;
     final widthAfterStart = math.max(0.0, maxWidth - startWidth - startSpacer);
 
-    final endIntrinsic = end?.getMaxIntrinsicWidth(maxHeight) ?? 0;
+    // 结束项直接按「剩余宽度的 60%」上限松约束布局：
+    // 自然尺寸的子项仍按内容取宽，只有贪婪撑满的子项才吃到上限。
+    // 这里刻意不查结束项的固有宽度——Ticker/LayoutBuilder 型子项
+    // （如行内 TeakSlider）不支持固有尺寸查询，一查就抛断言。
     final endHardCap =
         (math.max(0.0, widthAfterStart - _spacer) * 0.6).floorToDouble();
-    final endTarget = math.min(endIntrinsic, endHardCap);
     end?.layout(
-      loose.copyWith(maxWidth: endTarget),
+      loose.copyWith(maxWidth: endHardCap),
       parentUsesSize: true,
     );
     final endWidth = end?.size.width ?? 0;

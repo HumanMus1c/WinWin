@@ -8,10 +8,8 @@ import 'package:winwin/models/common/audio_normalization.dart';
 import 'package:winwin/models/common/cdn_type.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
 import 'package:winwin/pages/setting/widgets/select_dialog.dart';
-import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/theme/app_typography.dart';
 
 /// 音视频设置项列表。
@@ -141,48 +139,28 @@ List<SettingsModel> get videoSettings => [
       ),
       // 「视频同步模式」：mdk 内核无 mpv 式 video-sync 语义（仅 avsync.* 属性），
       // 按 CVO「免假开关」决策暂不提供（设置项隐藏，存储键保留）。见批次3复盘。
-      NormalModel(
+      SliderModel(
         title: '缓冲大小',
         leading: AppIcon(AppIcons.bufferSize()),
-        getSubtitle: () => '当前：${Pref.bufferSize.toStringAsFixed(1)} MB',
-        onTap: (context, setState) async {
-          final res = await showAppDialog<double>(
-            context: context,
-            builder: (context) => AppSliderDialog(
-              title: '缓冲大小',
-              value: Pref.bufferSize,
-              min: 1,
-              max: 64,
-              divisions: 63,
-              suffix: ' MB',
-            ),
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.bufferSize, res);
-            setState();
-          }
+        value: Pref.bufferSize,
+        min: 1,
+        max: 64,
+        divisions: 63,
+        suffix: ' MB',
+        onChanged: (v) async {
+          await GStorage.setting.put(SettingBoxKey.bufferSize, v);
         },
       ),
-      NormalModel(
+      SliderModel(
         title: '缓冲时长',
         leading: AppIcon(AppIcons.timer()),
-        getSubtitle: () => '当前：${Pref.bufferSec.toStringAsFixed(0)} 秒',
-        onTap: (context, setState) async {
-          final res = await showAppDialog<double>(
-            context: context,
-            builder: (context) => AppSliderDialog(
-              title: '缓冲时长',
-              value: Pref.bufferSec,
-              min: 4,
-              max: 60,
-              divisions: 56,
-              suffix: ' 秒',
-            ),
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.bufferSec, res);
-            setState();
-          }
+        value: Pref.bufferSec,
+        min: 4,
+        max: 60,
+        divisions: 56,
+        suffix: ' 秒',
+        onChanged: (v) async {
+          await GStorage.setting.put(SettingBoxKey.bufferSec, v);
         },
       ),
       SwitchModel(

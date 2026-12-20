@@ -2,7 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
+import 'package:winwin/pages/setting/widgets/option_row.dart';
+import 'package:winwin/pages/setting/widgets/select_dialog.dart';
 import 'package:winwin/pages/setting/widgets/set_switch_item.dart';
+import 'package:winwin/pages/setting/widgets/slider_row.dart';
 
 /// 设置项数据模型基类（sealed）。
 ///
@@ -175,5 +178,118 @@ class SplitModel extends SettingsModel {
         contentPadding: contentPadding,
         titleStyle: titleStyle,
         isSplit: true,
+      );
+}
+
+/// 枚举项：label 在左、控件在右（两端对齐）。
+///
+/// 选项 ≤3 个且每个标签 ≤5 字时，行末直接横排单选组（[OptionRow]），点选即生效；
+/// 否则回落「当前值副标题 + 选项弹窗」（[showSelectDialog]），避免长选项挤爆行。
+class OptionModel<T> extends SettingsModel {
+  @override
+  final String? title;
+  final List<(T, String)> values;
+  final T value;
+  final ValueChanged<T> onChanged;
+  final ValueGetter<String>? getSubtitle;
+
+  const OptionModel({
+    super.subtitle,
+    super.leading,
+    super.contentPadding,
+    super.titleStyle,
+    required String this.title,
+    required this.values,
+    required this.value,
+    required this.onChanged,
+    this.getSubtitle,
+  });
+
+  bool get _fitsInline =>
+      values.length <= 3 && values.every((e) => e.$2.length <= 5);
+
+  @override
+  String get effectiveTitle => title!;
+  @override
+  String? get effectiveSubtitle => subtitle ?? getSubtitle?.call();
+
+  @override
+  Widget get widget => _fitsInline
+      ? OptionRow<T>(
+          title: title!,
+          subtitle: subtitle,
+          leading: leading,
+          values: values,
+          value: value,
+          onChanged: onChanged,
+        )
+      : NormalItem(
+          title: title,
+          subtitle: subtitle,
+          getSubtitle: getSubtitle,
+          leading: leading,
+          contentPadding: contentPadding,
+          titleStyle: titleStyle,
+          onTap: (context, setState) async {
+            final res = await showSelectDialog<T>(
+              context,
+              title: title!,
+              value: value,
+              values: values,
+            );
+            if (res != null) {
+              onChanged(res);
+              setState();
+            }
+          },
+        );
+}
+
+/// 数值项：label 在左、滑块与当前值在右（两端对齐）。
+///
+/// 拖动中只更新行内数值，松手才回调 [onChanged] 落库。
+class SliderModel extends SettingsModel {
+  @override
+  final String? title;
+  final double value;
+  final double min;
+  final double max;
+  final int divisions;
+  final String suffix;
+  final int? decimals;
+  final ValueChanged<double> onChanged;
+
+  const SliderModel({
+    super.subtitle,
+    super.leading,
+    super.contentPadding,
+    super.titleStyle,
+    required String this.title,
+    required this.value,
+    required this.min,
+    required this.max,
+    this.divisions = 0,
+    this.suffix = '',
+    this.decimals,
+    required this.onChanged,
+  });
+
+  @override
+  String get effectiveTitle => title!;
+  @override
+  String? get effectiveSubtitle => subtitle;
+
+  @override
+  Widget get widget => SliderRow(
+        title: title!,
+        subtitle: subtitle,
+        leading: leading,
+        value: value,
+        min: min,
+        max: max,
+        divisions: divisions,
+        suffix: suffix,
+        decimals: decimals,
+        onChanged: onChanged,
       );
 }

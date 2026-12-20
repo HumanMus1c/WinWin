@@ -32,19 +32,26 @@ class _CommonSettingState extends State<CommonSetting> {
     return AppScaffold(
       // 内嵌进设置页右列时不预留顶部安全行（返回按钮由壳层单实例按栈深决定）。
       reserveTopStrip: showAppBar,
-      body: ListView(
-        key: ValueKey(widget.settingType.name),
-        padding: EdgeInsets.only(
-          left: showAppBar ? padding.left + Style.md : Style.md,
-          right: showAppBar ? padding.right + Style.md : Style.md,
-          top: Style.md,
-          bottom: padding.bottom + 100,
-        ),
-        children: [
-          AppGroup(
-            children: settings.map((s) => s.widget).toList(),
+      // 内容列宽收口到 680dp 并居中，对齐 bdFun 的设置详情页阅读宽度：
+      // 窗口再宽也不把行末控件推到屏幕最右端。
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            key: ValueKey(widget.settingType.name),
+            padding: EdgeInsets.only(
+              left: showAppBar ? padding.left + Style.md : Style.md,
+              right: showAppBar ? padding.right + Style.md : Style.md,
+              top: Style.md,
+              bottom: padding.bottom + 100,
+            ),
+            children: [
+              AppGroup(
+                children: settings.map((s) => s.widget).toList(),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
