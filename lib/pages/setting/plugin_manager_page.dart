@@ -16,6 +16,7 @@ import 'package:winwin/plugin/rules/rule_plugin_manager.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/pages/setting/widgets/centered_scroll_body.dart';
 
 import 'plugin_detail_page.dart';
 import 'rule_plugin_detail_page.dart';
@@ -84,160 +85,169 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                   installedRules.where((item) => item.enabled).length;
           final padding = MediaQuery.viewPaddingOf(context);
 
-          return ListView(
-            padding: EdgeInsets.only(
-              left: Style.md,
-              right: Style.md,
-              top: Style.md,
-              bottom: padding.bottom + 100,
-            ),
-            children: [
-              AppGroup(
-                children: [
-                  AppListItem(
-                    icon: AppIcon(AppIcons.plugin()),
-                    title: '插件中心',
-                    subtitle:
-                        '已安装 ${builtin.length + installedRules.length} 个插件 · 已启用 $enabledCount 个',
-                  ),
-                ],
-              ),
-              const SizedBox(height: Style.xl),
-              const _SectionLabel('内置插件'),
-              AppGroup(
-                children: [
-                  for (final info in builtin)
-                    AppListItem(
-                      icon: _builtinIcon(info.plugin.id),
-                      title: info.plugin.name,
-                      subtitle:
-                          'v${info.plugin.version} · ${info.plugin.description}',
-                      trailing: AppSwitch(
-                        value: info.enabled,
-                        onChanged: (value) =>
-                            _toggleBuiltin(info.plugin.id, value),
-                      ),
-                      onTap: () => _openBuiltin(info.plugin),
-                    ),
-                ],
-              ),
-              if (availableBundled.isNotEmpty) ...[
-                const SizedBox(height: Style.xl),
-                const _SectionLabel('可安装插件'),
-                AppGroup(
-                  children: [
-                    for (final bundled in availableBundled)
-                      AppListItem(
-                        icon: AppIcon(AppIcons.rulePlugin()),
-                        title: bundled.title,
-                        subtitle: bundled.subtitle,
-                        trailing: AppPrimaryButton(
-                          onPressed: _importing
-                              ? null
-                              : () => _installBundled(bundled),
-                          minWidth: 64,
-                          minHeight: 32,
-                          insideMargin: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          child: const Text('安装'),
-                        ),
-                        onTap: _importing
-                            ? null
-                            : () => _installBundled(bundled),
-                      ),
-                  ],
+          final content = <Widget>[
+            AppGroup(
+              children: [
+                AppListItem(
+                  icon: AppIcon(AppIcons.plugin()),
+                  title: '插件中心',
+                  subtitle:
+                      '已安装 ${builtin.length + installedRules.length} 个插件 · 已启用 $enabledCount 个',
                 ),
               ],
+            ),
+            const SizedBox(height: Style.xl),
+            const _SectionLabel('内置插件'),
+            AppGroup(
+              children: [
+                for (final info in builtin)
+                  AppListItem(
+                    icon: _builtinIcon(info.plugin.id),
+                    title: info.plugin.name,
+                    subtitle:
+                        'v${info.plugin.version} · ${info.plugin.description}',
+                    trailing: AppSwitch(
+                      value: info.enabled,
+                      onChanged: (value) =>
+                          _toggleBuiltin(info.plugin.id, value),
+                    ),
+                    onTap: () => _openBuiltin(info.plugin),
+                  ),
+              ],
+            ),
+            if (availableBundled.isNotEmpty) ...[
               const SizedBox(height: Style.xl),
-              const _SectionLabel('已安装规则插件'),
-              if (installedRules.isEmpty)
-                AppGroup(
-                  children: [
+              const _SectionLabel('可安装插件'),
+              AppGroup(
+                children: [
+                  for (final bundled in availableBundled)
                     AppListItem(
                       icon: AppIcon(AppIcons.rulePlugin()),
-                      title: '暂无规则插件',
-                      subtitle: '可从上方安装内置规则包，或从本地/链接导入',
-                    ),
-                  ],
-                )
-              else
-                AppGroup(
-                  children: [
-                    for (final item in installedRules)
-                      AppListItem(
-                        icon: AppIcon(AppIcons.rulePlugin()),
-                        title: item.plugin.name,
-                        subtitle:
-                            '${item.plugin.isFeed ? '推荐流' : '弹幕'} · '
-                            '${item.plugin.rules.length} 条规则 · '
-                            '命中 ${rules?.statsOf(item.plugin.id) ?? 0} 次',
-                        trailing: AppSwitch(
-                          value: item.enabled,
-                          onChanged: (value) =>
-                              _toggleRule(item.plugin.id, value),
+                      title: bundled.title,
+                      subtitle: bundled.subtitle,
+                      trailing: AppPrimaryButton(
+                        onPressed: _importing
+                            ? null
+                            : () => _installBundled(bundled),
+                        minWidth: 64,
+                        minHeight: 32,
+                        insideMargin: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                        onTap: () => _openRule(item.plugin.id),
+                        child: const Text('安装'),
                       ),
-                  ],
-                ),
-              const SizedBox(height: Style.xl),
-              const _SectionLabel('导入外部插件'),
-              AppGroup(
-                children: [
-                  AppListItem(
-                    icon: AppIcon(AppIcons.pluginImport()),
-                    title: '从文件导入',
-                    subtitle: '选择 .json 规则包，安装前预览规则与能力',
-                    trailing: AppIcon(AppIcons.chevronForward()),
-                    onTap: _importing ? null : _importFromFile,
-                  ),
-                  AppListItem(
-                    icon: AppIcon(AppIcons.link()),
-                    title: '从链接导入',
-                    subtitle: '支持 http/https 直链，安装前预览规则与能力',
-                    trailing: AppIcon(AppIcons.chevronForward()),
-                    onTap: _importing ? null : _importFromUrl,
-                  ),
+                      onTap: _importing
+                          ? null
+                          : () => _installBundled(bundled),
+                    ),
                 ],
               ),
-              const SizedBox(height: Style.xl),
-              const _SectionLabel('提示设置'),
+            ],
+            const SizedBox(height: Style.xl),
+            const _SectionLabel('已安装规则插件'),
+            if (installedRules.isEmpty)
               AppGroup(
                 children: [
                   AppListItem(
-                    icon: AppIcon(AppIcons.info()),
-                    title: '显示插件生效提示',
-                    subtitle: '推荐流过滤命中时在底部显示提示',
-                    trailing: AppSwitch(
-                      value: manager.effectHintsEnabled,
-                      onChanged: (value) async {
-                        await manager.setEffectHintsEnabled(value);
-                        if (mounted) setState(() {});
-                      },
+                    icon: AppIcon(AppIcons.rulePlugin()),
+                    title: '暂无规则插件',
+                    subtitle: '可从上方安装内置规则包，或从本地/链接导入',
+                  ),
+                ],
+              )
+            else
+              AppGroup(
+                children: [
+                  for (final item in installedRules)
+                    AppListItem(
+                      icon: AppIcon(AppIcons.rulePlugin()),
+                      title: item.plugin.name,
+                      subtitle:
+                          '${item.plugin.isFeed ? '推荐流' : '弹幕'} · '
+                          '${item.plugin.rules.length} 条规则 · '
+                          '命中 ${rules?.statsOf(item.plugin.id) ?? 0} 次',
+                      trailing: AppSwitch(
+                        value: item.enabled,
+                        onChanged: (value) =>
+                            _toggleRule(item.plugin.id, value),
+                      ),
+                      onTap: () => _openRule(item.plugin.id),
                     ),
-                    onTap: () async {
-                      await manager.setEffectHintsEnabled(
-                        !manager.effectHintsEnabled,
-                      );
+                ],
+              ),
+            const SizedBox(height: Style.xl),
+            const _SectionLabel('导入外部插件'),
+            AppGroup(
+              children: [
+                AppListItem(
+                  icon: AppIcon(AppIcons.pluginImport()),
+                  title: '从文件导入',
+                  subtitle: '选择 .json 规则包，安装前预览规则与能力',
+                  trailing: AppIcon(AppIcons.chevronForward()),
+                  onTap: _importing ? null : _importFromFile,
+                ),
+                AppListItem(
+                  icon: AppIcon(AppIcons.link()),
+                  title: '从链接导入',
+                  subtitle: '支持 http/https 直链，安装前预览规则与能力',
+                  trailing: AppIcon(AppIcons.chevronForward()),
+                  onTap: _importing ? null : _importFromUrl,
+                ),
+              ],
+            ),
+            const SizedBox(height: Style.xl),
+            const _SectionLabel('提示设置'),
+            AppGroup(
+              children: [
+                AppListItem(
+                  icon: AppIcon(AppIcons.info()),
+                  title: '显示插件生效提示',
+                  subtitle: '推荐流过滤命中时在底部显示提示',
+                  trailing: AppSwitch(
+                    value: manager.effectHintsEnabled,
+                    onChanged: (value) async {
+                      await manager.setEffectHintsEnabled(value);
                       if (mounted) setState(() {});
                     },
                   ),
-                ],
+                  onTap: () async {
+                    await manager.setEffectHintsEnabled(
+                      !manager.effectHintsEnabled,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: Style.xl),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Style.lg),
+              child: Text(
+                '插件用于扩展应用能力：自动跳过赞助段落、过滤推荐内容、净化弹幕等。'
+                '规则插件只包含声明式 JSON，不执行外部代码；安装后可在列表中随时停用或删除。',
+                style: TeakTheme.of(context).ink.copyWith(
+                      color: TeakTheme.of(context).colors.onSurfaceVariant,
+                    ),
               ),
-              const SizedBox(height: Style.xl),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Style.lg),
-                child: Text(
-                  '插件用于扩展应用能力：自动跳过赞助段落、过滤推荐内容、净化弹幕等。'
-                  '规则插件只包含声明式 JSON，不执行外部代码；安装后可在列表中随时停用或删除。',
-                  style: TeakTheme.of(context).ink.copyWith(
-                        color: TeakTheme.of(context).colors.onSurfaceVariant,
-                      ),
+            ),
+          ];
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: SettingCenteredScrollBody(
+                padding: EdgeInsets.only(
+                  left: Style.md,
+                  right: Style.md,
+                  top: Style.md,
+                  bottom: padding.bottom + Style.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: content,
                 ),
               ),
-            ],
+            ),
           );
         },
       ),

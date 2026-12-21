@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:winwin/pages/onboarding/user_agreement_page.dart';
+import 'package:winwin/pages/setting/widgets/centered_scroll_body.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/theme/app_icons.dart';
@@ -37,13 +38,21 @@ class AboutPage extends StatelessWidget {
     return AppScaffold(
       // 内嵌进设置页右列时不预留顶部安全行（返回按钮由壳层单实例按栈深决定）。
       reserveTopStrip: showAppBar,
-      body: ListView(
-        padding: const EdgeInsets.all(Style.lg),
-        children: [
-          _buildHeader(tokens),
-          const SizedBox(height: Style.lg),
-          _buildInfoSection(context, tokens),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: SettingCenteredScrollBody(
+            padding: const EdgeInsets.all(Style.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(tokens),
+                const SizedBox(height: Style.lg),
+                _buildInfoSection(context, tokens),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

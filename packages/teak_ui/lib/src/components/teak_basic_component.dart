@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -32,6 +33,12 @@ class TeakBasicComponentDefaults {
 
   /// 摘要字号。
   static const double summaryFontSize = 13;
+
+  /// 悬停遮罩透明度（对齐 Miuix `MiuixPressable` 的 hover 口径）。
+  static const double hoverAlpha = 0.06;
+
+  /// 按压遮罩透明度（对齐 Miuix `MiuixPressable` 的 press 口径，可与 hover 叠加）。
+  static const double pressAlpha = 0.10;
 
   /// 标题默认颜色。
   static TeakBasicComponentColors titleColor(BuildContext context) {
@@ -68,7 +75,7 @@ enum TeakBasicComponentRole {
 /// 结束操作时，内部 RenderBox 会先测量起始项，再把“剩余宽度减 8”中的最多
 /// 60% 分给结束项，余量交给中心项；这正是源组件防止溢出破坏 2:5:3 布局的
 /// 测量方式，而不是普通 `Row + Expanded`。
-class TeakBasicComponent extends StatelessWidget {
+class TeakBasicComponent extends StatefulWidget {
   const TeakBasicComponent({
     super.key,
     this.title,
@@ -111,30 +118,122 @@ class TeakBasicComponent extends StatelessWidget {
   final List<Widget>? content;
 
   @override
+  State<TeakBasicComponent> createState() => _TeakBasicComponentState();
+}
+
+/// 由阻尼比与响应时间构造弹簧（对应 Miuix `folmeSpring`：
+/// stiffness = (2π / response)²）。
+SpringDescription _interactionSpring(double damping, double response) {
+  return SpringDescription.withDampingRatio(
+    mass: 1.0,
+    stiffness: math.pow(2.0 * math.pi / response, 2).toDouble(),
+    ratio: damping,
+  );
+}
+
+class _TeakBasicComponentState extends State<TeakBasicComponent>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _overlay =
+      AnimationController.unbounded(vsync: this);
+
+  // 进 / 出弹簧规格对齐 Miuix `MiuixPressable`：
+  // hover 1.0/0.6 ↔ 0.96/0.2，press 1.0/0.2 ↔ 0.95/0.35。
+  static final SpringDescription _hoverEnterSpring =
+      _interactionSpring(1.0, 0.6);
+  static final SpringDescription _hoverExitSpring =
+      _interactionSpring(0.96, 0.2);
+  static final SpringDescription _pressEnterSpring =
+      _interactionSpring(1.0, 0.2);
+  static final SpringDescription _pressExitSpring =
+      _interactionSpring(0.95, 0.35);
+
+  bool _hovered = false;
+  bool _pressed = false;
+
+  /// 仅可点击行有 hover / 按压反馈（纯展示行不“假装”可点）。
+  bool get _interactive => widget.enabled && widget.onClick != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.holdDownState) {
+      _overlay.value = TeakBasicComponentDefaults.pressAlpha;
+    }
+  }
+
+  @override
+  void didUpdateWidget(TeakBasicComponent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.holdDownState != widget.holdDownState) {
+      _animateOverlay(
+        widget.holdDownState ? _pressEnterSpring : _pressExitSpring,
+      );
+    }
+    if (!_interactive) {
+      _hovered = false;
+      _pressed = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _overlay.dispose();
+    super.dispose();
+  }
+
+  double get _targetAlpha {
+    if (!_interactive) return 0;
+    var alpha = 0.0;
+    if (_hovered) alpha += TeakBasicComponentDefaults.hoverAlpha;
+    if (_pressed || widget.holdDownState) {
+      alpha += TeakBasicComponentDefaults.pressAlpha;
+    }
+    return alpha;
+  }
+
+  void _animateOverlay(SpringDescription spring) {
+    _overlay.animateWith(
+      SpringSimulation(spring, _overlay.value, _targetAlpha, 0),
+    );
+  }
+
+  void _setHovered(bool value) {
+    if (_hovered == value) return;
+    _hovered = value;
+    _animateOverlay(value ? _hoverEnterSpring : _hoverExitSpring);
+  }
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    _pressed = value;
+    _animateOverlay(value ? _pressEnterSpring : _pressExitSpring);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tokens = TeakTheme.of(context);
-    final effectiveEnabled = enabled && onClick != null;
+    final effectiveEnabled = _interactive;
     final resolvedTitleColor =
-        titleColor ?? TeakBasicComponentDefaults.titleColor(context);
-    final resolvedSummaryColor =
-        summaryColor ?? TeakBasicComponentDefaults.summaryColor(context);
-    final centerChildren = content ??
+        widget.titleColor ?? TeakBasicComponentDefaults.titleColor(context);
+    final resolvedSummaryColor = widget.summaryColor ??
+        TeakBasicComponentDefaults.summaryColor(context);
+    final centerChildren = widget.content ??
         <Widget>[
-          if (title != null)
+          if (widget.title != null)
             Text(
-              title!,
+              widget.title!,
               style: TextStyle(
                 fontSize: TeakBasicComponentDefaults.titleFontSize,
                 fontWeight: FontWeight.w500,
-                color: resolvedTitleColor.resolve(enabled),
+                color: resolvedTitleColor.resolve(widget.enabled),
               ),
             ),
-          if (summary != null)
+          if (widget.summary != null)
             Text(
-              summary!,
+              widget.summary!,
               style: TextStyle(
                 fontSize: TeakBasicComponentDefaults.summaryFontSize,
-                color: resolvedSummaryColor.resolve(enabled),
+                color: resolvedSummaryColor.resolve(widget.enabled),
               ),
             ),
         ];
@@ -145,7 +244,8 @@ class TeakBasicComponent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: centerChildren,
     );
-    final hasSideActions = startAction != null || endActions != null;
+    final hasSideActions =
+        widget.startAction != null || widget.endActions != null;
     Widget mainContent;
     if (!hasSideActions) {
       mainContent = Align(
@@ -154,17 +254,17 @@ class TeakBasicComponent extends StatelessWidget {
       );
     } else {
       mainContent = _BasicComponentRow(
-        endMaxFraction: endMaxFraction,
-        start: startAction == null
+        endMaxFraction: widget.endMaxFraction,
+        start: widget.startAction == null
             ? null
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [startAction!],
+                children: [widget.startAction!],
               ),
         center: center,
-        end: endActions == null
+        end: widget.endActions == null
             ? null
             : Column(
                 mainAxisSize: MainAxisSize.min,
@@ -173,7 +273,7 @@ class TeakBasicComponent extends StatelessWidget {
                 children: [
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: endActions!,
+                    children: widget.endActions!,
                   ),
                 ],
               ),
@@ -186,27 +286,36 @@ class TeakBasicComponent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         mainContent,
-        if (bottomAction != null) ...[
+        if (widget.bottomAction != null) ...[
           const SizedBox(height: 8),
-          bottomAction!,
+          widget.bottomAction!,
         ],
       ],
     );
-    body = Padding(padding: insideMargin, child: body);
+    body = Padding(padding: widget.insideMargin, child: body);
     body = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: body,
     );
 
-    if (effectiveEnabled && holdDownState) {
+    if (_interactive) {
       body = Stack(
         fit: StackFit.passthrough,
         children: [
           body,
           Positioned.fill(
             child: IgnorePointer(
-              child: ColoredBox(
-                color: tokens.colors.onSurface.withValues(alpha: 0.10),
+              child: AnimatedBuilder(
+                animation: _overlay,
+                builder: (context, _) {
+                  final alpha = _overlay.value;
+                  if (alpha <= 0.001) return const SizedBox.shrink();
+                  return ColoredBox(
+                    color: tokens.colors.onSurface.withValues(
+                      alpha: alpha.clamp(0.0, 1.0),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -218,25 +327,30 @@ class TeakBasicComponent extends StatelessWidget {
       cursor: effectiveEnabled
           ? SystemMouseCursors.click
           : SystemMouseCursors.basic,
+      onEnter: _interactive ? (_) => _setHovered(true) : null,
+      onExit: _interactive ? (_) => _setHovered(false) : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: effectiveEnabled ? onClick : null,
+        onTap: effectiveEnabled ? widget.onClick : null,
+        onTapDown: _interactive ? (_) => _setPressed(true) : null,
+        onTapUp: _interactive ? (_) => _setPressed(false) : null,
+        onTapCancel: _interactive ? () => _setPressed(false) : null,
         child: body,
       ),
     );
 
     return Semantics(
       container: true,
-      label: onClickLabel,
+      label: widget.onClickLabel,
       enabled: effectiveEnabled,
-      button: role == TeakBasicComponentRole.button ||
-          role == TeakBasicComponentRole.dropdownList,
-      checked: role == TeakBasicComponentRole.checkbox ||
-              role == TeakBasicComponentRole.radioButton ||
-              role == TeakBasicComponentRole.switchControl
+      button: widget.role == TeakBasicComponentRole.button ||
+          widget.role == TeakBasicComponentRole.dropdownList,
+      checked: widget.role == TeakBasicComponentRole.checkbox ||
+              widget.role == TeakBasicComponentRole.radioButton ||
+              widget.role == TeakBasicComponentRole.switchControl
           ? false
           : null,
-      onTap: effectiveEnabled ? onClick : null,
+      onTap: effectiveEnabled ? widget.onClick : null,
       child: SizedBox(width: double.infinity, child: body),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/pages/setting/setting_type.dart';
+import 'package:winwin/pages/setting/widgets/centered_scroll_body.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/core/shell/app_scaffold.dart';
@@ -34,22 +35,21 @@ class _CommonSettingState extends State<CommonSetting> {
       reserveTopStrip: showAppBar,
       // 内容列宽收口到 680dp 并居中，对齐 bdFun 的设置详情页阅读宽度：
       // 窗口再宽也不把行末控件推到屏幕最右端。
+      // 内容不足一屏时整卡垂直居中（与左侧分类栏同轴），超出时正常滚动。
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: ListView(
-            key: ValueKey(widget.settingType.name),
+          child: SettingCenteredScrollBody(
+            scrollKey: ValueKey(widget.settingType.name),
             padding: EdgeInsets.only(
               left: showAppBar ? padding.left + Style.md : Style.md,
               right: showAppBar ? padding.right + Style.md : Style.md,
               top: Style.md,
-              bottom: padding.bottom + 100,
+              bottom: padding.bottom + Style.md,
             ),
-            children: [
-              AppGroup(
-                children: settings.map((s) => s.widget).toList(),
-              ),
-            ],
+            child: AppGroup(
+              children: settings.map((s) => s.widget).toList(),
+            ),
           ),
         ),
       ),
