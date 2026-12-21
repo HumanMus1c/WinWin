@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teak_ui/teak_ui.dart';
@@ -96,6 +97,96 @@ void main() {
       await tester.pump();
 
       await gesture.moveTo(tester.getCenter(find.byType(TeakBasicComponent)));
+      await tester.pumpAndSettle();
+      expect(_overlayAlpha(tester), isNull);
+    });
+
+    testWidgets('键盘焦点高亮 8%，Enter 激活，失焦后退场', (tester) async {
+      final previousStrategy = FocusManager.instance.highlightStrategy;
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy = previousStrategy,
+      );
+
+      var taps = 0;
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 480,
+              child: TeakBasicComponent(
+                title: '主题模式',
+                onClick: () => taps++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_overlayAlpha(tester), isNull);
+
+      // Tab 将焦点移到行上：8% 焦点高亮（MiuixPressable focusAlpha）。
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(
+        _overlayAlpha(tester),
+        closeTo(TeakBasicComponentDefaults.focusAlpha, 0.005),
+      );
+
+      // 焦点态下 Enter 激活；焦点未移走，高亮保持。
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(
+        _overlayAlpha(tester),
+        closeTo(TeakBasicComponentDefaults.focusAlpha, 0.005),
+      );
+
+      // 失焦：高亮完全退场。
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(_overlayAlpha(tester), isNull);
+    });
+
+    testWidgets('交互态撤销后 hover 遮罩归零', (tester) async {
+      var interactive = true;
+      late StateSetter setHostState;
+      await tester.pumpWidget(
+        appTestHost(
+          Center(
+            child: SizedBox(
+              width: 480,
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  setHostState = setState;
+                  return TeakBasicComponent(
+                    title: '主题模式',
+                    onClick: interactive ? () {} : null,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await tester.pump();
+
+      final center = tester.getCenter(find.byType(TeakBasicComponent));
+      await gesture.moveTo(center);
+      await tester.pumpAndSettle();
+      expect(
+        _overlayAlpha(tester),
+        closeTo(TeakBasicComponentDefaults.hoverAlpha, 0.005),
+      );
+
+      // 行变为不可点击：hover 标志复位，遮罩弹簧归零而非残留。
+      setHostState(() => interactive = false);
       await tester.pumpAndSettle();
       expect(_overlayAlpha(tester), isNull);
     });

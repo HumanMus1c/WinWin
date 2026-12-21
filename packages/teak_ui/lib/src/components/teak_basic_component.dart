@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 
 import '../theme/teak_theme.dart';
@@ -36,6 +37,9 @@ class TeakBasicComponentDefaults {
 
   /// 悬停遮罩透明度（对齐 Miuix `MiuixPressable` 的 hover 口径）。
   static const double hoverAlpha = 0.06;
+
+  /// 键盘焦点高亮透明度（对齐 Miuix `MiuixPressable` 的 focus 口径）。
+  static const double focusAlpha = 0.08;
 
   /// 按压遮罩透明度（对齐 Miuix `MiuixPressable` 的 press 口径，可与 hover 叠加）。
   static const double pressAlpha = 0.10;
@@ -75,6 +79,9 @@ enum TeakBasicComponentRole {
 /// 结束操作时，内部 RenderBox 会先测量起始项，再把“剩余宽度减 8”中的最多
 /// 60% 分给结束项，余量交给中心项；这正是源组件防止溢出破坏 2:5:3 布局的
 /// 测量方式，而不是普通 `Row + Expanded`。
+///
+/// 桌面交互与 Miuix `MiuixPressable` 同源：hover 6% / 键盘焦点 8% / 按压 10%
+/// 弹簧遮罩（可叠加），Enter/Space 激活；仅 `enabled && onClick != null` 生效。
 class TeakBasicComponent extends StatefulWidget {
   const TeakBasicComponent({
     super.key,
@@ -148,9 +155,10 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
       _interactionSpring(0.95, 0.35);
 
   bool _hovered = false;
+  bool _focused = false;
   bool _pressed = false;
 
-  /// 仅可点击行有 hover / 按压反馈（纯展示行不“假装”可点）。
+  /// 仅可点击行有 hover / 焦点 / 按压反馈（纯展示行不“假装”可点）。
   bool get _interactive => widget.enabled && widget.onClick != null;
 
   @override
@@ -169,9 +177,11 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
         widget.holdDownState ? _pressEnterSpring : _pressExitSpring,
       );
     }
-    if (!_interactive) {
+    if (!_interactive && (_hovered || _focused || _pressed)) {
       _hovered = false;
+      _focused = false;
       _pressed = false;
+      _animateOverlay(_hoverExitSpring);
     }
   }
 
@@ -185,6 +195,7 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
     if (!_interactive) return 0;
     var alpha = 0.0;
     if (_hovered) alpha += TeakBasicComponentDefaults.hoverAlpha;
+    if (_focused) alpha += TeakBasicComponentDefaults.focusAlpha;
     if (_pressed || widget.holdDownState) {
       alpha += TeakBasicComponentDefaults.pressAlpha;
     }
@@ -200,6 +211,12 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
   void _setHovered(bool value) {
     if (_hovered == value) return;
     _hovered = value;
+    _animateOverlay(value ? _hoverEnterSpring : _hoverExitSpring);
+  }
+
+  void _setFocused(bool value) {
+    if (_focused == value) return;
+    _focused = value;
     _animateOverlay(value ? _hoverEnterSpring : _hoverExitSpring);
   }
 
@@ -329,13 +346,30 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
           : SystemMouseCursors.basic,
       onEnter: _interactive ? (_) => _setHovered(true) : null,
       onExit: _interactive ? (_) => _setHovered(false) : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: effectiveEnabled ? widget.onClick : null,
-        onTapDown: _interactive ? (_) => _setPressed(true) : null,
-        onTapUp: _interactive ? (_) => _setPressed(false) : null,
-        onTapCancel: _interactive ? () => _setPressed(false) : null,
-        child: body,
+      child: FocusableActionDetector(
+        enabled: _interactive,
+        onShowFocusHighlight: _interactive ? _setFocused : null,
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onClick!();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: effectiveEnabled ? widget.onClick : null,
+          onTapDown: _interactive ? (_) => _setPressed(true) : null,
+          onTapUp: _interactive ? (_) => _setPressed(false) : null,
+          onTapCancel: _interactive ? () => _setPressed(false) : null,
+          child: body,
+        ),
       ),
     );
 
