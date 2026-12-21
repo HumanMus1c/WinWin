@@ -5,10 +5,11 @@ import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/style.dart';
 
-/// 三处对话框共用外壳（SelectDialog / 弹幕设置 / 字幕设置）。
+/// 三处对话框共用外壳（SelectDialog / 字体选择 / 弹幕设置 / 字幕设置）。
 ///
-/// - Miuix：[MiuixSurface] squircle 16 圆角 + **卡片面** `surfaceContainer`
-///   （浅色白卡 / 深色 `#242424`）+ outlineVariant 0.5px 描边 + 柔和阴影。
+/// - 卡片面 [MiuixSurface]：**28dp 圆角**（HyperOS 4 大弹层口径，
+///   与 Miuix 底部弹层 / 玻璃弹层同档）+ `surfaceContainer` 卡片面
+///   （浅色白卡 / 深色 `#242424`）+ 柔和投影，不描边。
 ///
 /// 阶段3F 语义统一后 `cs.surface` = 页面底色；若对话框继续取 `surface`，
 /// 深色主题下会与 42% 黑遮罩糊成一片（字体选择弹窗「看不见卡片」的根因），
@@ -22,6 +23,9 @@ class MiuixDialogShell extends StatelessWidget {
     required this.constraints,
     required this.child,
   });
+
+  /// 弹层圆角（HyperOS 4 大弹层口径）。
+  static const double cornerRadius = 28;
 
   /// 卡片尺寸约束（各调用点自带，如 SelectDialog 的 minWidth 320）。
   final BoxConstraints constraints;
@@ -47,14 +51,10 @@ class MiuixDialogShell extends StatelessWidget {
         vertical: Style.xl,
       ),
       child: MiuixSurface(
-        cornerRadius: 16,
+        cornerRadius: cornerRadius,
         // 卡片面（非页面底色）：深色 #242424 / 浅色 #FFFFFF，与压暗遮罩分层。
         color: cs.surfaceContainer,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.6),
-          width: 0.5,
-        ),
-        shadowElevation: 12,
+        shadowElevation: 16,
         child: content,
       ),
     );

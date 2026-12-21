@@ -13,9 +13,9 @@ import 'package:winwin/ui/components/app_tooltip.dart';
 /// 移植自 PiliPlus 的 `SelectDialog`，去除 GetX 依赖。
 /// 选中后通过 `Navigator.pop` 返回所选值（点选即提交，无确定按钮）。
 ///
-/// 外壳统一走 [MiuixDialogShell]（M3 surfaceContainerHigh+24 / Miuix squircle
-/// 16）；选项行在 Miuix 风格下改用 flutter_miuix 的 [MiuixRadioButton] +
-/// [TeakBasicComponent] 组合行（阶段5C 收尾替换行本体）。
+/// 外壳统一走 [MiuixDialogShell]（HyperOS 4 大弹层：28 圆角 + 卡片面
+/// `surfaceContainer` + 柔和投影）；选项行为 [TeakBasicComponent] +
+/// 行末 [TeakRadioButton]，标题在左、单选钮在右两端对齐。
 class SelectDialog<T> extends StatelessWidget {
   final T? value;
   final String title;
@@ -67,12 +67,11 @@ class SelectDialog<T> extends StatelessWidget {
                     child: AppIcon(AppIcons.clear()),
                   ),
                   onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
+                ),              ],
             ),
           ),
           const SizedBox(height: Style.sm),
-          const MiuixHorizontalDivider(),
+          const TeakHorizontalDivider(),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: Style.md),
@@ -95,7 +94,7 @@ class SelectDialog<T> extends StatelessWidget {
     );
   }
 
-  /// Miuix 选项行：单选按钮 + 标题/副标题内容 + 整行点选即提交。
+  /// 选项行：标题/副标题在左、单选钮在右（两端对齐），整行点选即提交。
   Widget _buildMiuixOption(
     BuildContext context,
     int index,
@@ -107,10 +106,9 @@ class SelectDialog<T> extends StatelessWidget {
     void commit() => Navigator.of(context).pop(item.$1);
 
     return TeakBasicComponent(
-      startAction: MiuixRadioButton(
-        selected: item.$1 == value,
-        onChanged: (_) => commit(),
-      ),
+      endActions: [
+        TeakRadioButton(selected: item.$1 == value),
+      ],
       content: [
         Text(item.$2, style: titleStyle),
         if (subtitle != null) ...[

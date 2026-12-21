@@ -84,6 +84,7 @@ class TeakBasicComponent extends StatelessWidget {
     this.role,
     this.holdDownState = false,
     this.enabled = true,
+    this.endMaxFraction = 0.6,
     this.content,
   });
 
@@ -100,6 +101,11 @@ class TeakBasicComponent extends StatelessWidget {
   final TeakBasicComponentRole? role;
   final bool holdDownState;
   final bool enabled;
+
+  /// 结束项最多占「起始项之后剩余宽度」的比例（默认 0.6，即 2:5:3 口径）。
+  ///
+  /// 行末放分段栏等较宽控件时调大（如 0.75），避免被压到省略号。
+  final double endMaxFraction;
 
   /// 自定义中心内容；为 null 时由 [title] 与 [summary] 构建。
   final List<Widget>? content;
@@ -148,6 +154,7 @@ class TeakBasicComponent extends StatelessWidget {
       );
     } else {
       mainContent = _BasicComponentRow(
+        endMaxFraction: endMaxFraction,
         start: startAction == null
             ? null
             : Column(
@@ -239,26 +246,35 @@ enum _BasicSlotType { start, center, end }
 
 class _BasicComponentRow extends MultiChildRenderObjectWidget {
   _BasicComponentRow({
+    required double endMaxFraction,
     Widget? start,
     required Widget center,
     Widget? end,
-  }) : super(children: [
+    // ignore: prefer_initializing_formals
+  })  : _endMaxFraction = endMaxFraction,
+        super(children: [
           if (start != null)
             _BasicSlot(slot: _BasicSlotType.start, child: start),
           _BasicSlot(slot: _BasicSlotType.center, child: center),
           if (end != null) _BasicSlot(slot: _BasicSlotType.end, child: end),
         ]);
 
+  final double _endMaxFraction;
+
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderBasicComponentRow(textDirection: Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderBasicComponentRow(
+        Directionality.of(context),
+        _endMaxFraction,
+      );
 
   @override
   void updateRenderObject(
     BuildContext context,
     covariant _RenderBasicComponentRow renderObject,
   ) {
-    renderObject.textDirection = Directionality.of(context);
+    renderObject
+      ..textDirection = Directionality.of(context)
+      ..endMaxFraction = _endMaxFraction;
   }
 }
 
@@ -289,17 +305,21 @@ class _RenderBasicComponentRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BasicParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BasicParentData> {
-  _RenderBasicComponentRow({
-    required TextDirection textDirection,
-    // ignore: prefer_initializing_formals
-  }) : _textDirection = textDirection;
+  _RenderBasicComponentRow(this._textDirection, this._endMaxFraction);
 
   static const double _spacer = 8;
   TextDirection _textDirection;
+  double _endMaxFraction;
 
   set textDirection(TextDirection value) {
     if (_textDirection == value) return;
     _textDirection = value;
+    markNeedsLayout();
+  }
+
+  set endMaxFraction(double value) {
+    if (_endMaxFraction == value) return;
+    _endMaxFraction = value;
     markNeedsLayout();
   }
 
@@ -333,12 +353,13 @@ class _RenderBasicComponentRow extends RenderBox
     final startSpacer = startWidth > 0 ? _spacer : 0.0;
     final widthAfterStart = math.max(0.0, maxWidth - startWidth - startSpacer);
 
-    // 结束项直接按「剩余宽度的 60%」上限松约束布局：
+    // 结束项直接按「剩余宽度的 [endMaxFraction]」上限松约束布局：
     // 自然尺寸的子项仍按内容取宽，只有贪婪撑满的子项才吃到上限。
     // 这里刻意不查结束项的固有宽度——Ticker/LayoutBuilder 型子项
     // （如行内 TeakSlider）不支持固有尺寸查询，一查就抛断言。
     final endHardCap =
-        (math.max(0.0, widthAfterStart - _spacer) * 0.6).floorToDouble();
+        (math.max(0.0, widthAfterStart - _spacer) * _endMaxFraction)
+            .floorToDouble();
     end?.layout(
       loose.copyWith(maxWidth: endHardCap),
       parentUsesSize: true,

@@ -117,24 +117,27 @@ class _SettingPageState extends State<SettingPage> {
 
   Widget _buildCategoryItem(TeakTokens tokens, _SettingEntry item) {
     final isSelected = item.type == _type;
-    return AppListItem(
-      icon: item.icon,
-      title: item.type.title,
-      subtitle: item.subtitle,
-      iconTint: isSelected
-          ? tokens.colors.primary
-          : tokens.colors.onSurfaceVariant,
-      trailing: isSelected
-          ? Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: tokens.colors.primary,
-                shape: BoxShape.circle,
-              ),
-            )
-          : null,
-      onTap: () => setState(() => _type = item.type),
+    // HyperOS 4：选中项用中性高亮（secondaryContainer）整行胶囊承载，
+    // 图标转主色；不再用行尾一个小圆点示意。
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: isSelected ? tokens.colors.secondaryContainer : null,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: AppListItem(
+          icon: item.icon,
+          title: item.type.title,
+          subtitle: item.subtitle,
+          iconTint: isSelected
+              ? tokens.colors.primary
+              : tokens.colors.onSurfaceVariant,
+          onTap: () => setState(() => _type = item.type),
+        ),
+      ),
     );
   }
 }

@@ -35,7 +35,8 @@ void main() {
       greaterThan(0.01),
       reason: '弹窗与页底亮度差过小，60% 遮罩下将无法分辨卡片边界',
     );
-    expect(surface.cornerRadius, 16, reason: 'bdFun 容器圆角 16');
+    expect(surface.cornerRadius, 28,
+        reason: '2026-12-21 起弹层统一 HyperOS 4 大圆角 28（原 16 观感偏旧）');
   });
 
   testWidgets('浅色主题：弹窗白卡与页底分层', (tester) async {
@@ -48,6 +49,6 @@ void main() {
     expect(surface.color, palette.surfaceContainer);
     expect(surface.color, const Color(0xFFFFFFFF));
     expect(surface.color, isNot(palette.surface));
-    expect(surface.cornerRadius, 16);
+    expect(surface.cornerRadius, 28);
   });
 }

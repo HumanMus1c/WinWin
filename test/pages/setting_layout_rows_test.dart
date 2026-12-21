@@ -19,7 +19,7 @@ Widget _wrap(Widget child) => AppTestApp(
 
 void main() {
   group('设置行：label 左 / 控件右（两端对齐）', () {
-    testWidgets('OptionRow：行末横排三个单选钮，点选回传且选中态跟随', (tester) async {
+    testWidgets('OptionRow：行末胶囊分段选择器，点选回传且指示器跟随', (tester) async {
       const values = <(String, String)>[
         ('light', '浅色'),
         ('dark', '深色'),
@@ -41,26 +41,30 @@ void main() {
       );
 
       expect(find.text('主题模式'), findsOneWidget);
-      expect(find.byType(TeakRadioButton), findsNWidgets(3));
+      expect(find.byType(TeakSegmentedBar), findsOneWidget);
 
-      // 两端对齐：label 贴左，选项组贴右。
+      final bar =
+          tester.widget<TeakSegmentedBar>(find.byType(TeakSegmentedBar));
+      expect(bar.tabs, const ['浅色', '深色', '跟随系统']);
+      expect(bar.selectedIndex, 2);
+
+      // 两端对齐：label 贴左，分段栏贴右。
       final rowRect = tester.getRect(find.byType(OptionRow<String>));
       final labelLeft = tester.getRect(find.text('主题模式')).left;
-      final lastRight = tester.getRect(find.text('跟随系统')).right;
+      final barRect = tester.getRect(find.byType(TeakSegmentedBar));
       expect(labelLeft - rowRect.left, lessThan(40));
-      expect(rowRect.right - lastRight, lessThan(40));
-
-      final before =
-          tester.widgetList<TeakRadioButton>(find.byType(TeakRadioButton));
-      expect(before.map((r) => r.selected), [false, false, true]);
+      expect(rowRect.right - barRect.right, lessThan(40));
 
       await tester.tap(find.text('浅色'));
       await tester.pumpAndSettle();
 
       expect(value, 'light');
-      final after =
-          tester.widgetList<TeakRadioButton>(find.byType(TeakRadioButton));
-      expect(after.map((r) => r.selected), [true, false, false]);
+      expect(
+        tester
+            .widget<TeakSegmentedBar>(find.byType(TeakSegmentedBar))
+            .selectedIndex,
+        0,
+      );
     });
 
     testWidgets('SliderRow：拖动只更新行内数值，松手才回调', (tester) async {

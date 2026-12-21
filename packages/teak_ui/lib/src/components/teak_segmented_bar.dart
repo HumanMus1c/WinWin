@@ -49,6 +49,7 @@ class TeakSegmentedBar extends StatefulWidget {
     required this.onSelected,
     this.height = TeakSegmentedBarDefaults.height,
     this.itemGap = TeakSegmentedBarDefaults.itemGap,
+    this.fontSize,
     this.pillColor,
     this.selectedContentColor,
     this.contentColor,
@@ -65,6 +66,10 @@ class TeakSegmentedBar extends StatefulWidget {
 
   final double height;
   final double itemGap;
+
+  /// 分段文本字号；null 取 Miuix `body1`（弹窗内默认口径）。
+  /// 设置行等紧凑场景传更小字号（如 13）。
+  final double? fontSize;
 
   /// 选中胶囊底色；null 取 `secondaryContainer`（卡片面上可读的中性面）。
   final Color? pillColor;
@@ -141,7 +146,9 @@ class _TeakSegmentedBarState extends State<TeakSegmentedBar>
       return SizedBox(height: widget.height);
     }
     final selected = widget.selectedIndex.clamp(0, count - 1);
-    final fontSize = MiuixTheme.of(context).textStyles.body1.fontSize ?? 16;
+    final fontSize = widget.fontSize ??
+        MiuixTheme.of(context).textStyles.body1.fontSize ??
+        16;
     return SizedBox(
       height: widget.height,
       child: LayoutBuilder(

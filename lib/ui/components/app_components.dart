@@ -93,8 +93,12 @@ class AppCard extends StatelessWidget {
 /// 自适应分组容器（设置页 / 表单用）。
 ///
 /// - MD3：surfaceContainer + 24dp 圆角，无分割线（靠间距分隔）。
-/// - Miuix：[MiuixCard]（surface + squircle 圆角 + 0 elevation；外层
-///   ClipPath 裁四角，保证行内按压反馈不溢出；flutter_miuix 阶段2 起替换）。
+/// - 当前：[MiuixCard]（卡片面 `surfaceContainer` + squircle 圆角 + 0 elevation；
+///   外层 ClipPath 裁四角，保证行内按压反馈不溢出）。
+///
+/// 2026-12-21：卡片面由 `surface` 改为 `surfaceContainer`——页底同为
+/// `surface`（#F3F3F3 / 纯黑），继续用 `surface` 会让「大卡片」与页底同色、
+/// 视觉上等于没有卡片；改卡片面后才成立 HyperOS 4 的「灰底上的白卡」。
 class AppGroup extends StatelessWidget {
   const AppGroup({super.key, required this.children, this.margin});
 
@@ -117,7 +121,7 @@ class AppGroup extends StatelessWidget {
           cornerRadius: r,
           insideMargin: EdgeInsets.zero,
           colors: MiuixCardColors(
-            color: cs.surface,
+            color: cs.surfaceContainer,
             contentColor: cs.onSurface,
           ),
           child: Column(children: children),

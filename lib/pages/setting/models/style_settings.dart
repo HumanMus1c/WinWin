@@ -281,7 +281,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
                         ],
                       ),
               ),
-              const MiuixHorizontalDivider(),
+              const TeakHorizontalDivider(),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: Style.lg,
@@ -289,7 +289,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
                 ),
                 child: Row(
                   children: [
-                    MiuixButton(
+                    TeakButton(
                       onPressed: _importing ? null : _importFont,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -309,7 +309,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
                     ),
                     const Spacer(),
                     if (hasCustom)
-                      MiuixButton(
+                      TeakButton(
                         onPressed: () async {
                           await notifier.clearCustomFont();
                           setState(() => _selected = notifier.value);
@@ -333,7 +333,7 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
     );
   }
 
-  /// Miuix 版字体行：单选按钮 + 字体预览标题（保留各字体自身字形）。
+  /// 字体行：字体预览标题在左、单选钮在右（两端对齐），整行点选即生效。
   Widget _miuixFontRow(
     BuildContext context, {
     required String family,
@@ -349,10 +349,9 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
     }
 
     return TeakBasicComponent(
-      startAction: MiuixRadioButton(
-        selected: _selected == family,
-        onChanged: (_) => select(),
-      ),
+      endActions: [
+        TeakRadioButton(selected: _selected == family),
+      ],
       content: [
         Text(
           title,
