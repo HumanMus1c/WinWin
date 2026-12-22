@@ -26,6 +26,7 @@ class DropdownSelectRow extends StatefulWidget {
     this.menuTitle,
     this.searchHint,
     this.emptySearchText = '没有匹配的选项',
+    this.lazyList = false,
     this.minWidth = 200,
     this.maxWidth = 288,
     this.maxHeight = 416,
@@ -55,6 +56,9 @@ class DropdownSelectRow extends StatefulWidget {
 
   /// 搜索无匹配项时的空态文案。
   final String emptySearchText;
+
+  /// 强制使用懒加载列表（超长列表如系统字体）。
+  final bool lazyList;
 
   final double minWidth;
   final double maxWidth;
@@ -173,6 +177,7 @@ class _DropdownSelectRowState extends State<DropdownSelectRow> {
       title: widget.menuTitle,
       searchHint: widget.searchHint,
       emptySearchText: widget.emptySearchText,
+      lazyList: widget.lazyList,
       minWidth: widget.minWidth,
       maxWidth: widget.maxWidth,
       maxHeight: widget.maxHeight,

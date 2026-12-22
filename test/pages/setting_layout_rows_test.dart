@@ -307,6 +307,75 @@ void main() {
       expect(find.text('微软雅黑'), findsOneWidget); // 行末当前值仍在（隐藏态保留占位）
     });
   });
+
+  group('TeakDropdownMenu：超长列表懒加载与展开期条目刷新', () {
+    testWidgets('超长列表懒加载：首屏只构建可视行', (tester) async {
+      final entries = [
+        TeakDropdownEntry(
+          items: [
+            for (var i = 0; i < 200; i++) TeakDropdownItem(text: '选项 $i'),
+          ],
+        ),
+      ];
+      await tester.pumpWidget(
+        _wrap(
+          TeakDropdownMenu(
+            entries: entries,
+            maxHeight: 416,
+            child: const Text('打开'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('打开'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(find.text('选项 0'), findsOneWidget);
+      expect(find.text('选项 199'), findsNothing);
+    });
+
+    testWidgets('展开期间条目更新（如字体扫描完成）会刷新弹层', (tester) async {
+      var entries = [
+        TeakDropdownEntry(
+          items: const [TeakDropdownItem(text: '正在扫描系统字体…', enabled: false)],
+        ),
+      ];
+      late StateSetter setOuter;
+      await tester.pumpWidget(
+        _wrap(
+          StatefulBuilder(
+            builder: (context, setState) {
+              setOuter = setState;
+              return TeakDropdownMenu(
+                entries: entries,
+                child: const Text('打开'),
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('打开'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(find.text('正在扫描系统字体…'), findsOneWidget);
+
+      setOuter(() {
+        entries = [
+          TeakDropdownEntry(
+            items: const [TeakDropdownItem(text: '微软雅黑')],
+          ),
+        ];
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+
+      expect(find.text('正在扫描系统字体…'), findsNothing);
+      expect(find.text('微软雅黑'), findsOneWidget);
+    });
+  });
 }
 
 void _noop() {}

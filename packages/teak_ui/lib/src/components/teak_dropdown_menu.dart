@@ -48,6 +48,7 @@ class TeakDropdownMenu extends StatefulWidget {
     this.valueAnchorKey,
     this.onDismissFinished,
     this.emptySearchText = '没有匹配的选项',
+    this.lazyList = false,
   }) : assert(
           child != null || triggerBuilder != null,
           'child 与 triggerBuilder 至少提供一项',
@@ -91,6 +92,13 @@ class TeakDropdownMenu extends StatefulWidget {
   /// 搜索无匹配项时的空态文案。
   final String emptySearchText;
 
+  /// 是否强制使用懒加载列表（`ListView.builder`）。
+  ///
+  /// 超长列表（如系统字体 / 国家码）首屏只构建可视行，避免一次性构建全部
+  /// 条目造成 ~100ms 的展开/过滤卡顿；条目数超过阈值时也会自动启用，
+  /// 短列表保持按内容收缩高度。
+  final bool lazyList;
+
   @override
   State<TeakDropdownMenu> createState() => _TeakDropdownMenuState();
 }
@@ -100,6 +108,17 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
   ValueNotifier<bool>? _visible;
   final FocusNode _focusNode = FocusNode(debugLabel: 'TeakDropdownMenu');
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void didUpdateWidget(TeakDropdownMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_entry != null && !identical(oldWidget.entries, widget.entries)) {
+      // 条目在展开期间变化（如字体扫描完成）：下一帧刷新已插入的弹层。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _entry != null) _entry!.markNeedsBuild();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -150,6 +169,7 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
         visible: visible,
         focusNode: _focusNode,
         emptySearchText: widget.emptySearchText,
+        lazyList: widget.lazyList,
         onDismiss: _close,
         onSelect: _handleSelect,
       ),
@@ -206,6 +226,7 @@ class _TeakDropdownOverlay extends StatefulWidget {
     required this.visible,
     required this.focusNode,
     required this.emptySearchText,
+    required this.lazyList,
     required this.onDismiss,
     required this.onSelect,
   });
@@ -224,6 +245,7 @@ class _TeakDropdownOverlay extends StatefulWidget {
   final ValueNotifier<bool> visible;
   final FocusNode focusNode;
   final String emptySearchText;
+  final bool lazyList;
   final VoidCallback onDismiss;
   final ValueChanged<TeakDropdownItem> onSelect;
 
@@ -671,14 +693,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: _buildRows(cs),
-                      ),
-                    ),
+                    child: _buildList(cs),
                   ),
                 ),
               ],
@@ -688,17 +703,25 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
     );
   }
 
-  List<Widget> _buildRows(TeakColorScheme cs) {
-    final rows = <Widget>[];
-    final visible = <TeakDropdownEntry>[];
-    for (final TeakDropdownEntry entry in widget.entries) {
-      final items = entry.items.where(_matches).toList();
-      if (items.isEmpty) continue;
-      visible.add(TeakDropdownEntry(items: items, enabled: entry.enabled));
+  /// 自动切换懒加载列表的条目数阈值（超过即用 `ListView.builder`）。
+  static const int _lazyThreshold = 40;
+
+  bool get _useLazyList {
+    if (widget.lazyList) return true;
+    var count = 0;
+    for (final entry in widget.entries) {
+      count += entry.items.length;
+      if (count > _lazyThreshold) return true;
     }
-    if (visible.isEmpty) {
-      rows.add(
-        Padding(
+    return false;
+  }
+
+  Widget _buildList(TeakColorScheme cs) {
+    final rows = _flattenRows();
+    if (rows.isEmpty) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 6),
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Text(
             widget.emptySearchText,
@@ -710,35 +733,91 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
           ),
         ),
       );
-      return rows;
     }
-    for (int i = 0; i < visible.length; i++) {
-      final entry = visible[i];
-      for (final TeakDropdownItem item in entry.items) {
-        rows.add(
-          _TeakDropdownRow(
+    if (_useLazyList) {
+      return ListView.builder(
+        primary: false,
+        padding: const EdgeInsets.only(top: 6),
+        itemCount: rows.length,
+        itemBuilder: (context, index) {
+          final row = rows[index];
+          if (row.isDivider) return _buildDivider(cs);
+          final item = row.item!;
+          return _TeakDropdownRow(
             item: item,
-            enabled: entry.enabled && item.enabled,
+            enabled: row.enabled,
             contentColor: cs.onSurface,
             selectedColor: cs.primary,
             onTap: () => widget.onSelect(item),
-          ),
-        );
+          );
+        },
+      );
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final row in rows)
+            if (row.isDivider)
+              _buildDivider(cs)
+            else
+              _TeakDropdownRow(
+                item: row.item!,
+                enabled: row.enabled,
+                contentColor: cs.onSurface,
+                selectedColor: cs.primary,
+                onTap: () => widget.onSelect(row.item!),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDivider(TeakColorScheme cs) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Container(
+        height: 1,
+        color: cs.outlineVariant.withValues(alpha: 0.7),
+      ),
+    );
+  }
+
+  List<_DropdownPanelRow> _flattenRows() {
+    final visible = <TeakDropdownEntry>[];
+    for (final TeakDropdownEntry entry in widget.entries) {
+      final items = entry.items.where(_matches).toList();
+      if (items.isEmpty) continue;
+      visible.add(TeakDropdownEntry(items: items, enabled: entry.enabled));
+    }
+    if (visible.isEmpty) return const [];
+    final rows = <_DropdownPanelRow>[];
+    for (int i = 0; i < visible.length; i++) {
+      final entry = visible[i];
+      for (final item in entry.items) {
+        rows.add(_DropdownPanelRow.item(item, entry.enabled && item.enabled));
       }
       if (i != visible.length - 1) {
-        rows.add(
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            child: Container(
-              height: 1,
-              color: cs.outlineVariant.withValues(alpha: 0.7),
-            ),
-          ),
-        );
+        rows.add(const _DropdownPanelRow.divider());
       }
     }
     return rows;
   }
+}
+
+/// 弹层列表的扁平行模型（普通条目 / 组间分隔线），供懒加载列表按下标取用。
+class _DropdownPanelRow {
+  const _DropdownPanelRow.item(this.item, this.enabled) : isDivider = false;
+  const _DropdownPanelRow.divider()
+      : item = null,
+        enabled = false,
+        isDivider = true;
+
+  final TeakDropdownItem? item;
+  final bool enabled;
+  final bool isDivider;
 }
 
 /// 菜单行：对齐 Miuix 菜单规格（44dp 行高 / 16dp 横向内距 / 15sp）。

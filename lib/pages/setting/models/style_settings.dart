@@ -3,6 +3,7 @@ import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/core/app_messenger.dart';
+import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
 import 'package:winwin/core/window/tray_controller.dart';
@@ -151,6 +152,7 @@ class _FontSelectRowState extends State<_FontSelectRow> {
   }
 
   Future<void> _selectFont(String family) async {
+    AppLogger.w('Coverage', 'DropdownRow select 应用字体 → $family');
     await AppFontNotifier.instance.setFontFamily(family);
   }
 
@@ -246,6 +248,7 @@ class _FontSelectRowState extends State<_FontSelectRow> {
           entries: _buildEntries(current),
           searchHint: '搜索字体…',
           emptySearchText: '没有匹配的字体',
+          lazyList: true,
           minWidth: 240,
           maxWidth: 360,
           maxHeight: 460,
