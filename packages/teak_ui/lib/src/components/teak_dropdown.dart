@@ -12,6 +12,7 @@ class TeakDropdownItem {
     this.onClick,
     this.icon,
     this.summary,
+    this.textStyle,
     this.children,
   });
 
@@ -32,6 +33,11 @@ class TeakDropdownItem {
 
   /// 标题下方的摘要文本。
   final String? summary;
+
+  /// 项文本的附加样式（如字体预览的 fontFamily / fontWeight / fontStyle）。
+  ///
+  /// 仅覆盖给定字段；字号与颜色仍由弹层行按状态（选中 / 禁用 / 悬停）决定。
+  final TextStyle? textStyle;
 
   /// 可选子菜单项（供后续级联菜单使用）。
   final List<TeakDropdownItem>? children;

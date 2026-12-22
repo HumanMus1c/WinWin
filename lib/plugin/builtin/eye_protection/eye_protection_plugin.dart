@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/plugin/api/plugin_capability.dart';
@@ -216,39 +216,22 @@ class _EyeProtectionSettingsState extends State<_EyeProtectionSettings> {
                 ),
               ),
             ),
-            NormalItem(
+            SelectRow<int>(
               title: '开始时间',
-              subtitle: '当前：${_hourLabel(_config.startHour)}',
               leading: AppIcon(AppIcons.timer()),
               enabled: _config.nightModeEnabled,
-              onTap: (dialogContext, refresh) async {
-                final value = await showSelectDialog<int>(
-                  dialogContext,
-                  title: '开始时间',
-                  value: _config.startHour,
-                  values: _hourOptions(),
-                );
-                if (value == null) return;
-                await _update(_config.copyWith(startHour: value));
-                refresh();
-              },
+              values: _hourOptions(),
+              value: _config.startHour,
+              onChanged: (value) =>
+                  _update(_config.copyWith(startHour: value)),
             ),
-            NormalItem(
+            SelectRow<int>(
               title: '结束时间',
-              subtitle: '当前：${_hourLabel(_config.endHour)}',
               leading: AppIcon(AppIcons.timer()),
               enabled: _config.nightModeEnabled,
-              onTap: (dialogContext, refresh) async {
-                final value = await showSelectDialog<int>(
-                  dialogContext,
-                  title: '结束时间',
-                  value: _config.endHour,
-                  values: _hourOptions(),
-                );
-                if (value == null) return;
-                await _update(_config.copyWith(endHour: value));
-                refresh();
-              },
+              values: _hourOptions(),
+              value: _config.endHour,
+              onChanged: (value) => _update(_config.copyWith(endHour: value)),
             ),
           ],
         ),
@@ -266,9 +249,6 @@ class _EyeProtectionSettingsState extends State<_EyeProtectionSettings> {
       ],
     );
   }
-
-  static String _hourLabel(int hour) =>
-      '${hour.toString().padLeft(2, '0')}:00';
 
   static List<(int, String)> _hourOptions() => [
         for (var hour = 0; hour < 24; hour++)

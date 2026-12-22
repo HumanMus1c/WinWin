@@ -692,6 +692,7 @@ class _SmsLoginTabState extends State<_SmsLoginTab> {
                 TeakDropdownMenu(
                   title: '选择国际冠码',
                   searchHint: '搜索国家/地区或冠码',
+                  emptySearchText: '没有匹配的国家/地区',
                   maxWidth: 360,
                   // 触发器与「获取验证码 / 显示密码」同口径：28dp 子胶囊，
                   // 由 TeakButton 提供按压/悬停/键盘反馈。

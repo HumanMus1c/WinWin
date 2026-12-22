@@ -45,6 +45,9 @@ class TeakDropdownMenu extends StatefulWidget {
     this.maxWidth = 320,
     this.minWidth = 220,
     this.onOpenChanged,
+    this.valueAnchorKey,
+    this.onDismissFinished,
+    this.emptySearchText = '没有匹配的选项',
   }) : assert(
           child != null || triggerBuilder != null,
           'child 与 triggerBuilder 至少提供一项',
@@ -74,6 +77,19 @@ class TeakDropdownMenu extends StatefulWidget {
 
   /// 展开态变化回调（true＝已展开）。
   final ValueChanged<bool>? onOpenChanged;
+
+  /// 下拉偏好行「当前值 + 箭头」区域的锚点键（HyperOS 4 切换值控件）。
+  ///
+  /// 非 null 时弹层改用 Miuix `GlassDropdownPreference` 的锚定口径：
+  /// 垂直以整行（触发器）顶 / 底为锚、水平以该区域左 / 右边缘为锚，
+  /// 与触发器零间距；为 null 时沿用原有的触发器下方 / 上方 + 6dp 间距。
+  final GlobalKey? valueAnchorKey;
+
+  /// 退场动画结束、弹层移除后的回调（用于恢复行内当前值显隐与按压态）。
+  final VoidCallback? onDismissFinished;
+
+  /// 搜索无匹配项时的空态文案。
+  final String emptySearchText;
 
   @override
   State<TeakDropdownMenu> createState() => _TeakDropdownMenuState();
@@ -110,12 +126,20 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
     if (box == null || overlay == null || !box.hasSize) return;
 
     final triggerRect = box.localToGlobal(Offset.zero) & box.size;
+    Rect? valueAnchorRect;
+    final anchorBox =
+        widget.valueAnchorKey?.currentContext?.findRenderObject();
+    if (anchorBox is RenderBox && anchorBox.attached && anchorBox.hasSize) {
+      valueAnchorRect =
+          anchorBox.localToGlobal(Offset.zero) & anchorBox.size;
+    }
     _searchController.clear();
     final visible = ValueNotifier<bool>(true);
     _visible = visible;
     _entry = OverlayEntry(
       builder: (_) => _TeakDropdownOverlay(
         triggerRect: triggerRect,
+        valueAnchorRect: valueAnchorRect,
         entries: widget.entries,
         title: widget.title,
         searchHint: widget.searchHint,
@@ -125,6 +149,7 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
         maxHeight: widget.maxHeight,
         visible: visible,
         focusNode: _focusNode,
+        emptySearchText: widget.emptySearchText,
         onDismiss: _close,
         onSelect: _handleSelect,
       ),
@@ -140,8 +165,11 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
     _entry = null;
     widget.onOpenChanged?.call(false);
     _visible?.value = false;
-    // 退场弹簧约 400ms；期间弹层继续绘制，结束后移除。
-    Future<void>.delayed(const Duration(milliseconds: 420), entry.remove);
+    // 退场弹簧约 400ms；期间弹层继续绘制，结束后移除并通知调用方。
+    Future<void>.delayed(const Duration(milliseconds: 420), () {
+      if (entry.mounted) entry.remove();
+      if (mounted && _entry == null) widget.onDismissFinished?.call();
+    });
   }
 
   void _handleSelect(TeakDropdownItem item) {
@@ -167,6 +195,7 @@ class _TeakDropdownMenuState extends State<TeakDropdownMenu> {
 class _TeakDropdownOverlay extends StatefulWidget {
   const _TeakDropdownOverlay({
     required this.triggerRect,
+    this.valueAnchorRect,
     required this.entries,
     required this.title,
     required this.searchHint,
@@ -176,11 +205,15 @@ class _TeakDropdownOverlay extends StatefulWidget {
     required this.maxHeight,
     required this.visible,
     required this.focusNode,
+    required this.emptySearchText,
     required this.onDismiss,
     required this.onSelect,
   });
 
   final Rect triggerRect;
+
+  /// 「当前值 + 箭头」区域（下拉偏好行专用）；非 null 时启用 HyperOS 4 锚定口径。
+  final Rect? valueAnchorRect;
   final List<TeakDropdownEntry> entries;
   final String? title;
   final String? searchHint;
@@ -190,6 +223,7 @@ class _TeakDropdownOverlay extends StatefulWidget {
   final double maxHeight;
   final ValueNotifier<bool> visible;
   final FocusNode focusNode;
+  final String emptySearchText;
   final VoidCallback onDismiss;
   final ValueChanged<TeakDropdownItem> onSelect;
 
@@ -250,7 +284,9 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
 
   bool _matches(TeakDropdownItem item) {
     if (_query.isEmpty) return true;
-    return item.text.toLowerCase().contains(_query);
+    if (item.text.toLowerCase().contains(_query)) return true;
+    final summary = item.summary;
+    return summary != null && summary.toLowerCase().contains(_query);
   }
 
   void _onMeasured(Size size) {
@@ -305,6 +341,28 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
     _sharpCtrl.animateTo(0, duration: const Duration(milliseconds: 200));
   }
 
+  bool get _useValueAnchor => widget.valueAnchorRect != null;
+
+  double get _effectiveGap => _useValueAnchor ? 0 : _gap;
+
+  Rect _bounds(MediaQueryData media) => Rect.fromLTRB(
+        _screenInset,
+        _screenInset,
+        media.size.width - _screenInset,
+        media.size.height - _screenInset,
+      );
+
+  /// 下拉偏好行口径（Miuix `miuixGlassPopupFrame` dropdown）：
+  /// 面板高度不超过行顶下方空间、或下方空间不小于上方空间时顶边对齐行顶，
+  /// 否则底边对齐行底。
+  bool _alignTop(MediaQueryData media, Size panelSize) {
+    final bounds = _bounds(media);
+    final anchor = widget.triggerRect;
+    final below = bounds.bottom - anchor.top;
+    final above = anchor.bottom - bounds.top;
+    return panelSize.height <= below || below >= above;
+  }
+
   @override
   Widget build(BuildContext context) {
     final MediaQueryData media = MediaQuery.of(context);
@@ -332,7 +390,8 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
               child: CustomSingleChildLayout(
                 delegate: _TeakDropdownLayout(
                   triggerRect: widget.triggerRect,
-                  gap: _gap,
+                  valueAnchorRect: widget.valueAnchorRect,
+                  gap: _effectiveGap,
                   inset: _screenInset,
                   width: width,
                   maxHeight: widget.maxHeight,
@@ -355,9 +414,12 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
 
     final Size panelSize = _panelSize!;
     final Rect finalRect = _finalRect(media, panelSize);
-    final bool alignLeft =
-        widget.triggerRect.center.dx <= media.size.width / 2;
-    final bool placeAbove = _spaceAbove(media) > _spaceBelow(media);
+    final bool alignLeft = _useValueAnchor
+        ? widget.valueAnchorRect!.center.dx <= _bounds(media).center.dx
+        : widget.triggerRect.center.dx <= media.size.width / 2;
+    final bool placeAbove = _useValueAnchor
+        ? !_alignTop(media, panelSize)
+        : _spaceAbove(media) > _spaceBelow(media);
     final Alignment contentAlignment = placeAbove
         ? (alignLeft ? Alignment.bottomLeft : Alignment.bottomRight)
         : (alignLeft ? Alignment.topLeft : Alignment.topRight);
@@ -494,6 +556,31 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
       widget.triggerRect.top - _gap - _screenInset;
 
   Rect _finalRect(MediaQueryData media, Size panelSize) {
+    if (_useValueAnchor) {
+      final bounds = _bounds(media);
+      final anchor = widget.triggerRect;
+      final valueAnchor = widget.valueAnchorRect!;
+      final bool alignTop = _alignTop(media, panelSize);
+      final double y = alignTop ? anchor.top : anchor.bottom - panelSize.height;
+      final bool alignLeft =
+          valueAnchor.center.dx <= bounds.center.dx;
+      final double wantedLeft = alignLeft
+          ? valueAnchor.left
+          : valueAnchor.right - panelSize.width;
+      final double x = wantedLeft
+          .clamp(
+            bounds.left,
+            math.max(bounds.left, bounds.right - panelSize.width),
+          )
+          .toDouble();
+      final double clampedY = y
+          .clamp(
+            bounds.top,
+            math.max(bounds.top, bounds.bottom - panelSize.height),
+          )
+          .toDouble();
+      return Rect.fromLTWH(x, clampedY, panelSize.width, panelSize.height);
+    }
     final double spaceBelow = _spaceBelow(media);
     final double spaceAbove = _spaceAbove(media);
     final double y = spaceAbove > spaceBelow
@@ -614,7 +701,7 @@ class _TeakDropdownOverlayState extends State<_TeakDropdownOverlay>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Text(
-            '没有匹配的国家/地区',
+            widget.emptySearchText,
             style: TextStyle(
               fontSize: 14,
               color: cs.onSurfaceVariant,
@@ -683,6 +770,24 @@ class _TeakDropdownRowState extends State<_TeakDropdownRow> {
     final Color textColor = !widget.enabled
         ? widget.contentColor.withValues(alpha: 0.38)
         : (widget.item.selected ? widget.selectedColor : widget.contentColor);
+    final TextStyle textStyle = widget.item.textStyle == null
+        ? TextStyle(
+            fontSize: 15,
+            color: textColor,
+            fontWeight:
+                widget.item.selected ? FontWeight.w500 : FontWeight.w400,
+            decoration: TextDecoration.none,
+          )
+        : widget.item.textStyle!.copyWith(
+            fontSize: 15,
+            color: textColor,
+            fontWeight: widget.item.textStyle!.fontWeight ??
+                (widget.item.selected ? FontWeight.w500 : FontWeight.w400),
+            decoration: TextDecoration.none,
+          );
+    final Color summaryColor = widget.enabled
+        ? widget.contentColor.withValues(alpha: 0.65)
+        : widget.contentColor.withValues(alpha: 0.38);
     final double highlight = _pressed ? 0.12 : (_hovered ? 0.06 : 0.0);
     final Widget row = Container(
       constraints: const BoxConstraints(minHeight: 44),
@@ -702,17 +807,30 @@ class _TeakDropdownRowState extends State<_TeakDropdownRow> {
             const SizedBox(width: 10),
           ],
           Expanded(
-            child: Text(
-              widget.item.text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                color: textColor,
-                fontWeight:
-                    widget.item.selected ? FontWeight.w500 : FontWeight.w400,
-                decoration: TextDecoration.none,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  widget.item.text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle,
+                ),
+                if (widget.item.summary != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.item.summary!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: summaryColor,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           if (widget.item.selected) ...[
@@ -865,6 +983,7 @@ class _RenderMeasureSize extends RenderProxyBox {
 class _TeakDropdownLayout extends SingleChildLayoutDelegate {
   _TeakDropdownLayout({
     required this.triggerRect,
+    this.valueAnchorRect,
     required this.gap,
     required this.inset,
     required this.width,
@@ -872,6 +991,7 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
   });
 
   final Rect triggerRect;
+  final Rect? valueAnchorRect;
   final double gap;
   final double inset;
   final double width;
@@ -891,6 +1011,30 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
+    final valueAnchor = valueAnchorRect;
+    if (valueAnchor != null) {
+      final bounds = Rect.fromLTRB(
+        inset,
+        inset,
+        size.width - inset,
+        size.height - inset,
+      );
+      final below = bounds.bottom - triggerRect.top;
+      final above = triggerRect.bottom - bounds.top;
+      final alignTop = childSize.height <= below || below >= above;
+      final y = alignTop ? triggerRect.top : triggerRect.bottom - childSize.height;
+      final alignLeft = valueAnchor.center.dx <= bounds.center.dx;
+      final wantedLeft =
+          alignLeft ? valueAnchor.left : valueAnchor.right - childSize.width;
+      return Offset(
+        wantedLeft
+            .clamp(bounds.left, math.max(bounds.left, bounds.right - childSize.width))
+            .toDouble(),
+        y
+            .clamp(bounds.top, math.max(bounds.top, bounds.bottom - childSize.height))
+            .toDouble(),
+      );
+    }
     final double spaceBelow = size.height - triggerRect.bottom - gap - inset;
     final double spaceAbove = triggerRect.top - gap - inset;
     final double y = spaceAbove > spaceBelow
@@ -909,6 +1053,7 @@ class _TeakDropdownLayout extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_TeakDropdownLayout oldDelegate) =>
       triggerRect != oldDelegate.triggerRect ||
+      valueAnchorRect != oldDelegate.valueAnchorRect ||
       gap != oldDelegate.gap ||
       inset != oldDelegate.inset ||
       width != oldDelegate.width ||

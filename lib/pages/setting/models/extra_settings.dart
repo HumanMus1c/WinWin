@@ -4,7 +4,6 @@ import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
 import 'package:winwin/theme/app_icons.dart';
 
 /// 其它设置项列表。
@@ -19,50 +18,34 @@ List<SettingsModel> get extraSettings => [
         setKey: SettingBoxKey.enableHttp2,
         defaultVal: false,
       ),
-      NormalModel(
+      SelectModel<int>(
         title: '重试次数',
         leading: AppIcon(AppIcons.refresh()),
-        getSubtitle: () => '当前：${Pref.retryCount} 次',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<int>(
-            context,
-            title: '重试次数',
-            value: Pref.retryCount,
-            values: const [
-              (0, '不重试'),
-              (1, '1 次'),
-              (2, '2 次'),
-              (3, '3 次'),
-              (5, '5 次'),
-            ],
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.retryCount, res);
-            setState();
-          }
+        values: const [
+          (0, '不重试'),
+          (1, '1 次'),
+          (2, '2 次'),
+          (3, '3 次'),
+          (5, '5 次'),
+        ],
+        value: Pref.retryCount,
+        onChanged: (res) async {
+          await GStorage.setting.put(SettingBoxKey.retryCount, res);
         },
       ),
-      NormalModel(
+      SelectModel<int>(
         title: '重试间隔',
         leading: AppIcon(AppIcons.timer()),
-        getSubtitle: () => '当前：${Pref.retryDelay} ms',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<int>(
-            context,
-            title: '重试间隔',
-            value: Pref.retryDelay,
-            values: const [
-              (200, '200 ms'),
-              (500, '500 ms'),
-              (1000, '1 秒'),
-              (2000, '2 秒'),
-              (3000, '3 秒'),
-            ],
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.retryDelay, res);
-            setState();
-          }
+        values: const [
+          (200, '200 ms'),
+          (500, '500 ms'),
+          (1000, '1 秒'),
+          (2000, '2 秒'),
+          (3000, '3 秒'),
+        ],
+        value: Pref.retryDelay,
+        onChanged: (res) async {
+          await GStorage.setting.put(SettingBoxKey.retryDelay, res);
         },
       ),
       SwitchModel(

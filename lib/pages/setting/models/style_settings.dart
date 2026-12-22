@@ -2,7 +2,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:winwin/common/widgets/miuix_dialog_shell.dart';
 import 'package:winwin/core/app_messenger.dart';
 import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
@@ -10,39 +9,28 @@ import 'package:winwin/core/window/tray_controller.dart';
 import 'package:winwin/pages/setting/appearance_notifier.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
 import 'package:winwin/pages/setting/theme_notifier.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/theme/app_font_notifier.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_material_notifier.dart';
-import 'package:winwin/theme/style.dart';
 import 'package:winwin/theme/system_font_scanner.dart';
-import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/ui/components/app_progress.dart';
-import 'package:winwin/ui/components/app_tooltip.dart';
 
 /// 外观设置项列表。
 ///
 /// 移植自 PiliPlus 的 `styleSettings`，仅保留桌面端适用项。
 List<SettingsModel> get styleSettings => [
-      // 应用字体（移植自 BiliPai AppFontFileStore）
-      NormalModel(
+      // 应用字体（移植自 BiliPai AppFontFileStore）——行末当前值 + 锚定下拉。
+      CustomModel(
         title: '应用字体',
-        leading: AppIcon(AppIcons.appFont()),
-        getSubtitle: () => '当前：${AppFontNotifier.instance.displayName}',
-        onTap: (context, setState) async {
-          await showAppDialog<void>(
-            context: context,
-            builder: (context) => _FontPickerDialog(setState: setState),
-          );
-        },
+        builder: () => const _FontSelectRow(),
       ),
 
-      // 主题模式（三选一：行末内联单选组）
+      // 主题模式（三选一：行末内联分段选择器）
       OptionModel<ThemeModeType>(
         title: '主题模式',
         leading: AppIcon(AppIcons.themeMode()),
         values: ThemeModeType.values.map((e) => (e, e.label)).toList(),
         value: ThemeNotifier.instance.value,
-        getSubtitle: () => '当前模式：${ThemeNotifier.instance.value.label}',
         onChanged: (v) => ThemeNotifier.instance.setMode(v),
       ),
 
@@ -128,274 +116,63 @@ List<SettingsModel> get styleSettings => [
       ),
     ];
 
-/// 字体选择对话框。
+/// 应用字体选择行：右侧显示当前字体，点击弹出带搜索的锚定玻璃下拉。
 ///
 /// 参照 BiliPai `AppearanceSettingsScreen` 的「应用字体」分区：
-/// - 系统字体单选列表（扫描 Windows 已安装的全部字体）
-/// - 搜索框过滤字体
+/// - 系统字体列表（扫描 Windows 已安装的全部字体，行内用字体本身预览）
+/// - 搜索框过滤字体（按中文名 / 英文族名）
 /// - 自定义字体导入入口（file_picker 选择 .ttf/.otf）
-/// - 恢复默认按钮（清除已导入的自定义字体）
-class _FontPickerDialog extends StatefulWidget {
-  final void Function() setState;
-
-  const _FontPickerDialog({required this.setState});
+/// - 恢复默认入口（清除已导入的自定义字体）
+class _FontSelectRow extends StatefulWidget {
+  const _FontSelectRow();
 
   @override
-  State<_FontPickerDialog> createState() => _FontPickerDialogState();
+  State<_FontSelectRow> createState() => _FontSelectRowState();
 }
 
-class _FontPickerDialogState extends State<_FontPickerDialog> {
-  late String _selected;
+class _FontSelectRowState extends State<_FontSelectRow> {
   bool _importing = false;
   bool _scanning = true;
-  List<FontInfo> _allFonts = [];
-  List<FontInfo> _filteredFonts = [];
-  final _searchController = TextEditingController();
+  List<FontInfo> _fonts = const [];
 
   @override
   void initState() {
     super.initState();
-    _selected = AppFontNotifier.instance.value;
     _loadFonts();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   Future<void> _loadFonts() async {
     final fonts = await SystemFontScanner.scan();
     if (!mounted) return;
     setState(() {
-      _allFonts = fonts;
-      _filteredFonts = fonts;
+      _fonts = fonts;
       _scanning = false;
     });
   }
 
-  void _onSearch(String query) {
-    final q = query.trim().toLowerCase();
-    setState(() {
-      _filteredFonts = q.isEmpty
-          ? _allFonts
-          : _allFonts
-              .where((f) =>
-                  f.label.toLowerCase().contains(q) ||
-                  f.family.toLowerCase().contains(q))
-              .toList();
-    });
+  Future<void> _selectFont(String family) async {
+    await AppFontNotifier.instance.setFontFamily(family);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final notifier = AppFontNotifier.instance;
-    final hasCustom = notifier.isCustomFont;
-
-    // 阶段5d-L1：M3 分支已移除；MiuixDialogShell + Miuix 单选行 + 原生
-    // 搜索框；文本样式锁定默认（隔离全局字体变更），行内字体预览样式保留。
-    return _buildMiuixDialog(context, notifier, hasCustom);
-  }
-
-  /// Miuix 版字体选择弹窗（阶段3 修复轮：替换旧版 MD3 AlertDialog 外观）。
-  Widget _buildMiuixDialog(
-    BuildContext context,
-    AppFontNotifier notifier,
-    bool hasCustom,
-  ) {
-    return MiuixTheme(
-      data: MiuixTheme.of(context).copyWith(textStyles: defaultTextStyles()),
-      child: MiuixDialogShell(
-        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 640),
-        child: SizedBox(
-          width: 460,
-          height: 520,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Style.lg,
-                  Style.sm,
-                  Style.sm,
-                  0,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      '应用字体',
-                      style: TeakTheme.of(context).ink,
-                    ),
-                    const Spacer(),
-                    MiuixIconButton(
-
-                      onPressed: () {
-                        widget.setState();
-                        Navigator.pop(context);
-                      },
-
-                      child: AppTooltip(message: '关闭', child: AppIcon(AppIcons.clear())),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Style.lg),
-                child: TeakTextField(
-                  controller: _searchController,
-                  onChanged: _onSearch,
-                  label: '搜索字体…',
-                  useLabelAsPlaceholder: true,
-                  singleLine: true,
-                  leadingIcon: AppIcon(AppIcons.search(), size: 20),
-                ),
-              ),
-              const SizedBox(height: Style.sm),
-              Expanded(
-                child: _scanning
-                    ? const Center(child: AppProgressIndicator())
-                    : ListView(
-                        children: [
-                          for (final font in _filteredFonts)
-                            _miuixFontRow(
-                              context,
-                              family: font.family,
-                              title:
-                                  font.family == AppFontNotifier.windowsDefault
-                                      ? '${font.label}（Windows 默认）'
-                                      : font.label,
-                              subtitle: font.label != font.family
-                                  ? font.family
-                                  : null,
-                              titleFontFamily: font.actualFamily,
-                              titleWeight: font.weight,
-                              titleItalic: font.isItalic,
-                            ),
-                          if (hasCustom)
-                            _miuixFontRow(
-                              context,
-                              family: AppFontNotifier.customFontFamily,
-                              title: '自定义字体（已导入）',
-                              subtitle: '点击「恢复默认」可移除',
-                            ),
-                        ],
-                      ),
-              ),
-              const TeakHorizontalDivider(),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Style.lg,
-                  vertical: Style.sm,
-                ),
-                child: Row(
-                  children: [
-                    TeakButton(
-                      onPressed: _importing ? null : _importFont,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _importing
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child:
-                                      AppProgressIndicator(strokeWidth: 2),
-                                )
-                              : AppIcon(AppIcons.fontImport(), size: 18),
-                          const SizedBox(width: 6),
-                          Text(_importing ? '导入中…' : '导入字体文件'),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    if (hasCustom)
-                      TeakButton(
-                        onPressed: () async {
-                          await notifier.clearCustomFont();
-                          setState(() => _selected = notifier.value);
-                        },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppIcon(AppIcons.fontRestore(), size: 18),
-                            const SizedBox(width: 6),
-                            const Text('恢复默认'),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 字体行：字体预览标题在左、单选钮在右（两端对齐），整行点选即生效。
-  Widget _miuixFontRow(
-    BuildContext context, {
-    required String family,
-    required String title,
-    String? subtitle,
-    String? titleFontFamily,
-    FontWeight? titleWeight,
-    bool titleItalic = false,
-  }) {
-    Future<void> select() async {
-      await AppFontNotifier.instance.setFontFamily(family);
-      if (mounted) setState(() => _selected = family);
-    }
-
-    return TeakBasicComponent(
-      endActions: [
-        TeakRadioButton(selected: _selected == family),
-      ],
-      content: [
-        Text(
-          title,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: titleFontFamily,
-            fontWeight: titleWeight,
-            fontStyle: titleItalic ? FontStyle.italic : FontStyle.normal,
-          ),
-        ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TeakTheme.of(context).ink.copyWith(
-                  color: TeakTheme.of(context).colors.onSurfaceVariant,
-                ),
-          ),
-        ],
-      ],
-      insideMargin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      onClick: select,
-    );
+  Future<void> _restoreDefault() async {
+    await AppFontNotifier.instance.clearCustomFont();
   }
 
   /// 通过 file_picker 选择并导入自定义字体文件。
   Future<void> _importFont() async {
+    if (_importing) return;
     setState(() => _importing = true);
     try {
       final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['ttf', 'otf'],
       );
-      if (file == null || file.path == null) {
-        setState(() => _importing = false);
-        return;
-      }
-      final path = file.path!;
-      final err = await AppFontNotifier.instance.importCustomFont(path);
+      if (file == null || file.path == null) return;
+      final err = await AppFontNotifier.instance.importCustomFont(file.path!);
       if (!mounted) return;
       if (err != null) {
         showToast(context, err, duration: const Duration(seconds: 3));
       } else {
-        setState(() => _selected = AppFontNotifier.customFontFamily);
         showToast(context, '字体导入成功', duration: const Duration(seconds: 2));
       }
     } catch (e) {
@@ -405,5 +182,75 @@ class _FontPickerDialogState extends State<_FontPickerDialog> {
     } finally {
       if (mounted) setState(() => _importing = false);
     }
+  }
+
+  List<TeakDropdownEntry> _buildEntries(String current) {
+    final notifier = AppFontNotifier.instance;
+    final hasCustom = notifier.isCustomFont;
+    return [
+      TeakDropdownEntry(
+        items: [
+          TeakDropdownItem(
+            text: _importing ? '导入中…' : '导入字体文件…',
+            icon: AppIcon(AppIcons.fontImport()),
+            enabled: !_importing,
+            onClick: _importFont,
+          ),
+          if (hasCustom)
+            TeakDropdownItem(
+              text: '恢复默认',
+              icon: AppIcon(AppIcons.fontRestore()),
+              onClick: _restoreDefault,
+            ),
+        ],
+      ),
+      TeakDropdownEntry(
+        items: [
+          if (hasCustom)
+            TeakDropdownItem(
+              text: '自定义字体（已导入）',
+              selected: current == AppFontNotifier.customFontFamily,
+              onClick: () => _selectFont(AppFontNotifier.customFontFamily),
+            ),
+          if (_scanning && _fonts.isEmpty)
+            const TeakDropdownItem(text: '正在扫描系统字体…', enabled: false),
+          for (final font in _fonts)
+            TeakDropdownItem(
+              text: font.family == AppFontNotifier.windowsDefault
+                  ? '${font.label}（Windows 默认）'
+                  : font.label,
+              summary: font.label != font.family ? font.family : null,
+              textStyle: TextStyle(
+                fontFamily: font.actualFamily,
+                fontWeight: font.weight,
+                fontStyle:
+                    font.isItalic ? FontStyle.italic : FontStyle.normal,
+              ),
+              selected: current == font.family,
+              onClick: () => _selectFont(font.family),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: AppFontNotifier.instance,
+      builder: (context, current, _) {
+        return DropdownSelectRow(
+          title: '应用字体',
+          leading: AppIcon(AppIcons.appFont()),
+          valueText: AppFontNotifier.instance.displayName,
+          entries: _buildEntries(current),
+          searchHint: '搜索字体…',
+          emptySearchText: '没有匹配的字体',
+          minWidth: 240,
+          maxWidth: 360,
+          maxHeight: 460,
+        );
+      },
+    );
   }
 }

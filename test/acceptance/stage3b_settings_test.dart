@@ -3,7 +3,7 @@
 // 断言口径（D2-A 语义不变量）：
 //   ① 设置页范围内禁止把 `outline`（描边色）当文本/图标色；
 //   ② 分组卡圆角必须取 `shapes.large`（16），且组内不使用分割线（HyperOS 通栏卡）；
-//   ③ `NormalItem` / `SelectDialog` 在 150% 文本缩放下不溢出；
+//   ③ `NormalItem` / `SelectRow` 在 150% 文本缩放下不溢出；
 //   ④ 设置项标题在前景使用 `onSurface`（非 outline）。
 import 'dart:io';
 
@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:winwin/theme/app_shapes.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/ui/components/app_components.dart';
 
 import '../support/app_test_host.dart';
@@ -134,7 +134,7 @@ void main() {
       expect(tokens.colors.onSurface, const Color(0xFF191919));
     });
 
-    testWidgets('SelectDialog 在 150% 文本缩放下不溢出', (tester) async {
+    testWidgets('SelectRow 在 150% 文本缩放下不溢出', (tester) async {
       await tester.binding.setSurfaceSize(const Size(360, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -142,19 +142,22 @@ void main() {
         appTestHost(
           MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
-            child: const Center(
-              child: SelectDialog<String>(
+            child: Center(
+              child: SelectRow<String>(
                 title: '界面风格',
                 value: 'hyperos',
-                values: [
+                values: const [
                   ('hyperos', 'HyperOS（澎湃）'),
                   ('classic', '经典（B 站）'),
                 ],
+                onChanged: (_) {},
               ),
             ),
           ),
         ),
       );
+      await tester.pump();
+
       await tester.pump();
 
       expect(tester.takeException(), isNull, reason: '150% 文本缩放出现溢出');

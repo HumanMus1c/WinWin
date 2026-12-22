@@ -9,7 +9,7 @@ import 'package:winwin/theme/app_icons.dart';
 /// 胶囊里，指示器滑块停在哪一项就代表选中哪一项，点选即生效。
 ///
 /// 仅用于选项少且标签短的枚举（如主题模式三选一）；选项多或标签长时，
-/// 由调用方回落到「当前值 + 选项弹窗」形态（见 `OptionModel`）。
+/// 由调用方回落到「右侧当前值 + 锚定玻璃下拉」形态（见 `OptionModel`）。
 class OptionRow<T> extends StatefulWidget {
   const OptionRow({
     super.key,

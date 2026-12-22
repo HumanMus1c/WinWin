@@ -1,9 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
-import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/option_row.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/pages/setting/widgets/slider_row.dart';
 
 import '../support/app_test_host.dart';
@@ -124,7 +125,7 @@ void main() {
     });
   });
 
-  group('OptionModel：内联单选与弹窗回落', () {
+  group('OptionModel：内联单选与下拉回落', () {
     test('短选项（≤3 且标签 ≤5 字）走行末单选组', () {
       final model = OptionModel<String>(
         title: '主题模式',
@@ -135,24 +136,177 @@ void main() {
       expect(model.widget, isA<OptionRow<String>>());
     });
 
-    test('选项过多回落「当前值 + 选项弹窗」行', () {
+    test('选项过多回落「右侧当前值 + 锚定下拉」行', () {
       final model = OptionModel<int>(
         title: '默认画质',
         values: [for (var i = 0; i < 15; i++) (i, '画质 $i')],
         value: 0,
         onChanged: (_) {},
       );
-      expect(model.widget, isA<NormalItem>());
+      expect(model.widget, isA<SelectRow<int>>());
     });
 
-    test('长标签（>5 字）即使只有 3 项也回落弹窗行', () {
+    test('长标签（>5 字）即使只有 3 项也回落下拉行', () {
       final model = OptionModel<int>(
         title: '音频响度均衡',
         values: const [(0, '禁用'), (1, '智能响度均衡'), (2, '动态压缩')],
         value: 0,
         onChanged: (_) {},
       );
-      expect(model.widget, isA<NormalItem>());
+      expect(model.widget, isA<SelectRow<int>>());
+    });
+  });
+
+  group('SelectRow：右侧当前值 + 锚定下拉', () {
+    const values = <(String, String)>[
+      ('a', '选项甲'),
+      ('b', '选项乙'),
+      ('c', '选项丙'),
+    ];
+
+    testWidgets('右侧显示当前值，点开锚定下拉并选择生效', (tester) async {
+      String value = 'a';
+      await tester.pumpWidget(
+        _wrap(
+          StatefulBuilder(
+            builder: (context, setState) => SelectRow<String>(
+              title: '测试下拉',
+              values: values,
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('测试下拉'), findsOneWidget);
+      expect(find.text('选项甲'), findsOneWidget);
+      // 当前值贴右（HyperOS 4 切换值控件：label 左、值 + 箭头右）。
+      final rowRect = tester.getRect(find.byType(SelectRow<String>));
+      final valueRect = tester.getRect(find.text('选项甲'));
+      expect(valueRect.right, greaterThan(rowRect.right - 48));
+
+      await tester.tap(find.text('测试下拉'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(find.text('选项乙'), findsOneWidget);
+      // 锚定在行顶附近（非屏幕居中的模态弹窗）：弹层首项与行垂直重叠。
+      final tokens = TeakTheme.of(tester.element(find.byType(SelectRow<String>)));
+      final firstOption = find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            w.data == '选项甲' &&
+            w.style?.color == tokens.colors.primary,
+      );
+      expect(firstOption, findsOneWidget);
+      expect(tester.getRect(firstOption).top, lessThan(rowRect.bottom));
+
+      await tester.tap(find.text('选项乙'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(value, 'b');
+      expect(find.text('选项乙'), findsOneWidget);
+      expect(find.text('选项甲'), findsNothing);
+    });
+
+    testWidgets('Esc 收起下拉且不改变当前值', (tester) async {
+      var changed = false;
+      await tester.pumpWidget(
+        _wrap(
+          SelectRow<String>(
+            title: '测试下拉',
+            values: values,
+            value: 'a',
+            onChanged: (_) => changed = true,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('测试下拉'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(find.text('选项乙'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(changed, isFalse);
+      expect(find.text('选项乙'), findsNothing);
+    });
+
+    testWidgets('禁用态不响应点击', (tester) async {
+      var changed = false;
+      await tester.pumpWidget(
+        _wrap(
+          SelectRow<String>(
+            title: '测试下拉',
+            values: values,
+            value: 'a',
+            enabled: false,
+            onChanged: (_) => changed = true,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('测试下拉'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(changed, isFalse);
+      expect(find.text('选项乙'), findsNothing);
+    });
+
+    testWidgets('DropdownSelectRow：搜索按摘要过滤并渲染预览样式', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          DropdownSelectRow(
+            title: '应用字体',
+            valueText: '微软雅黑',
+            searchHint: '搜索字体…',
+            entries: [
+              TeakDropdownEntry(
+                items: [
+                  TeakDropdownItem(
+                    text: '微软雅黑',
+                    summary: 'Microsoft YaHei',
+                    selected: true,
+                    textStyle: const TextStyle(fontFamily: 'Microsoft YaHei'),
+                    onClick: () {},
+                  ),
+                  TeakDropdownItem(
+                    text: '宋体',
+                    summary: 'SimSun',
+                    onClick: _noop,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('应用字体'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(find.text('宋体'), findsOneWidget);
+      expect(find.text('Microsoft YaHei'), findsOneWidget);
+      final preview = find.byWidgetPredicate(
+        (w) => w is Text && w.style?.fontFamily == 'Microsoft YaHei',
+      );
+      expect(preview, findsOneWidget);
+
+      await tester.enterText(find.byType(TeakTextField), 'SimSun');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(find.text('宋体'), findsOneWidget);
+      expect(find.text('微软雅黑'), findsOneWidget); // 行末当前值仍在（隐藏态保留占位）
     });
   });
 }
+
+void _noop() {}

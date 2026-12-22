@@ -4,10 +4,8 @@ import 'package:winwin/core/storage/storage.dart';
 import 'package:winwin/core/storage/storage_key.dart';
 import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/common/widgets/p_badge.dart';
-import 'package:winwin/models/common/audio_normalization.dart';
 import 'package:winwin/models/common/cdn_type.dart';
 import 'package:winwin/pages/setting/models/settings_model.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -15,7 +13,7 @@ import 'package:winwin/theme/app_typography.dart';
 /// 音视频设置项列表。
 ///
 /// 移植自 PiliPlus 的 `videoSettings`，仅保留桌面端适用项。
-/// 画质/音质选择使用 [SelectDialog]。
+/// 画质/音质等枚举项统一走 [SelectModel]（行末当前值 + 锚定玻璃下拉）。
 List<SettingsModel> get videoSettings => [
       SwitchModel(
         title: '开启硬解',
@@ -31,44 +29,28 @@ List<SettingsModel> get videoSettings => [
         setKey: SettingBoxKey.p1080,
         defaultVal: true,
       ),
-      NormalModel(
+      SelectModel<int>(
         title: '默认画质',
         leading: AppIcon(AppIcons.videoSetting()),
-        getSubtitle: () => '当前画质：${_videoQualityDesc(Pref.defaultVideoQa)}',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<int>(
-            context,
-            title: '默认画质',
-            value: Pref.defaultVideoQa,
-            values: _videoQualityValues,
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.defaultVideoQa, res);
-            setState();
-          }
+        values: _videoQualityValues,
+        value: Pref.defaultVideoQa,
+        onChanged: (res) async {
+          await GStorage.setting.put(SettingBoxKey.defaultVideoQa, res);
         },
       ),
-      NormalModel(
+      SelectModel<int>(
         title: '默认音质',
         leading: AppIcon(AppIcons.defaultAudioQuality()),
-        getSubtitle: () => '当前音质：${_audioQualityDesc(Pref.defaultAudioQa)}',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<int>(
-            context,
-            title: '默认音质',
-            value: Pref.defaultAudioQa,
-            values: _audioQualityValues,
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.defaultAudioQa, res);
-            setState();
-          }
+        values: _audioQualityValues,
+        value: Pref.defaultAudioQa,
+        onChanged: (res) async {
+          await GStorage.setting.put(SettingBoxKey.defaultAudioQa, res);
         },
       ),
-      NormalModel(
+      SelectModel<String>(
         title: '音频响度均衡',
         leading: AppIcon(AppIcons.loudnessEqualizer()),
-        // 功能尚未实现：入口整行置灰不可点击，标题右侧挂红色「尚未实现」角标。
+        // 功能尚未实现：整行置灰不可点击，标题右侧挂红色「尚未实现」角标。
         enabled: false,
         titleTrailing: const PBadge(
           text: '尚未实现',
@@ -78,63 +60,38 @@ List<SettingsModel> get videoSettings => [
           fontSize: AppFontSizes.labelMedium,
           padding: EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         ),
-        getSubtitle: () =>
-            '当前配置：${AudioNormalization.getTitleFromConfig(Pref.audioNormalization)}',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<String>(
-            context,
-            title: '音频响度均衡',
-            value: Pref.audioNormalization,
-            values: const [
-              ('0', '禁用'),
-              ('2', '智能响度均衡 (loudnorm) - 推荐'),
-              ('1', '动态压缩 (dynaudnorm)'),
-            ],
-          );
-          if (res != null) {
-            Pref.audioNormalization = res;
-            setState();
-          }
+        values: const [
+          ('0', '禁用'),
+          ('2', '智能响度均衡 (loudnorm) - 推荐'),
+          ('1', '动态压缩 (dynaudnorm)'),
+        ],
+        value: Pref.audioNormalization,
+        onChanged: (res) {
+          Pref.audioNormalization = res;
         },
       ),
-      NormalModel(
+      SelectModel<CDNService>(
         title: 'CDN 服务节点',
+        subtitle: '如遇缓冲频繁请尝试切换',
         leading: AppIcon(AppIcons.cdnNode()),
-        getSubtitle: () =>
-            '当前使用：${Pref.defaultCDNService.desc}，如遇缓冲频繁请尝试切换',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<CDNService>(
-            context,
-            title: 'CDN 服务节点',
-            value: Pref.defaultCDNService,
-            values: CDNService.values.map((i) => (i, i.desc)).toList(),
-          );
-          if (res != null) {
-            Pref.defaultCDNService = res;
-            setState();
-          }
+        values: CDNService.values.map((i) => (i, i.desc)).toList(),
+        value: Pref.defaultCDNService,
+        onChanged: (res) {
+          Pref.defaultCDNService = res;
         },
       ),
-      NormalModel(
+      SelectModel<String>(
         title: '硬件解码模式',
         leading: AppIcon(AppIcons.decodeMode()),
-        getSubtitle: () => '当前模式：${Pref.hardwareDecoding}',
-        onTap: (context, setState) async {
-          final res = await showSelectDialog<String>(
-            context,
-            title: '硬件解码模式',
-            value: Pref.hardwareDecoding,
-            values: const [
-              ('auto', '自动选择'),
-              ('d3d11va', 'D3D11 (Windows)'),
-              ('dxva2', 'DXVA2'),
-              ('no', '软解'),
-            ],
-          );
-          if (res != null) {
-            await GStorage.setting.put(SettingBoxKey.hardwareDecoding, res);
-            setState();
-          }
+        values: const [
+          ('auto', '自动选择'),
+          ('d3d11va', 'D3D11 (Windows)'),
+          ('dxva2', 'DXVA2'),
+          ('no', '软解'),
+        ],
+        value: Pref.hardwareDecoding,
+        onChanged: (res) async {
+          await GStorage.setting.put(SettingBoxKey.hardwareDecoding, res);
         },
       ),
       // 「视频同步模式」：mdk 内核无 mpv 式 video-sync 语义（仅 avsync.* 属性），
@@ -191,13 +148,6 @@ const List<(int, String)> _videoQualityValues = [
   (6, '240P 极速'),
 ];
 
-String _videoQualityDesc(int code) {
-  for (final (c, desc) in _videoQualityValues) {
-    if (c == code) return desc;
-  }
-  return '未知 ($code)';
-}
-
 const List<(int, String)> _audioQualityValues = [
   (30251, 'Hi-Res 无损'),
   (30255, 'ATMOS 全景声'),
@@ -206,10 +156,3 @@ const List<(int, String)> _audioQualityValues = [
   (30232, '128K'),
   (30216, '64K（低流量）'),
 ];
-
-String _audioQualityDesc(int code) {
-  for (final (c, desc) in _audioQualityValues) {
-    if (c == code) return desc;
-  }
-  return '未知 ($code)';
-}

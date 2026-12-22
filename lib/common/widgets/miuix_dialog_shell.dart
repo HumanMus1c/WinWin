@@ -5,7 +5,7 @@ import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/theme/style.dart';
 
-/// 三处对话框共用外壳（SelectDialog / 字体选择 / 弹幕设置 / 字幕设置）。
+/// 对话框共用外壳（滑块弹窗 / 弹幕设置 / 字幕设置 / 赞助块等）。
 ///
 /// - 卡片面 [MiuixSurface]：**28dp 圆角**（HyperOS 4 大弹层口径，
 ///   与 Miuix 底部弹层 / 玻璃弹层同档）+ `surfaceContainer` 卡片面
@@ -27,7 +27,7 @@ class MiuixDialogShell extends StatelessWidget {
   /// 弹层圆角（HyperOS 4 大弹层口径）。
   static const double cornerRadius = 28;
 
-  /// 卡片尺寸约束（各调用点自带，如 SelectDialog 的 minWidth 320）。
+  /// 卡片尺寸约束（各调用点自带）。
   final BoxConstraints constraints;
 
   final Widget child;

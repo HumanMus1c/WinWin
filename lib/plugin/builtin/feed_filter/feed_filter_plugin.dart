@@ -5,7 +5,7 @@ import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
 import 'package:winwin/models/video/rec_video_item.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/pages/setting/widgets/slider_dialog.dart';
 import 'package:winwin/plugin/api/app_plugin.dart';
 import 'package:winwin/plugin/api/plugin_capability.dart';
@@ -167,57 +167,37 @@ class _FeedFilterSettingsState extends State<_FeedFilterSettings> {
                 refresh();
               },
             ),
-            NormalItem(
+            SelectRow<int>(
               title: '播放量过滤',
-              subtitle: _config.minPlayForRcmd == 0
-                  ? '不过滤'
-                  : '隐藏播放量低于 ${_config.minPlayForRcmd} 的视频',
+              subtitle: '推荐流中隐藏播放量低于所选值的视频',
               leading: AppIcon(AppIcons.play()),
-              onTap: (dialogContext, refresh) async {
-                final value = await showSelectDialog<int>(
-                  dialogContext,
-                  title: '播放量过滤',
-                  value: _config.minPlayForRcmd,
-                  values: const [
-                    (0, '不过滤'),
-                    (50, '50'),
-                    (100, '100'),
-                    (500, '500'),
-                    (1000, '1000'),
-                    (5000, '5000'),
-                  ],
-                );
-                if (value == null) return;
-                await _update(_config.copyWith(minPlayForRcmd: value));
-                refresh();
-              },
+              values: const [
+                (0, '不过滤'),
+                (50, '50'),
+                (100, '100'),
+                (500, '500'),
+                (1000, '1000'),
+                (5000, '5000'),
+              ],
+              value: _config.minPlayForRcmd,
+              onChanged: (value) =>
+                  _update(_config.copyWith(minPlayForRcmd: value)),
             ),
-            NormalItem(
+            SelectRow<int>(
               title: '点赞率过滤',
-              subtitle: _config.minLikeRatioForRecommend == 0
-                  ? '不过滤'
-                  : '隐藏点赞率低于 ${_config.minLikeRatioForRecommend}% 的视频',
+              subtitle: '推荐流中隐藏点赞率低于所选值的视频',
               leading: AppIcon(AppIcons.like()),
-              onTap: (dialogContext, refresh) async {
-                final value = await showSelectDialog<int>(
-                  dialogContext,
-                  title: '点赞率过滤',
-                  value: _config.minLikeRatioForRecommend,
-                  values: const [
-                    (0, '不过滤'),
-                    (1, '1%'),
-                    (2, '2%'),
-                    (3, '3%'),
-                    (4, '4%'),
-                    (5, '5%'),
-                  ],
-                );
-                if (value == null) return;
-                await _update(
-                  _config.copyWith(minLikeRatioForRecommend: value),
-                );
-                refresh();
-              },
+              values: const [
+                (0, '不过滤'),
+                (1, '1%'),
+                (2, '2%'),
+                (3, '3%'),
+                (4, '4%'),
+                (5, '5%'),
+              ],
+              value: _config.minLikeRatioForRecommend,
+              onChanged: (value) =>
+                  _update(_config.copyWith(minLikeRatioForRecommend: value)),
             ),
             _SwitchRow(
               title: '已关注 UP 主豁免',

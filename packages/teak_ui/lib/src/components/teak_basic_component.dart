@@ -293,10 +293,16 @@ class _TeakBasicComponentState extends State<TeakBasicComponent>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: widget.endActions!,
-                  ),
+                  // 单项直接作为 Column 子项，保留外层下发的有界宽度（供内部
+                  // Flexible/省略号生效）；多项才包一层 Row，避免 Row 的非弹性
+                  // 子项按无界宽度测量导致行末内容溢出。
+                  if (widget.endActions!.length == 1)
+                    widget.endActions!.single
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: widget.endActions!,
+                    ),
                 ],
               ),
       );

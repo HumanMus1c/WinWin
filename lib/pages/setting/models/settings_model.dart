@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:teak_ui/teak_ui.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/pages/setting/widgets/option_row.dart';
-import 'package:winwin/pages/setting/widgets/select_dialog.dart';
+import 'package:winwin/pages/setting/widgets/select_row.dart';
 import 'package:winwin/pages/setting/widgets/set_switch_item.dart';
 import 'package:winwin/pages/setting/widgets/slider_row.dart';
 
@@ -184,14 +184,14 @@ class SplitModel extends SettingsModel {
 /// 枚举项：label 在左、控件在右（两端对齐）。
 ///
 /// 选项 ≤3 个且每个标签 ≤5 字时，行末直接横排单选组（[OptionRow]），点选即生效；
-/// 否则回落「当前值副标题 + 选项弹窗」（[showSelectDialog]），避免长选项挤爆行。
+/// 否则回落行末「当前值 + 上下箭头」的锚定玻璃下拉行（[SelectRow]），
+/// 避免长选项挤爆行。
 class OptionModel<T> extends SettingsModel {
   @override
   final String? title;
   final List<(T, String)> values;
   final T value;
   final ValueChanged<T> onChanged;
-  final ValueGetter<String>? getSubtitle;
 
   const OptionModel({
     super.subtitle,
@@ -202,7 +202,6 @@ class OptionModel<T> extends SettingsModel {
     required this.values,
     required this.value,
     required this.onChanged,
-    this.getSubtitle,
   });
 
   bool get _fitsInline =>
@@ -211,7 +210,7 @@ class OptionModel<T> extends SettingsModel {
   @override
   String get effectiveTitle => title!;
   @override
-  String? get effectiveSubtitle => subtitle ?? getSubtitle?.call();
+  String? get effectiveSubtitle => subtitle;
 
   @override
   Widget get widget => _fitsInline
@@ -223,26 +222,89 @@ class OptionModel<T> extends SettingsModel {
           value: value,
           onChanged: onChanged,
         )
-      : NormalItem(
-          title: title,
+      : SelectRow<T>(
+          title: title!,
           subtitle: subtitle,
-          getSubtitle: getSubtitle,
           leading: leading,
-          contentPadding: contentPadding,
-          titleStyle: titleStyle,
-          onTap: (context, setState) async {
-            final res = await showSelectDialog<T>(
-              context,
-              title: title!,
-              value: value,
-              values: values,
-            );
-            if (res != null) {
-              onChanged(res);
-              setState();
-            }
-          },
+          values: values,
+          value: value,
+          onChanged: onChanged,
         );
+}
+
+/// 下拉选择项：标题在左、当前值与下拉箭头在右（HyperOS 4 切换值控件），
+/// 点击整行弹出锚定玻璃下拉列表，点选即生效。
+class SelectModel<T> extends SettingsModel {
+  @override
+  final String? title;
+  final List<(T, String)> values;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  /// 行末当前值的自定义显示文本；null 时按 [values] 匹配当前值标签。
+  final String Function(T value)? valueText;
+
+  /// 是否可用；false 时整行置灰且不可点击（功能尚未实现）。
+  final bool enabled;
+
+  /// 标题行尾随部件（如「尚未实现」角标）。
+  final Widget? titleTrailing;
+
+  const SelectModel({
+    super.subtitle,
+    super.leading,
+    super.contentPadding,
+    super.titleStyle,
+    required String this.title,
+    required this.values,
+    required this.value,
+    required this.onChanged,
+    this.valueText,
+    this.enabled = true,
+    this.titleTrailing,
+  });
+
+  @override
+  String get effectiveTitle => title!;
+  @override
+  String? get effectiveSubtitle => subtitle;
+
+  @override
+  Widget get widget => SelectRow<T>(
+        title: title!,
+        subtitle: subtitle,
+        leading: leading,
+        titleTrailing: titleTrailing,
+        values: values,
+        value: value,
+        valueText: valueText,
+        enabled: enabled,
+        onChanged: onChanged,
+      );
+}
+
+/// 自定义行项：由调用方直接提供行部件（如带搜索与导入操作的应用字体选择行）。
+class CustomModel extends SettingsModel {
+  @override
+  final String? title;
+  final Widget Function() builder;
+
+  const CustomModel({
+    super.subtitle,
+    super.leading,
+    super.contentPadding,
+    super.titleStyle,
+    this.title,
+    required this.builder,
+  });
+
+  @override
+  String get effectiveTitle => title ?? '';
+  @override
+  String? get effectiveSubtitle => subtitle;
+
+  @override
+  Widget get widget => builder();
 }
 
 /// 数值项：label 在左、滑块与当前值在右（两端对齐）。
