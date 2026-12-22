@@ -35,8 +35,13 @@ class TeakBasicComponentDefaults {
   /// 摘要字号。
   static const double summaryFontSize = 13;
 
-  /// 悬停遮罩透明度（对齐 Miuix `MiuixPressable` 的 hover 口径）。
-  static const double hoverAlpha = 0.06;
+  /// 悬停遮罩透明度。
+  ///
+  /// 刻意比 Miuix `MiuixPressable` 的 0.06 更淡：HyperOS 浅色选中面
+  /// `secondaryContainer`（#F0F0F0）铺在白卡 `surfaceContainer`（#FFFFFF）上
+  /// 等效约 `onSurface` 6%，hover 若仍取 0.06 会与选中态几乎同色、无法区分；
+  /// 0.04 在浅 / 深色下都明显淡于选中态。
+  static const double hoverAlpha = 0.04;
 
   /// 键盘焦点高亮透明度（对齐 Miuix `MiuixPressable` 的 focus 口径）。
   static const double focusAlpha = 0.08;
@@ -80,7 +85,7 @@ enum TeakBasicComponentRole {
 /// 60% 分给结束项，余量交给中心项；这正是源组件防止溢出破坏 2:5:3 布局的
 /// 测量方式，而不是普通 `Row + Expanded`。
 ///
-/// 桌面交互与 Miuix `MiuixPressable` 同源：hover 6% / 键盘焦点 8% / 按压 10%
+/// 桌面交互与 Miuix `MiuixPressable` 同源：hover 4% / 键盘焦点 8% / 按压 10%
 /// 弹簧遮罩（可叠加），Enter/Space 激活；仅 `enabled && onClick != null` 生效。
 class TeakBasicComponent extends StatefulWidget {
   const TeakBasicComponent({

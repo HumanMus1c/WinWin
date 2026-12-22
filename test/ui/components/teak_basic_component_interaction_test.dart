@@ -18,7 +18,7 @@ double? _overlayAlpha(WidgetTester tester) {
 
 void main() {
   group('TeakBasicComponent：桌面 hover / 按压反馈', () {
-    testWidgets('hover 6% 提亮、按压叠加到 10%、离开后完全退场', (tester) async {
+    testWidgets('hover 4% 提亮、按压叠加到 10%、离开后完全退场', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         appTestHost(
@@ -43,7 +43,7 @@ void main() {
       addTearDown(gesture.removePointer);
       await tester.pump();
 
-      // hover：6% 遮罩（MiuixPressable hoverAlpha）。
+      // hover：4% 遮罩（比选中面更淡，避免与选中态混在一起）。
       final center = tester.getCenter(find.byType(TeakBasicComponent));
       await gesture.moveTo(center);
       await tester.pumpAndSettle();
@@ -52,7 +52,7 @@ void main() {
         closeTo(TeakBasicComponentDefaults.hoverAlpha, 0.005),
       );
 
-      // 按下：超过 tap 判决期限后 hover + press 叠加（0.16）。
+      // 按下：超过 tap 判决期限后 hover + press 叠加（0.14）。
       await gesture.down(center);
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pump(const Duration(milliseconds: 200));
@@ -189,6 +189,30 @@ void main() {
       setHostState(() => interactive = false);
       await tester.pumpAndSettle();
       expect(_overlayAlpha(tester), isNull);
+    });
+
+    test('hover 遮罩必须淡于选中面（浅色 / 深色）', () {
+      // 选中面 = secondaryContainer 铺在卡片面 surfaceContainer 上；
+      // hover = onSurface(hoverAlpha) 叠在卡片面上，亮差须明显小于选中面。
+      for (final scheme in [TeakColorScheme.light, TeakColorScheme.dark]) {
+        final card = scheme.surfaceContainer;
+        final selected = scheme.secondaryContainer;
+        final hover = Color.alphaBlend(
+          scheme.onSurface.withValues(
+            alpha: TeakBasicComponentDefaults.hoverAlpha,
+          ),
+          card,
+        );
+        double deltaFromCard(Color c) =>
+            (c.computeLuminance() - card.computeLuminance()).abs();
+        expect(
+          deltaFromCard(hover),
+          lessThan(deltaFromCard(selected) * 0.75),
+          reason: 'hover 与选中面亮差过近，视觉上无法区分'
+              '（hover=${deltaFromCard(hover)}, '
+              'selected=${deltaFromCard(selected)}）',
+        );
+      }
     });
   });
 }
