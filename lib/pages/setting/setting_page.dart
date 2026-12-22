@@ -125,33 +125,21 @@ class _SettingPageState extends State<SettingPage> {
 
   Widget _buildCategoryItem(TeakTokens tokens, _SettingEntry item) {
     final isSelected = item.type == _type;
-    // HyperOS 4：选中项用中性高亮（secondaryContainer）整行胶囊承载，
-    // 图标转主色；不再用行尾一个小圆点示意。
-    // 外圈 ClipPath 让 hover / 按压遮罩同样落在胶囊圆角内。
-    final shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(16),
+    // HyperOS 4：选中态用中性高亮（secondaryContainer）铺满整行，图标转主色；
+    // 不再套 Padding + 圆角内层容器——那样 hover / 选中都会缩成一个「子容器」，
+    // 与卡片内其它列表行不通栏。四角由外层 AppGroup 卡片的 ClipPath 统一裁。
+    final row = AppListItem(
+      icon: item.icon,
+      title: item.type.title,
+      subtitle: item.subtitle,
+      iconTint: isSelected
+          ? tokens.colors.primary
+          : tokens.colors.onSurfaceVariant,
+      onTap: () => setState(() => _type = item.type),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: shape),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: isSelected ? tokens.colors.secondaryContainer : null,
-            shape: shape,
-          ),
-          child: AppListItem(
-            icon: item.icon,
-            title: item.type.title,
-            subtitle: item.subtitle,
-            iconTint: isSelected
-                ? tokens.colors.primary
-                : tokens.colors.onSurfaceVariant,
-            onTap: () => setState(() => _type = item.type),
-          ),
-        ),
-      ),
-    );
+    return isSelected
+        ? ColoredBox(color: tokens.colors.secondaryContainer, child: row)
+        : row;
   }
 }
 

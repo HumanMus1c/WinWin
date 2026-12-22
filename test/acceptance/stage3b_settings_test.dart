@@ -45,6 +45,27 @@ void main() {
             '请改用 onSurfaceVariant（禁用态可加 alpha）。命中：$offenders',
       );
     });
+
+    test('一级分类选中高亮通栏（不得内嵌独立胶囊子容器）', () {
+      final source =
+          File('lib/pages/setting/setting_page.dart').readAsStringSync();
+      // 归一换行，避免 Windows 检出 CRLF 时方法尾查找失败。
+      final normalized = source.replaceAll('\r\n', '\n');
+      final start = normalized.indexOf('Widget _buildCategoryItem(');
+      expect(start, greaterThanOrEqualTo(0), reason: '未找到 _buildCategoryItem');
+      final end = normalized.indexOf('\n  }\n', start);
+      expect(end, greaterThan(start), reason: '未找到 _buildCategoryItem 方法结尾');
+      final body = normalized.substring(start, end);
+
+      expect(body, contains('secondaryContainer'),
+          reason: '一级分类选中底色应取 secondaryContainer');
+      expect(body, isNot(contains('Padding(')),
+          reason: '选中 / hover 高亮不得再套 Padding 内缩，应铺满整行');
+      expect(body, isNot(contains('ClipPath(')),
+          reason: '遮罩不得裁进独立内层胶囊，应随整行通栏并由卡片统一裁角');
+      expect(body, isNot(contains('ShapeDecoration(')),
+          reason: '选中底色不得画成与卡片分离的内嵌圆角子容器');
+    });
   });
 
   group('阶段3B·渲染不变量', () {
