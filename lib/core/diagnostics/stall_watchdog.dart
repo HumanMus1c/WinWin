@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi' hide Size;
 import 'dart:io';
 import 'dart:isolate';
 
@@ -7,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:winwin/core/log/app_logger.dart';
+import 'package:winwin/core/window/hard_exit.dart';
 
 /// 渲染/UI 停摆看门狗：**分级恢复**（进程内轻量恢复优先，兜底才整进程重启）。
 ///
@@ -63,7 +65,7 @@ class StallWatchdog {
   static void setRenderExpected(bool v) {
     if (_renderExpected == v) return;
     _renderExpected = v;
-    _lastFrameMs = DateTime.now().millisecondsSinceEpoch;
+    _lastFrameMs = _nowMs();
     _lastCheckMs = 0;
     _episodeStartMs = 0;
     _softAttempted = false;
@@ -75,7 +77,7 @@ class StallWatchdog {
     if (_started) return;
     _started = true;
     _autoRecover = autoRecover;
-    _lastFrameMs = DateTime.now().millisecondsSinceEpoch;
+    _lastFrameMs = _nowMs();
 
     String logDir;
     try {
@@ -115,7 +117,7 @@ class StallWatchdog {
 
     // 冷路径心跳：定时器一旦因 isolate 阻塞而停止，后台即判定整体停摆。
     Timer.periodic(const Duration(seconds: 1), (_) {
-      _beat?.send(DateTime.now().millisecondsSinceEpoch);
+      _beat?.send(_nowMs());
     });
 
     // 暖路径：帧完成时间跟踪 + 期望出帧状态下的停摆判定。
@@ -133,11 +135,11 @@ class StallWatchdog {
   static void _onTimings(List<FrameTiming> timings) {
     if (timings.isEmpty) return;
     // FrameTiming 为批量投递（最多 ~1s 延迟）；收到即视为"刚完成过渲染"。
-    _lastFrameMs = DateTime.now().millisecondsSinceEpoch;
+    _lastFrameMs = _nowMs();
   }
 
   static void _checkWarmRender() {
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final now = _nowMs();
     final checkGap = _lastCheckMs == 0 ? 0 : now - _lastCheckMs;
     _lastCheckMs = now;
     if (!_autoRecover || !_renderExpected || _lastFrameMs == 0) return;
@@ -214,7 +216,9 @@ Future<void> _watch(Map<String, Object> cfg) async {
 
   final logFile = File('$logDir${Platform.pathSeparator}render_stall.log');
 
-  var lastBeatMs = DateTime.now().millisecondsSinceEpoch;
+  var lastBeatMs = _nowMs();
+  var lastTickMs = lastBeatMs;
+  var lastWallMs = DateTime.now().millisecondsSinceEpoch;
   var stalling = false;
   var stallStartMs = 0;
   var lastLoggedMs = 0;
@@ -225,7 +229,21 @@ Future<void> _watch(Map<String, Object> cfg) async {
   });
 
   Timer.periodic(const Duration(seconds: 2), (_) {
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final now = _nowMs();
+    final wallNow = DateTime.now().millisecondsSinceEpoch;
+    final wallDelta = wallNow - lastWallMs;
+    final awakeDelta = now - lastTickMs;
+    lastWallMs = wallNow;
+    lastTickMs = now;
+    // 墙钟一次跳过远大于工作态时长的间隔 ⇒ 期间系统睡眠 / 休眠（工作态时钟不含
+    // 睡眠时间，心跳 age 不会跟着跳变）；仅记一条取证日志，不触发停摆恢复。
+    if (isSleepResumeGap(wallDelta, awakeDelta)) {
+      _append(
+        logFile,
+        'SLEEP RESUME: wall +${(wallDelta / 1000).toStringAsFixed(0)}s, '
+        'awake +${(awakeDelta / 1000).toStringAsFixed(1)}s -> 睡眠不计入停摆',
+      );
+    }
     final ageMs = now - lastBeatMs;
     final ageSec = ageMs / 1000.0;
     final wasStalling = stalling;
@@ -263,7 +281,14 @@ Future<void> _watch(Map<String, Object> cfg) async {
   });
 }
 
-/// 整进程恢复：延时 ~3s 后重启自身，随即强制退出本进程（释放单实例互斥锁后再由新进程接管）。
+/// 整进程恢复：延时 ~3s 后重启自身，随即硬终止本进程。
+///
+/// 必须硬终止（`TerminateProcess`）而非 `exit(0)`：
+/// - `exit(0)` 会触发运行时 / DLL 析构 → 引擎与 fvp 的 D3D 资源销毁，本机 AMD
+///   驱动在该路径抛 `0xc0000409`（`amdxx64.dll`），WER 写 dump 滞留约 12s；
+/// - 滞留期间旧进程仍持有单实例互斥锁 `Local\winwin-single-instance-v1`，
+///   3s 后拉起的新实例被单实例分支挡掉自退 → 旧进程随后结束，最终零实例存活。
+/// 硬终止立即结束进程并回收互斥锁，3s 后新实例可正常接管。
 void _relaunchAndExit() {
   try {
     final exe = Platform.resolvedExecutable;
@@ -275,7 +300,7 @@ void _relaunchAndExit() {
       mode: ProcessStartMode.detached,
     );
   } catch (_) {}
-  exit(0);
+  hardTerminateProcess();
 }
 
 void _append(File f, String line) {
@@ -309,5 +334,66 @@ class _MetricsObserver extends WidgetsBindingObserver {
       _dpr = dpr;
       _size = size;
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 工作态单调时钟（毫秒）
+// ---------------------------------------------------------------------------
+
+typedef _QueryUnbiasedInterruptTimeNative = Int32 Function(Pointer<Uint64>);
+typedef _QueryUnbiasedInterruptTimeDart = int Function(Pointer<Uint64>);
+typedef _GetProcessHeapNative = Pointer<Void> Function();
+typedef _GetProcessHeapDart = Pointer<Void> Function();
+typedef _HeapAllocNative = Pointer<Void> Function(Pointer<Void>, Uint32, IntPtr);
+typedef _HeapAllocDart = Pointer<Void> Function(Pointer<Void>, int, int);
+
+/// 两次看门狗轮询之间，墙钟增量比工作态（不含睡眠）单调钟增量多出 ≥5s
+/// ⇒ 期间发生过系统睡眠 / 休眠（正常 2s 轮询的调度抖动远小于此阈值）。
+bool isSleepResumeGap(int wallDeltaMs, int awakeDeltaMs) =>
+    wallDeltaMs - awakeDeltaMs >= 5000;
+
+final Stopwatch _fallbackStopwatch = Stopwatch()..start();
+int Function()? _monotonicClock;
+bool _monotonicClockResolved = false;
+
+/// 工作态单调时钟毫秒数：**不含系统睡眠 / 休眠时间**。
+///
+/// 2026-12-22 实机取证：冷路径心跳原用 `DateTime.now()` 墙钟算间隔，Windows S3
+/// 睡眠 7 分钟唤醒后墙钟瞬间 +420497ms，被误判「UI isolate 停摆 421s」→
+/// 看门狗误触发整进程重启。Windows 改用 `QueryUnbiasedInterruptTime`
+/// （微软文档：不计入睡眠/休眠时间，且不受系统校时影响）；其它平台或取数失败
+/// 时回退 `Stopwatch`（同为单调时钟）。
+int _nowMs() {
+  if (!_monotonicClockResolved) {
+    _monotonicClockResolved = true;
+    _monotonicClock = _initMonotonicClock();
+  }
+  final clock = _monotonicClock;
+  return clock != null ? clock() : _fallbackStopwatch.elapsedMilliseconds;
+}
+
+int Function()? _initMonotonicClock() {
+  if (!Platform.isWindows) return null;
+  try {
+    final kernel32 = DynamicLibrary.open('kernel32.dll');
+    final query = kernel32.lookupFunction<
+        _QueryUnbiasedInterruptTimeNative,
+        _QueryUnbiasedInterruptTimeDart>('QueryUnbiasedInterruptTime');
+    final getProcessHeap = kernel32.lookupFunction<
+        _GetProcessHeapNative, _GetProcessHeapDart>('GetProcessHeap');
+    final heapAlloc =
+        kernel32.lookupFunction<_HeapAllocNative, _HeapAllocDart>('HeapAlloc');
+    final heap = getProcessHeap();
+    if (heap == nullptr) return null;
+    final buffer = heapAlloc(heap, 0, 8);
+    if (buffer == nullptr) return null;
+    final out = buffer.cast<Uint64>();
+    return () {
+      if (query(out) == 0) return _fallbackStopwatch.elapsedMilliseconds;
+      return out.value ~/ 10000; // 100ns → ms
+    };
+  } catch (_) {
+    return null;
   }
 }

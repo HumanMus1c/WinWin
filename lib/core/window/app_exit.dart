@@ -1,7 +1,5 @@
-import 'dart:ffi';
-import 'dart:io' as io;
-
 import 'package:winwin/core/storage/storage.dart';
+import 'package:winwin/core/window/hard_exit.dart';
 import 'package:winwin/core/window/native_tray.dart';
 
 /// 应用「真正退出」的统一入口。
@@ -32,24 +30,6 @@ abstract final class AppExit {
     // 移除原生托盘图标，避免硬终止后残留「幽灵图标」。
     await NativeTray.instance.setVisible(false);
 
-    if (io.Platform.isWindows) {
-      _terminateProcess();
-    } else {
-      io.exit(0);
-    }
-  }
-
-  /// Windows 硬终止当前进程（不走引擎优雅析构）。
-  static void _terminateProcess() {
-    final kernel32 = DynamicLibrary.open('kernel32.dll');
-    final getCurrentProcess =
-        kernel32.lookupFunction<IntPtr Function(), int Function()>(
-      'GetCurrentProcess',
-    );
-    final terminateProcess = kernel32
-        .lookupFunction<Int32 Function(IntPtr, Uint32), int Function(int, int)>(
-      'TerminateProcess',
-    );
-    terminateProcess(getCurrentProcess(), 0);
+    hardTerminateProcess();
   }
 }
