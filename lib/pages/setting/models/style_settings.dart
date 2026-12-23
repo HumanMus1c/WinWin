@@ -64,6 +64,7 @@ List<SettingsModel> get styleSettings => [
         min: 0.8,
         max: 1.4,
         divisions: 12,
+        keyPoints: const [1.0],
         suffix: 'x',
         decimals: 2,
         onChanged: (v) async {
@@ -87,6 +88,7 @@ List<SettingsModel> get styleSettings => [
         min: 0.5,
         max: 2.0,
         divisions: 30,
+        keyPoints: const [1.0],
         suffix: 'x',
         decimals: 2,
         onChanged: (v) async {

@@ -123,6 +123,73 @@ void main() {
       );
       expect(find.text('4 MB'), findsOneWidget);
     });
+
+    testWidgets('SliderRow：不绘制步进点，仅透传语义关键点', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SliderRow(
+            title: '界面缩放',
+            value: 1.0,
+            min: 0.5,
+            max: 2.0,
+            divisions: 30,
+            keyPoints: const [1.0],
+            suffix: 'x',
+            decimals: 2,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+
+      final anchored = tester.widget<TeakSlider>(find.byType(TeakSlider));
+      expect(anchored.keyPoints, const [1.0]);
+      expect(
+        TeakSliderDefaults.keyPointFractions(
+          keyPoints: anchored.keyPoints,
+          min: anchored.min,
+          max: anchored.max,
+        ),
+        [closeTo(1 / 3, 1e-9)],
+      );
+
+      // 高密度步进但未传关键点（如缓冲大小）：不产生任何绘制点。
+      await tester.pumpWidget(
+        _wrap(
+          SliderRow(
+            title: '缓冲大小',
+            value: 4,
+            min: 1,
+            max: 64,
+            divisions: 63,
+            suffix: ' MB',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      final plain = tester.widget<TeakSlider>(find.byType(TeakSlider));
+      expect(plain.keyPoints, isNull);
+      expect(
+        TeakSliderDefaults.keyPointFractions(
+          keyPoints: plain.keyPoints,
+          min: plain.min,
+          max: plain.max,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('SliderModel：keyPoints 透传到 SliderRow', () {
+      final row = SliderModel(
+        title: '界面缩放',
+        value: 1.0,
+        min: 0.5,
+        max: 2.0,
+        divisions: 30,
+        keyPoints: const [1.0],
+        onChanged: (_) {},
+      ).widget as SliderRow;
+      expect(row.keyPoints, const [1.0]);
+    });
   });
 
   group('OptionModel：内联单选与下拉回落', () {

@@ -18,6 +18,7 @@ class SliderRow extends StatefulWidget {
     required this.min,
     required this.max,
     this.divisions = 0,
+    this.keyPoints,
     this.suffix = '',
     this.decimals,
     required this.onChanged,
@@ -34,6 +35,9 @@ class SliderRow extends StatefulWidget {
 
   /// 量化档数（与 `Slider.divisions` 同义）；0 或 1 表示连续。
   final int divisions;
+
+  /// 语义关键点（值域坐标，如默认值 1.0），透传给 [TeakSlider]；为空不绘制点。
+  final List<double>? keyPoints;
   final String suffix;
 
   /// 固定小数位；null 时按原样整数不带小数位。
@@ -95,6 +99,7 @@ class _SliderRowState extends State<SliderRow> {
                 min: widget.min,
                 max: widget.max,
                 steps: widget.divisions > 1 ? widget.divisions - 1 : 0,
+                keyPoints: widget.keyPoints,
                 enabled: widget.enabled,
                 onValueChanged: (v) => setState(() => _value = v),
                 onValueChangeFinished: () => widget.onChanged(_value),

@@ -62,6 +62,22 @@ class TeakSliderDefaults {
   /// 拖拽时的轨道压暗 alpha。
   static const double dragOverlayAlpha = 0.044;
 
+  /// 把值域关键点换算为归一化轨道分数（越界夹到 [0, 1]）。
+  ///
+  /// [keyPoints] 为空时返回空列表，即不绘制任何关键点。
+  static List<double> keyPointFractions({
+    required List<double>? keyPoints,
+    required double min,
+    required double max,
+  }) {
+    if (keyPoints == null || keyPoints.isEmpty) return const [];
+    final span = max - min;
+    return [
+      for (final point in keyPoints)
+        ((point - min) / span).clamp(0.0, 1.0).toDouble(),
+    ];
+  }
+
   static TeakSliderColors sliderColors(BuildContext context) {
     final tokens = TeakTheme.of(context);
     final colors = tokens.colors;
@@ -85,7 +101,8 @@ class TeakSliderDefaults {
 ///
 /// 28dp 胶囊轨道：前景线用同高描边从起点铺到 thumb（圆头），thumb 圆形
 /// 半径取轨道半径 × 0.72；按压 / 悬停 / 拖拽时 thumb 走弹簧放大到 1.127，
-/// 拖拽期间轨道压暗 4.4%。[steps] > 0 时按步进量化并绘制关键点。
+/// 拖拽期间轨道压暗 4.4%。[steps] > 0 时只做量化吸附、不绘制步进点；
+/// 语义关键点（如默认值 1.0）通过 [keyPoints] 显式传入才画。
 class TeakSlider extends StatefulWidget {
   const TeakSlider({
     super.key,
@@ -95,6 +112,7 @@ class TeakSlider extends StatefulWidget {
     this.min = 0.0,
     this.max = 1.0,
     this.steps = 0,
+    this.keyPoints,
     this.onValueChangeFinished,
     this.height = TeakSliderDefaults.minHeight,
     this.colors,
@@ -107,6 +125,12 @@ class TeakSlider extends StatefulWidget {
   final double min;
   final double max;
   final int steps;
+
+  /// 语义关键点（值域坐标，例如默认值 1.0）。
+  ///
+  /// 仅作视觉锚点绘制；[steps] 只负责拖拽量化，不再把每个步进点画成圆点
+  ///（高密度步进时点径会超过间距而连成一串）。
+  final List<double>? keyPoints;
   final VoidCallback? onValueChangeFinished;
   final double height;
   final TeakSliderColors? colors;
@@ -188,7 +212,11 @@ class _TeakSliderState extends State<TeakSlider>
     );
   }
 
-  List<double> get _stepFractions => _stepsToTickFractions(widget.steps);
+  List<double> get _keyPointFractions => TeakSliderDefaults.keyPointFractions(
+        keyPoints: widget.keyPoints,
+        min: widget.min,
+        max: widget.max,
+      );
 
   double _fractionToValue(double fraction) {
     final f = fraction.clamp(0.0, 1.0);
@@ -331,7 +359,7 @@ class _TeakSliderState extends State<TeakSlider>
                     value: _animatedValue.value,
                     min: widget.min,
                     max: widget.max,
-                    stepFractions: _stepFractions,
+                    keyPointFractions: _keyPointFractions,
                     thumbScale: _thumbScale.value,
                     dragOverlayAlpha: _dragOverlay.value,
                   ),
@@ -355,7 +383,7 @@ class _TeakSliderTrackPainter extends CustomPainter {
     required this.value,
     required this.min,
     required this.max,
-    required this.stepFractions,
+    required this.keyPointFractions,
     required this.thumbScale,
     required this.dragOverlayAlpha,
   });
@@ -368,7 +396,7 @@ class _TeakSliderTrackPainter extends CustomPainter {
   final double value;
   final double min;
   final double max;
-  final List<double> stepFractions;
+  final List<double> keyPointFractions;
   final double thumbScale;
   final double dragOverlayAlpha;
 
@@ -409,11 +437,11 @@ class _TeakSliderTrackPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(Offset(0, centerY), Offset(centerX, centerY), fgPaint);
 
-    // 关键点（含两端端点）。
-    if (stepFractions.isNotEmpty) {
+    // 语义关键点（显式传入才绘制；steps 本身不再生成刻度点）。
+    if (keyPointFractions.isNotEmpty) {
       final kpRadius = size.height / 7.5;
-      for (final stepFraction in stepFractions) {
-        final x = thumbRadius + stepFraction * availableWidth;
+      for (final fraction in keyPointFractions) {
+        final x = thumbRadius + fraction * availableWidth;
         final kpColor =
             x <= centerX ? keyPointForegroundColor : keyPointColor;
         canvas.drawCircle(
@@ -444,11 +472,5 @@ class _TeakSliderTrackPainter extends CustomPainter {
       max != oldDelegate.max ||
       thumbScale != oldDelegate.thumbScale ||
       dragOverlayAlpha != oldDelegate.dragOverlayAlpha ||
-      !identical(stepFractions, oldDelegate.stepFractions);
-}
-
-/// 将 steps 转换为归一化的关键点分数列表（含 0 和 1 端点）。
-List<double> _stepsToTickFractions(int steps) {
-  if (steps == 0) return const [];
-  return List<double>.generate(steps + 2, (i) => i / (steps + 1));
+      !identical(keyPointFractions, oldDelegate.keyPointFractions);
 }

@@ -317,6 +317,9 @@ class SliderModel extends SettingsModel {
   final double min;
   final double max;
   final int divisions;
+
+  /// 语义关键点（值域坐标，如默认值 1.0）：仅绘制这些锚点，步进点不绘制。
+  final List<double>? keyPoints;
   final String suffix;
   final int? decimals;
   final ValueChanged<double> onChanged;
@@ -331,6 +334,7 @@ class SliderModel extends SettingsModel {
     required this.min,
     required this.max,
     this.divisions = 0,
+    this.keyPoints,
     this.suffix = '',
     this.decimals,
     required this.onChanged,
@@ -350,6 +354,7 @@ class SliderModel extends SettingsModel {
         min: min,
         max: max,
         divisions: divisions,
+        keyPoints: keyPoints,
         suffix: suffix,
         decimals: decimals,
         onChanged: onChanged,
