@@ -1,7 +1,10 @@
 import 'package:teak_ui/teak_ui.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:winwin/common/widgets/demo_editable.dart';
 import 'package:winwin/common/widgets/level_icon.dart';
+import 'package:winwin/core/demo/demo_overrides.dart';
+import 'package:winwin/core/storage/storage_pref.dart';
 import 'package:winwin/utils/num_utils.dart';
 import 'package:winwin/theme/app_data_colors.dart';
 import 'package:winwin/theme/app_typography.dart';
@@ -79,6 +82,8 @@ class LevelExpBar extends StatelessWidget {
     this.nextExp,
     this.currentMin,
     this.isSenior = false,
+    this.currentExpOverrideKey,
+    this.nextExpOverrideKey,
   });
 
   final int level;
@@ -87,6 +92,10 @@ class LevelExpBar extends StatelessWidget {
   final int? currentMin;
   final bool isSenior;
 
+  /// 演示模式经验值覆盖键（传入后 EXP 数值可点击编辑，进度条随覆盖值联动）。
+  final String? currentExpOverrideKey;
+  final String? nextExpOverrideKey;
+
   @override
   Widget build(BuildContext context) {
     final tokens = TeakTheme.of(context);
@@ -94,13 +103,85 @@ class LevelExpBar extends StatelessWidget {
     const shapes = AppShapes.miuix;
     final levelColor = LevelColors.forLevel(level, isSenior: isSenior);
 
-    final isMax = level >= 6 || (nextExp == null && (currentExp ?? 0) > 0);
+    final demo = Pref.demoMode;
+    final curOverride = demo && currentExpOverrideKey != null
+        ? DemoOverrides.number(currentExpOverrideKey!)?.toInt()
+        : null;
+    final nextOverride = demo && nextExpOverrideKey != null
+        ? DemoOverrides.number(nextExpOverrideKey!)?.toInt()
+        : null;
+    final displayCurrent = curOverride ?? currentExp;
+    final displayNext = nextOverride ?? nextExp;
+
+    final isMax =
+        level >= 6 || (displayNext == null && (displayCurrent ?? 0) > 0);
     double progress = 1.0;
-    if (!isMax && currentExp != null && nextExp != null && nextExp! > 0) {
+    if (!isMax &&
+        displayCurrent != null &&
+        displayNext != null &&
+        displayNext > 0) {
       final min = currentMin ?? 0;
-      final range = (nextExp! - min).clamp(1, 99999999);
-      final currentInRange = (currentExp! - min).clamp(0, range);
+      final range = (displayNext - min).clamp(1, 99999999);
+      final currentInRange = (displayCurrent - min).clamp(0, range);
       progress = (currentInRange / range).clamp(0.0, 1.0);
+    }
+
+    final expTextStyle = TextStyle(
+      fontSize: AppFontSizes.labelMedium,
+      color: cs.onSurfaceVariant,
+      fontWeight: FontWeight.w500,
+    );
+
+    // 演示模式：EXP 数值片段接入即时编辑（非演示模式保持原样纯文本）。
+    final editable =
+        demo && (currentExpOverrideKey != null || nextExpOverrideKey != null);
+    Widget expText;
+    if (editable) {
+      final cur = DemoEditableNumber(
+        overrideKey: currentExpOverrideKey ?? 'profile.exp',
+        value: displayCurrent,
+        title: '经验值（当前）',
+        builder: (context, v) => Text(
+          isMax
+              ? NumUtils.formatNum(v?.toInt())
+              : '${v?.toInt() ?? 0}',
+          style: expTextStyle,
+        ),
+      );
+      if (isMax) {
+        expText = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('已达到最高等级 (EXP ', style: expTextStyle),
+            cur,
+            Text(')', style: expTextStyle),
+          ],
+        );
+      } else {
+        final next = DemoEditableNumber(
+          overrideKey: nextExpOverrideKey ?? 'profile.expNext',
+          value: displayNext,
+          title: '经验值（升级上限）',
+          builder: (context, v) => Text('${v?.toInt() ?? 0}',
+              style: expTextStyle),
+        );
+        expText = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('EXP ', style: expTextStyle),
+            cur,
+            Text(' / ', style: expTextStyle),
+            next,
+          ],
+        );
+      }
+    } else {
+      expText = Text(
+        isMax
+            ? '已达到最高等级 (EXP ${NumUtils.formatNum(displayCurrent)})'
+            : 'EXP ${displayCurrent ?? 0} / ${displayNext ?? 0}',
+        style: expTextStyle,
+      );
     }
 
     // 阶段5d-L1：M3 分支已移除（3dp 全圆角、无描边）。
@@ -121,16 +202,7 @@ class LevelExpBar extends StatelessWidget {
             children: [
               LevelBadge(level: level, isSenior: isSenior, height: 14, fontSize: AppFontSizes.caption),
               const SizedBox(width: 6),
-              Text(
-                isMax
-                    ? '已达到最高等级 (EXP ${NumUtils.formatNum(currentExp)})'
-                    : 'EXP ${currentExp ?? 0} / ${nextExp ?? 0}',
-                style: TextStyle(
-                  fontSize: AppFontSizes.labelMedium,
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              expText,
             ],
           ),
           // 上限后（isMax）亦展示进度条（progress 初始即 1.0 满格）——

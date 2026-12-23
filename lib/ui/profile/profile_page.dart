@@ -1,30 +1,24 @@
-import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
+import 'package:winwin/common/widgets/user_info_card.dart';
+import 'package:winwin/http/loading_state.dart';
+import 'package:winwin/http/member.dart';
 import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/account/account_service.dart';
-import 'package:winwin/core/account/login_guard.dart';
 import 'package:winwin/core/account/login_utils.dart';
-import 'package:winwin/core/app_messenger.dart';
-import 'package:winwin/core/demo/demo_overrides.dart';
 import 'package:winwin/core/log/app_logger.dart';
 import 'package:winwin/models/user/user_info.dart';
-import 'package:winwin/pages/dynamics/view.dart';
 import 'package:winwin/pages/login/login_page.dart';
 import 'package:winwin/pages/member/member_space_page.dart';
-import 'package:winwin/pages/relation/member_relation_page.dart';
 import 'package:winwin/pages/setting/setting_page.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
-import 'package:winwin/common/widgets/demo_editable.dart';
-import 'package:winwin/common/widgets/level_badge.dart';
 import 'package:winwin/ui/components/app_components.dart';
 import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 import 'package:winwin/ui/profile/widgets/profile_sections.dart';
-import 'package:winwin/utils/image_utils.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 import 'package:winwin/core/shell/app_dialogs.dart';
@@ -34,16 +28,16 @@ import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/app_shapes.dart';
 
-/// 个人页 — 布局参照 PiliPlus `MinePage`，控件美术单轨 Miuix（阶段5d-L4-2）。
+/// 个人页 — 顶部复用用户空间的用户信息卡片（头像/昵称/会员/等级/经验条/
+/// 关注·粉丝·硬币·获赞统计），下方为离线缓存/收藏/历史/稍后再看与设置组。
 ///
-/// 结构（PiliPlus 布局升级版）：
+/// 结构：
 /// ```
 /// ┌────────────────────────────────────────────┐
-/// │ ┌──┐  Username [LV]                        │
-/// │ │av│  硬币 X    经验 Y/Z  [====bar====]   │ 用户信息行
-/// │ └──┘                                        │
-/// ├────────────────────────────────────────────┤
-/// │   动态        关注        粉丝             │ 3 统计方格
+/// │ ┌──┐  昵称 [大会员][LV] [粉丝牌]            │
+/// │ │av│  [LV  EXP ====bar====]               │ 用户信息卡片
+/// │ └──┘  UID: xxx                            │
+/// │       关注   粉丝   硬币   获赞            │ 统计行（硬币在粉丝右侧）
 /// ├────────────────────────────────────────────┤
 /// │ 离线缓存 [>]                           [🔄]│
 /// │ [===== 横向直接展示内容卡片列表 =====]     │
@@ -62,9 +56,6 @@ import 'package:winwin/theme/app_shapes.dart';
 /// │ 设置                                    >  │
 /// └────────────────────────────────────────────┘
 /// ```
-///
-/// 所有控件（[AppProgressBar] / [AppGroup] / [AppListItem]）
-/// 均读取 [InheritedUiStyle.of] 后用 [resolvePrimitiveRenderer] 分发三风格。
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key, this.onNavigate});
 
@@ -87,10 +78,15 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 我的页主滚动控制器：接入滚轮补间（默认控制器仍是逐刻度硬跳）。
   final ScrollController _scrollController = AppScrollController();
 
+  /// 自己的详细卡片数据（获赞 / 经验进度，供用户信息卡片使用）。
+  MemberCardInfoData? _cardInfo;
+  int? _cardInfoMid;
+
   @override
   void initState() {
     super.initState();
     AccountService().addListener(_onAccountChanged);
+    _loadCardInfo();
   }
 
   @override
@@ -101,7 +97,29 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _onAccountChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    final mid = AccountService().userInfo?.mid;
+    if (mid != _cardInfoMid) {
+      _cardInfo = null;
+      _cardInfoMid = null;
+      _loadCardInfo();
+    }
+  }
+
+  /// 拉取自己的详细卡片数据（`/x/web-interface/card`，获赞 / 经验进度）。
+  ///
+  /// 失败静默降级：卡片其余字段由登录用户信息映射兜底，不阻断页面展示。
+  Future<void> _loadCardInfo({bool force = false}) async {
+    final mid = AccountService().userInfo?.mid;
+    if (mid == null || mid <= 0) return;
+    if (!force && mid == _cardInfoMid && _cardInfo != null) return;
+    _cardInfoMid = mid;
+    final res = await MemberHttp.memberCardInfo(mid: mid);
+    if (!mounted || _cardInfoMid != mid) return;
+    if (res case Success(:final response)) {
+      setState(() => _cardInfo = response);
+    }
   }
 
   Future<void> _onRefresh() async {
@@ -112,6 +130,7 @@ class _ProfilePageState extends State<ProfilePage> {
       _historyKey.currentState?.reload() ?? Future.value(),
       _toviewKey.currentState?.reload() ?? Future.value(),
     ]);
+    await _loadCardInfo(force: true);
   }
 
   @override
@@ -133,15 +152,7 @@ class _ProfilePageState extends State<ProfilePage> {
             padding: const EdgeInsets.only(top: 16, bottom: 100),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              _UserInfoSection(info: info, isLogin: isLogin),
-              const SizedBox(height: 10),
-              _StatsRow(
-                info: info,
-                isLogin: isLogin,
-                onGuarded: _guarded,
-                onNavigate: widget.onNavigate,
-              ),
-              const SizedBox(height: 12),
+              _buildProfileHeader(context, info, isLogin),
               ProfileDownloadSection(key: _downloadKey),
               const SizedBox(height: 12),
               ProfileFavSection(key: _favKey),
@@ -164,25 +175,89 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// 登录守卫：未登录→登录页；已登录→执行回调。
-  ///
-  /// 探针走 [AppLogger]（`[W]` 级）：原 `ApiBlackbox` 仅在 kDebugMode 初始化，
-  /// Release 复测日志中完全不可见（见复盘「覆盖探针」一节）。
-  Future<void> _guarded(
+  /// 顶部用户信息区：复用用户空间的用户信息卡片，统计行在粉丝右侧追加硬币。
+  Widget _buildProfileHeader(
     BuildContext context,
-    void Function(BuildContext) onLoggedIn,
-  ) async {
-    AppLogger.w(
-      'Coverage',
-      'profile guard tapped isLogin=${AccountService().isLogin}',
-    );
-    if (!await LoginGuard.requireLogin(context)) {
-      AppLogger.w('Coverage', 'profile guard blocked (still logged out)');
-      return;
+    UserInfoModel? info,
+    bool isLogin,
+  ) {
+    if (!isLogin) {
+      return _LoginPromptCard(onTap: () => showLoginPage(context));
     }
-    if (!context.mounted) return;
-    AppLogger.w('Coverage', 'profile guard passed → running callback');
-    onLoggedIn(context);
+    final mid = info?.mid ?? 0;
+    return MouseRegion(
+      cursor: mid > 0 ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: mid > 0
+            ? () => Navigator.push(
+                  context,
+                  AppRoute(builder: (_) => MemberSpacePage(mid: mid)),
+                )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: UserInfoCard(
+            mid: mid,
+            card: _memberCardFrom(info),
+            cardInfo: _cardInfoFor(info),
+            silence: info?.silence,
+            isOwner: true,
+            extraStatsAfterFans: [
+              UserInfoStat(
+                overrideKey: 'profile.coins',
+                title: '硬币数',
+                label: '硬币',
+                count: info?.money?.toInt() ?? info?.coins,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 登录用户信息 → 用户空间卡片模型（头像/昵称/等级/会员/关注/粉丝/获赞）。
+  MemberCard? _memberCardFrom(UserInfoModel? info) {
+    if (info == null) return null;
+    final li = info.levelInfo;
+    final level = info.level ?? li?.currentLevel;
+    final likeNum = _cardInfo?.likeNum;
+    return MemberCard(
+      mid: info.mid,
+      name: info.name,
+      face: info.face,
+      level: level,
+      fans: info.follower,
+      following: info.following,
+      vip: MemberVip(
+        type: info.vipType,
+        status: info.vipStatus,
+        labelText: info.isVip
+            ? (info.isYearVip ? '年度大会员' : '大会员')
+            : null,
+      ),
+      levelInfo: MemberLevelInfo(
+        currentLevel: level,
+        identity: int.tryParse(li?.identity ?? ''),
+      ),
+      likes: likeNum != null ? MemberLikes(likeNum: likeNum) : null,
+    );
+  }
+
+  /// 经验进度数据：详细卡片接口优先，登录用户信息兜底。
+  MemberCardInfoData? _cardInfoFor(UserInfoModel? info) {
+    final li = info?.levelInfo;
+    final ci = _cardInfo;
+    if (li == null && ci == null) return null;
+    return MemberCardInfoData(
+      currentLevel: ci?.currentLevel ?? li?.currentLevel ?? info?.level,
+      currentMin: ci?.currentMin ?? li?.currentMin,
+      currentExp: ci?.currentExp ?? li?.currentExp,
+      nextExp: ci?.nextExp ?? li?.nextExp,
+      follower: ci?.follower ?? info?.follower,
+      likeNum: ci?.likeNum,
+    );
   }
 
   Future<void> _onLogout(BuildContext context) async {
@@ -203,399 +278,77 @@ class _ProfilePageState extends State<ProfilePage> {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 用户信息行 — 头像 + 用户名/等级 + 硬币/经验 + 进度条
+// 未登录提示卡片 — 头像 + 点击登录 / 登录后同步你的账户数据
 // ════════════════════════════════════════════════════════════════
 
-/// 演示模式：VIP 类型下拉选项。
-const List<(int, String)> _kVipOptions = [
-  (0, '无'),
-  (1, '月度大会员'),
-  (2, '年度大会员'),
-];
+class _LoginPromptCard extends StatelessWidget {
+  const _LoginPromptCard({required this.onTap});
 
-/// 演示模式：等级下拉选项。
-const List<(int, String)> _kLevelOptions = [
-  (0, 'LV0'),
-  (1, 'LV1'),
-  (2, 'LV2'),
-  (3, 'LV3'),
-  (4, 'LV4'),
-  (5, 'LV5'),
-  (6, 'LV6'),
-];
-
-class _UserInfoSection extends StatefulWidget {
-  const _UserInfoSection({required this.info, required this.isLogin});
-
-  final UserInfoModel? info;
-  final bool isLogin;
-
-  @override
-  State<_UserInfoSection> createState() => _UserInfoSectionState();
-}
-
-class _UserInfoSectionState extends State<_UserInfoSection> {
-  @override
-  void initState() {
-    super.initState();
-    // 覆盖值变更时联动重建（经验条/昵称颜色跟随编辑值）。
-    DemoOverrides.revision.addListener(_onOverrideChanged);
-  }
-
-  @override
-  void dispose() {
-    DemoOverrides.revision.removeListener(_onOverrideChanged);
-    super.dispose();
-  }
-
-  void _onOverrideChanged() {
-    if (mounted) setState(() {});
-  }
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final info = widget.info;
-    final isLogin = widget.isLogin;
     final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
     const typo = AppTypography.miuix;
-
-    final levelInfo = info?.levelInfo;
-    final hasLevel = levelInfo?.currentLevel != null;
-
-    // 演示模式覆盖值：无覆盖时回退真实值。
-    final realVip = (info?.isVip ?? false)
-        ? ((info?.isYearVip ?? false) ? 2 : 1)
-        : 0;
-    final displayVip = DemoOverrides.choice('profile.vipType') ?? realVip;
-    final displayCurExp =
-        DemoOverrides.number('profile.exp') ?? levelInfo?.currentExp;
-    final displayNextExp =
-        DemoOverrides.number('profile.expNext') ?? levelInfo?.nextExp;
-    // 进度：常规为 curExp/nextExp；LV6（nextExp 为 null/"–"）但经验有值时
-    // 渲染满格——原先返回 null 会渲染为空轨道（复测反馈：经验条不可见）。
-    final progress = (hasLevel &&
-            displayNextExp != null &&
-            displayNextExp > 0 &&
-            displayCurExp != null)
-        ? (displayCurExp / displayNextExp).clamp(0.0, 1.0)
-        : (displayCurExp != null && displayCurExp > 0 ? 1.0 : null);
-
-    final coinLabelStyle = tokens.ink.copyWith(
-      color: cs.onSurfaceVariant,
-    );
-    final coinValStyle = tokens.ink.copyWith(
-      fontWeight: typo.titleWeight,
-      color: cs.secondary,
-    );
-
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (!isLogin) {
-            showLoginPage(context);
-          } else {
-            final mid = info?.mid;
-            if (mid != null && mid > 0) {
-              Navigator.push(
-                context,
-                AppRoute(
-                  builder: (_) => MemberSpacePage(mid: mid),
-                ),
-              );
-            }
-          }
-        },
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: Row(
             children: [
-              // 头像（55px 圆形 + VIP 角标）
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 55,
-                    height: 55,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: isLogin
-                          ? null
-                          : LinearGradient(
-                              colors: [
-                                biliPink,
-                                biliPink.withValues(alpha: 0.7),
-                              ],
-                            ),
-                      border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: isLogin && (info?.face?.isNotEmpty ?? false)
-                        ? CachedNetworkImage(
-                            imageUrl: ImageUtils.thumbnailUrl(info!.face!,
-                                type: 'avatar'),
-                            memCacheWidth:
-                                ImageUtils.decodeClamp(55, context, max: 256),
-                            memCacheHeight:
-                                ImageUtils.decodeClamp(55, context, max: 256),
-                            placeholder: (_, _) => const ColoredBox(
-                              color: AppColors.grey,
-                              child: SizedBox.expand(),
-                            ),
-                            errorBuilder: (_, _, _) => Center(
-                              child: AppIcon(AppIcons.profile(),
-                                  color: AppColors.white, size: 28),
-                            ),
-                            fit: BoxFit.cover,
-                          )
-                        : AppIcon(AppIcons.profile(),
-                            color: AppColors.white, size: 28),
+              Container(
+                width: 78,
+                height: 78,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      biliPink,
+                      biliPink.withValues(alpha: 0.7),
+                    ],
                   ),
-                  if (isLogin)
-                    Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: DemoEditableChoice(
-                        overrideKey: 'profile.vipType',
-                        value: realVip,
-                        options: _kVipOptions,
-                        title: 'VIP 类型',
-                        builder: (context, vip) => (vip ?? 0) > 0
-                            ? Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 1),
-                                decoration: BoxDecoration(
-                                  color: biliPink,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                      color: cs.surface, width: 1),
-                                ),
-                                child: const Text(
-                                  'VIP',
-                                  style: TextStyle(
-                                    color: AppColors.white,
-                                    fontSize: AppFontSizes.overline,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox(width: 30, height: 16),
-                      ),
-                    ),
-                ],
+                  border: Border.all(
+                    color: AppColors.white.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: AppIcon(AppIcons.profile(),
+                    color: AppColors.white, size: 36),
               ),
               const SizedBox(width: 16),
-              // 用户名 + 硬币/经验 + 进度条
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      spacing: 6,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            isLogin ? (info?.name ?? '未命名用户') : '点击登录',
-                            style: tokens.ink.copyWith(
-                              height: 1,
-                              fontWeight: typo.titleWeight,
-                              color: displayVip == 2 ? biliPink : null,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (hasLevel)
-                          DemoEditableChoice(
-                            overrideKey: 'profile.level',
-                            value: levelInfo!.currentLevel,
-                            options: _kLevelOptions,
-                            title: '等级',
-                            builder: (context, level) => LevelBadge(
-                              level: level ?? 0,
-                              height: 12,
-                            ),
-                          ),
-                      ],
+                    Text(
+                      '点击登录',
+                      style: tokens.ink.copyWith(
+                        height: 1,
+                        fontWeight: typo.titleWeight,
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    if (isLogin)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('硬币 ', style: coinLabelStyle),
-                          DemoEditableNumber(
-                            overrideKey: 'profile.coins',
-                            value: info?.money?.toInt() ?? info?.coins,
-                            title: '硬币数',
-                            builder: (context, v) =>
-                                Text(_fmtNum(v), style: coinValStyle),
-                          ),
-                          const SizedBox(width: 16),
-                          Text('经验 ', style: coinLabelStyle),
-                          DemoEditableNumber(
-                            overrideKey: 'profile.exp',
-                            value: levelInfo?.currentExp,
-                            title: '经验值（当前）',
-                            builder: (context, v) =>
-                                Text(_fmtNum(v), style: coinValStyle),
-                          ),
-                          Text('/', style: coinLabelStyle),
-                          DemoEditableNumber(
-                            overrideKey: 'profile.expNext',
-                            value: levelInfo?.nextExp,
-                            title: '经验值（升级上限）',
-                            builder: (context, v) =>
-                                Text(_fmtNum(v), style: coinLabelStyle),
-                          ),
-                        ],
-                      )
-                    else
-                      Text(
-                        '登录后同步你的账户数据',
-                        style: tokens.ink.copyWith(
-                          color: cs.onSurface.withValues(alpha: 0.6),
-                        ),
+                    Text(
+                      '登录后同步你的账户数据',
+                      style: tokens.ink.copyWith(
+                        color: cs.onSurface.withValues(alpha: 0.6),
                       ),
-                    const SizedBox(height: 4),
-                    if (isLogin)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 225),
-                        child: AppProgressBar(value: progress),
-                      ),
+                    ),
                   ],
                 ),
               ),
-              if (isLogin) ...[
-                const SizedBox(width: 8),
-                AppIcon(AppIcons.chevronForward(),
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.5),
-                  size: 22,
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
-
-  String _fmtNum(num? n) {
-    if (n == null) return '-';
-    if (n >= 10000) return '${(n / 10000).toStringAsFixed(1)}万';
-    return n.toString();
-  }
 }
-
-
-// ════════════════════════════════════════════════════════════════
-// 3 统计方格 — 动态 / 关注 / 粉丝
-// ════════════════════════════════════════════════════════════════
-
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({
-    required this.info,
-    required this.isLogin,
-    required this.onGuarded,
-    this.onNavigate,
-  });
-
-  final UserInfoModel? info;
-  final bool isLogin;
-  final Future<void> Function(BuildContext, void Function(BuildContext)) onGuarded;
-  final ValueChanged<AppPage>? onNavigate;
-
-  @override
-  Widget build(BuildContext context) {
-    final dash = isLogin ? null : '—';
-    // Flexible 必须在 Row 的直接子级：演示外壳会包裹多层组件，
-    // 因此统一在最外层提供 Flexible，并让 AppActionTile 关闭自带外壳。
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Flexible(
-            child: DemoEditableNumber(
-              overrideKey: 'profile.dynamic',
-              value: info?.dynamicCount,
-              title: '动态数',
-              builder: (context, v) => AppActionTile(
-                flexible: false,
-                count: isLogin ? _fmt(v) : dash,
-                label: '动态',
-                // 切换到根导航「动态」tab，与导航栏入口共用同一实例。
-                onTap: () => onGuarded(
-                  context,
-                  (ctx) => onNavigate != null
-                      ? onNavigate!(AppPage.dynamic)
-                      : showDynamicsPage(ctx),
-                ),
-              ),
-            ),
-          ),
-          Flexible(
-            child: DemoEditableNumber(
-              overrideKey: 'profile.following',
-              value: info?.following,
-              title: '关注数',
-              builder: (context, v) => AppActionTile(
-                flexible: false,
-                count: isLogin ? _fmt(v) : dash,
-                label: '关注',
-                onTap: () => onGuarded(
-                  context,
-                  (ctx) => _gotoRelation(ctx, RelationType.followings),
-                ),
-              ),
-            ),
-          ),
-          Flexible(
-            child: DemoEditableNumber(
-              overrideKey: 'profile.follower',
-              value: info?.follower,
-              title: '粉丝数',
-              builder: (context, v) => AppActionTile(
-                flexible: false,
-                count: isLogin ? _fmt(v) : dash,
-                label: '粉丝',
-                onTap: () => onGuarded(
-                  context,
-                  (ctx) => _gotoRelation(ctx, RelationType.fans),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 跳转关注/粉丝列表页。需要当前账号 mid；未加载时提示重试。
-  void _gotoRelation(BuildContext ctx, RelationType type) {
-    final mid = info?.mid;
-    if (mid == null || mid <= 0) {
-      showToast(ctx, '用户信息未加载，请稍后重试');
-      return;
-    }
-    showMemberRelationPage(ctx, type: type, vmid: mid);
-  }
-
-  String _fmt(num? n) {
-    if (n == null) return '0';
-    if (n >= 10000) return '${(n / 10000).toStringAsFixed(1)}万';
-    return n.toString();
-  }
-}
-
-
 
 // ════════════════════════════════════════════════════════════════
 // 设置组 — 账号切换 / 退出登录 / 设置（AppGroup + AppListItem）
