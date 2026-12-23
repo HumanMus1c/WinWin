@@ -293,6 +293,12 @@ abstract final class AppIcons {
   /// 用户群组
   static IconData people() => CupertinoIcons.person_2;
 
+  /// 关注（用户信息卡统计项；BDC 官方 person_follow 图标）
+  static IconData follow() => CupertinoIcons.person_add;
+
+  /// 粉丝（用户信息卡统计项；BDC 官方 person_user 图标）
+  static IconData fans() => CupertinoIcons.person_2_fill;
+
   /// 邮件 / 私信
   static IconData mail() => CupertinoIcons.mail;
 

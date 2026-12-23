@@ -82,6 +82,10 @@ ENTRIES = [
     ("ellipsis", "cupertino", "wl", "sic-BDC-more_horizontal_fill"),
     ("mail", "cupertino", "msg", "sic-BDC-envelope_message_line"),
     ("slash_circle", "cupertino", "msg", "sic-BDC-person_blacklist_line"),
+    # ── 用户信息卡统计项（关注 / 粉丝；获赞与硬币已由上方
+    #    hand_thumbsup / coin_text 覆盖） ──
+    ("person_add", "cupertino", "msg", "sic-BDC-person_follow_line"),
+    ("person_2_fill", "cupertino", "msg", "sic-BDC-person_user_line"),
 ]
 
 NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"

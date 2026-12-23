@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:winwin/common/widgets/user_info_card.dart';
 import 'package:winwin/http/member.dart';
+import 'package:winwin/theme/app_icons.dart';
 
 import '../support/app_test_host.dart';
 
@@ -35,12 +36,13 @@ void main() {
               likeNum: 456,
             ),
             isOwner: true,
-            extraStatsAfterFans: const [
+            extraStatsAfterFans: [
               UserInfoStat(
                 overrideKey: 'profile.coins',
                 title: '硬币数',
                 label: '硬币',
                 count: 88,
+                icon: AppIcons.coin(),
               ),
             ],
           ),
@@ -77,6 +79,91 @@ void main() {
           File('lib/pages/member/member_space_page.dart').readAsStringSync();
       expect(space.contains('UserInfoCard('), isTrue,
           reason: '用户空间与我的页应共用同一用户信息卡片');
+    });
+
+    test('四项统计图标均命中 B 站官方 BDC 图标美术', () {
+      for (final (label, icon) in [
+        ('获赞', AppIcons.like()),
+        ('关注', AppIcons.follow()),
+        ('粉丝', AppIcons.fans()),
+        ('硬币', AppIcons.coin()),
+      ]) {
+        final vector = miuixVectorForGlyph(icon);
+        expect(vector, isNotNull, reason: '$label 图标应命中官方矢量');
+        expect(vector!.name.startsWith('bdc.'), isTrue,
+            reason: '$label 图标应来自 BDC 官方图标层：${vector.name}');
+      }
+    });
+
+    testWidgets('统计图标与数字 + 底端标签总高同等大小', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(900, 500));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        appTestHost(
+          UserInfoCard(
+            mid: 12345,
+            card: MemberCard(
+              mid: 12345,
+              name: 'WinWin',
+              level: 6,
+              fans: 120,
+              following: 30,
+              likes: MemberLikes(likeNum: 456),
+              levelInfo: MemberLevelInfo(currentLevel: 6),
+            ),
+            cardInfo: MemberCardInfoData(
+              currentLevel: 6,
+              currentExp: 28800,
+              nextExp: 28800,
+              follower: 120,
+              likeNum: 456,
+            ),
+            isOwner: true,
+            extraStatsAfterFans: [
+              UserInfoStat(
+                overrideKey: 'profile.coins',
+                title: '硬币数',
+                label: '硬币',
+                count: 88,
+                icon: AppIcons.coin(),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      for (final icon in [
+        AppIcons.follow(),
+        AppIcons.fans(),
+        AppIcons.coin(),
+        AppIcons.like(),
+      ]) {
+        expect(
+          find.byWidgetPredicate((w) => w is AppIcon && w.icon == icon),
+          findsOneWidget,
+          reason: '四项统计各有一枚官方图标',
+        );
+      }
+
+      final followingIcon = find.byWidgetPredicate(
+        (w) => w is AppIcon && w.icon == AppIcons.follow(),
+      );
+      final followingIconSize = tester.getSize(followingIcon);
+      final numberHeight = tester.getSize(find.text('30')).height;
+      final labelHeight = tester.getSize(find.text('关注')).height;
+      expect(
+        followingIconSize.height,
+        moreOrLessEquals(numberHeight + labelHeight, epsilon: 0.01),
+        reason: '图标高度应等于数字 + 底端文本总高',
+      );
+      expect(
+        followingIconSize.width,
+        moreOrLessEquals(followingIconSize.height, epsilon: 0.01),
+        reason: '图标应为正方形',
+      );
     });
   });
 }

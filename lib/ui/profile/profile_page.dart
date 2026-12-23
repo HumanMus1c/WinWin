@@ -209,6 +209,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 title: '硬币数',
                 label: '硬币',
                 count: info?.money?.toInt() ?? info?.coins,
+                icon: AppIcons.coin(),
               ),
             ],
           ),

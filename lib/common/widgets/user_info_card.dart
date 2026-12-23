@@ -292,6 +292,7 @@ class UserInfoStat {
     required this.title,
     required this.label,
     required this.count,
+    required this.icon,
     this.onTap,
   });
 
@@ -306,6 +307,9 @@ class UserInfoStat {
 
   /// 真实数值（无覆盖时展示）。
   final int? count;
+
+  /// 统计项图标（B 站官方图标美术）。
+  final IconData icon;
 
   final VoidCallback? onTap;
 }
@@ -498,6 +502,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
   /// 演示模式：本人统计项接入即时编辑（他人空间保持原样）。
   Widget _statWithDemoEdit(
     BuildContext context, {
+    required IconData icon,
     required String overrideKey,
     required String title,
     required String label,
@@ -505,7 +510,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
     VoidCallback? onTap,
   }) {
     if (!widget.isOwner) {
-      return _statItem(context, label: label, count: count, onTap: onTap);
+      return _statItem(context, icon: icon, label: label, count: count, onTap: onTap);
     }
     return DemoEditableNumber(
       overrideKey: overrideKey,
@@ -513,6 +518,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
       title: title,
       builder: (context, v) => _statItem(
         context,
+        icon: icon,
         label: label,
         count: v?.toInt(),
         onTap: onTap,
@@ -522,32 +528,45 @@ class _UserInfoCardState extends State<UserInfoCard> {
 
   Widget _statItem(
     BuildContext context, {
+    required IconData icon,
     required String label,
     int? count,
     VoidCallback? onTap,
   }) {
     final tokens = TeakTheme.of(context);
-    Widget content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final cs = tokens.colors;
+    final numberStyle = tokens.ink.copyWith(fontWeight: FontWeight.bold);
+    final labelStyle = TextStyle(
+      fontSize: AppFontSizes.bodySmall,
+      color: cs.onSurfaceVariant,
+    );
+    final numberText = count != null ? NumUtils.formatNum(count) : '0';
+    // 官方图标边长 = 数字行高 + 底部标签行高（与两行文本总高严格相等）。
+    final iconExtent = _statIconExtent(
+      context,
+      numberText: numberText,
+      numberStyle: numberStyle,
+      labelStyle: labelStyle,
+    );
+    Widget content = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (count != null)
-          Text(
-            NumUtils.formatNum(count),
-            style: tokens.ink.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          )
-        else
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 2),
-            child: SkeletonLine(width: 36, height: 16),
-          ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: AppFontSizes.bodySmall,
-            color: tokens.colors.onSurfaceVariant,
-          ),
+        AppIcon(icon, size: iconExtent, color: cs.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (count != null)
+              Text(numberText, style: numberStyle)
+            else
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 2),
+                child: SkeletonLine(width: 36, height: 16),
+              ),
+            Text(label, style: labelStyle),
+          ],
         ),
       ],
     );
@@ -565,6 +584,33 @@ class _UserInfoCardState extends State<UserInfoCard> {
       );
     }
     return content;
+  }
+
+  /// 统计项图标边长：数字行高 + 底部标签行高（与两行文本总高一致）。
+  double _statIconExtent(
+    BuildContext context, {
+    required String numberText,
+    required TextStyle numberStyle,
+    required TextStyle labelStyle,
+  }) {
+    final defaultStyle = DefaultTextStyle.of(context);
+    final base = defaultStyle.style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+        textHeightBehavior: defaultStyle.textHeightBehavior,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    return measure(numberText, numberStyle) + measure('0', labelStyle);
   }
 
   @override
@@ -883,6 +929,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
           children: [
             _statWithDemoEdit(
               context,
+              icon: AppIcons.follow(),
               overrideKey: 'profile.following',
               title: '关注数',
               label: '关注',
@@ -898,6 +945,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
             const SizedBox(width: Style.xxl),
             _statWithDemoEdit(
               context,
+              icon: AppIcons.fans(),
               overrideKey: 'profile.follower',
               title: '粉丝数',
               label: '粉丝',
@@ -914,6 +962,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
               const SizedBox(width: Style.xxl),
               _statWithDemoEdit(
                 context,
+                icon: stat.icon,
                 overrideKey: stat.overrideKey,
                 title: stat.title,
                 label: stat.label,
@@ -924,6 +973,7 @@ class _UserInfoCardState extends State<UserInfoCard> {
             const SizedBox(width: Style.xxl),
             _statWithDemoEdit(
               context,
+              icon: AppIcons.like(),
               overrideKey: 'profile.likes',
               title: '获赞数',
               label: '获赞',
