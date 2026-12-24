@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinWin · 「我的」页自适应布局设计草稿 v4</title>
+<!--
+  设计草稿 v4 说明：
+  - 在 v3 基础上补齐两件事：
+      1) 底部「设置卡」三操作（账号切换 / 设置 / 退出登录）同样自适应：
+         窄窗一行一个（纵向列表 + 横向分割线）↔ 宽窗一行三个（三列 + 纵向分割线）。
+      2) 抽出统一自适应逻辑（Adaptive Layout System），后续页面直接复用同一套
+         断点 Token + 两个布局原语，不再各写魔法数字。
+
+  ═══════════ 统一自适应逻辑（单一真源，Flutter 侧一一对应） ═══════════
+  1. 判定基准：页面「内容宽度」（.page 容器宽度），不是窗口宽度。
+     内容宽 = 窗口宽 − 80 侧栏 − 48 页边（上限 1360）。
+  2. 尺寸档位（内容宽度）：
+       XS  < 760        预留超窄形态
+       SM  760 ~ 1099   900 最小窗 → 内容 772：单列堆叠形态
+       MD  1100 ~ 1279  1280 标准窗 → 内容 1152：三列形态
+       LG  ≥ 1280       1440+ / 1920 最大化 → 内容 1312 / 1360：三列形态 + 网格多列
+  3. 两个布局原语（未来所有自适应形态变化统一走它们）：
+       AdaptiveStack（.adaptive-3）：一行 1 个 ↔ 一行 3 个，MD 起切换。
+         已用于：① 三功能卡（我的收藏 / 历史记录 / 稍后再看）
+                 ② 设置卡三操作（账号切换 / 设置 / 退出登录）
+       AdaptiveGrid（.adaptive-grid）：列数 = floor((宽 + 间距) / (最小项宽 + 间距))，
+         随内容宽度自动变列（默认最小项宽 170、间距 12）。
+         已用于：收藏 / 历史 / 稍后卡内条目网格、快捷入口四宫格。
+         当它位于 AdaptiveStack 的三列形态内时：自动降为 2 列、只露前 4 条，
+         保证三卡等高、同屏合计 12 条。
+  4. Flutter 落地映射：断点 Token → `AppAdaptiveBreakpoints`；
+     列数公式 → `AppAdaptive.columns(...)`；两个原语 → `AdaptiveStack` /
+     `AdaptiveGrid` 组件（内部 LayoutBuilder 读取约束宽度，禁止再散落魔法数字）。
+  - 视觉口径沿用 v1：白卡 16 圆角、灰底 #F3F3F3、品牌粉 #FB7299、
+    快捷入口四宫格彩色淡底、区块头「标题 + 数量胶囊 + 箭头 + 刷新」。
+  - 右上角工具条：模拟窗口宽度（900 最小 / 1280 标准 / 1920 最大化）/ 主题 / 登录态；
+    下方实时显示当前内容宽、尺寸档位与生效的布局形态。
+-->
+<style>
+  :root{
+    --canvas-ink:#E9ECF3;
+    --canvas-sub:#98A1B3;
+
+    /* ── teak_ui / miuix HyperOS 4 Token（浅色）── */
+    --window-bg:#F3F3F3;
+    --card:#FFFFFF;
+    --card-2:#F8F8F8;
+    --card-3:#ECECEC;
+    --text:#191919;
+    --text-2:#6F6F6F;
+    --text-3:rgba(111,111,111,.72);
+    --outline:#E0E0E0;
+    --outline-strong:#D9D9D9;
+    --pink:#FB7299;
+    --pink-deep:#E45C82;
+    --pink-soft:#FFD9E3;
+    --pink-tint:rgba(251,114,153,.12);
+    --pink-tint-strong:rgba(251,114,153,.20);
+    --red:#E94634;
+    --blue:#3482FF;
+    --amber:#FF9500;
+    --purple:#9B6BE0;
+    --lv6:#F04C49;
+    --hover:rgba(25,25,25,.04);
+    --press:rgba(25,25,25,.08);
+    --rail-bg:rgba(255,255,255,.72);
+    --rail-line:rgba(0,0,0,.06);
+    --titlebar-bg:#ECECEC;
+    --fav-stack:rgba(25,25,25,.10);
+  }
+  .dark{
+    --window-bg:#000000;
+    --card:#242424;
+    --card-2:#2D2D2D;
+    --card-3:#333333;
+    --text:#F2F2F2;
+    --text-2:#A6A6A6;
+    --text-3:rgba(166,166,166,.72);
+    --outline:#393939;
+    --outline-strong:#404040;
+    --pink-soft:#7D2945;
+    --pink-tint:rgba(251,114,153,.16);
+    --pink-tint-strong:rgba(251,114,153,.26);
+    --red:#F12522;
+    --blue:#5C9CFF;
+    --amber:#FFA733;
+    --purple:#B18CF0;
+    --hover:rgba(242,242,242,.05);
+    --press:rgba(242,242,242,.10);
+    --rail-bg:rgba(20,20,20,.72);
+    --rail-line:rgba(255,255,255,.08);
+    --titlebar-bg:#1A1A1A;
+    --fav-stack:rgba(242,242,242,.12);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ min-height:100%; }
+  body{
+    min-height:100vh;
+    background:radial-gradient(1100px 640px at 50% -8%, #232B3D 0%, #10131A 55%, #0A0C10 100%);
+    display:flex; flex-direction:column; align-items:center;
+    padding:16px 16px 28px;
+    font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:14px; color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button{ font-family:inherit; color:inherit; }
+
+  .ic{
+    width:20px; height:20px; display:block; flex:0 0 auto;
+    fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  /* ══════════════ 草稿工具条 ══════════════ */
+  .draft-bar{
+    width:min(1360px,96vw);
+    display:flex; align-items:center; justify-content:space-between; gap:12px 18px;
+    flex-wrap:wrap;
+    margin-bottom:12px; color:var(--canvas-ink);
+  }
+  .draft-brand{ display:flex; align-items:center; gap:10px; }
+  .draft-logo{
+    width:28px; height:28px; border-radius:9px;
+    background:linear-gradient(135deg,#FB7299,#E45C82);
+    display:grid; place-items:center; color:#fff; font-size:13px; font-weight:800;
+    box-shadow:0 4px 14px rgba(251,114,153,.35);
+  }
+  .draft-brand strong{ display:block; font-size:14px; font-weight:600; letter-spacing:.2px; }
+  .draft-brand small{ display:block; font-size:11px; color:var(--canvas-sub); margin-top:2px; }
+  .draft-toggles{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .seg{
+    display:flex; gap:2px; padding:3px; border-radius:100px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.08);
+  }
+  .seg-btn{
+    border:0; background:transparent; color:#B8C0D0; cursor:pointer;
+    font-size:12px; font-weight:500; padding:5px 11px; border-radius:100px;
+    white-space:nowrap;
+    transition:background .15s, color .15s;
+  }
+  .seg-btn:hover{ color:#fff; }
+  .seg-btn.is-active{ background:#fff; color:#191919; font-weight:600; }
+
+  /* 自适应档位图例 + 实时读数（仅草稿用） */
+  .draft-sub{
+    width:min(1360px,96vw);
+    display:flex; align-items:center; justify-content:space-between; gap:10px 16px;
+    flex-wrap:wrap; margin:-4px 0 12px; color:var(--canvas-sub); font-size:11px;
+  }
+  .size-legend{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .size-chip{
+    padding:2px 8px; border-radius:100px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.07);
+    color:#9AA3B5; white-space:nowrap; transition:background .15s, color .15s, border-color .15s;
+  }
+  .size-chip.is-active{
+    background:rgba(251,114,153,.22); border-color:rgba(251,114,153,.5);
+    color:#FFD3DF; font-weight:600;
+  }
+  .adaptive-readout{ color:#C9D1E0; font-variant-numeric:tabular-nums; }
+  .adaptive-readout b{ color:#FFB1C8; font-weight:600; }
+
+  /* ══════════════ 缩放舞台 ══════════════ */
+  .stage{ width:100%; display:flex; justify-content:center; overflow:hidden; }
+  .app-window{
+    flex:0 0 auto;
+    width:1920px; height:1080px;
+    transform-origin:top center;
+    display:flex; flex-direction:column;
+    background:var(--window-bg); color:var(--text);
+    border-radius:12px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
+    line-height:1.4;
+  }
+  .win-titlebar{
+    flex:0 0 36px; height:36px;
+    display:flex; align-items:center; gap:8px;
+    padding-left:12px;
+    background:var(--titlebar-bg); color:var(--text-2);
+    border-bottom:1px solid var(--rail-line);
+    font-size:12px; user-select:none;
+  }
+  .win-icon{
+    width:18px; height:18px; border-radius:5px;
+    background:linear-gradient(135deg,#39CEFD,#03569B);
+    display:grid; place-items:center; color:#fff; font-size:10px; font-weight:800;
+  }
+  .win-controls{ margin-left:auto; height:100%; display:flex; }
+  .win-controls span{
+    width:46px; height:100%; display:grid; place-items:center; color:var(--text-2);
+    transition:background .12s;
+  }
+  .win-controls span:hover{ background:var(--hover); }
+  .win-controls .close:hover{ background:#E81123; color:#fff; }
+
+  .app-body{ flex:1; min-height:0; display:flex; }
+
+  /* ══════════════ 左侧玻璃导航栏 ══════════════ */
+  .rail{
+    width:80px; flex:0 0 80px;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:12px 0 10px;
+    background:var(--rail-bg);
+    -webkit-backdrop-filter:blur(24px) saturate(1.4);
+    backdrop-filter:blur(24px) saturate(1.4);
+    border-right:1px solid var(--rail-line);
+  }
+  .rail-search{
+    width:48px; height:48px; border-radius:50%;
+    border:0; background:var(--card); color:var(--text);
+    display:grid; place-items:center; cursor:pointer; margin-bottom:8px;
+    box-shadow:0 1px 3px rgba(0,0,0,.07), 0 0 0 1px rgba(0,0,0,.04);
+    transition:transform .12s, background .15s;
+  }
+  .dark .rail-search{ box-shadow:0 0 0 1px rgba(255,255,255,.08); }
+  .rail-search:hover{ transform:scale(1.04); }
+  .rail-search:active{ transform:scale(.96); }
+  .rail-search .ic{ width:22px; height:22px; }
+  .rail-item{
+    width:64px; height:56px; border-radius:16px; border:0; background:transparent;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    color:var(--text-2); font-size:11px; cursor:pointer; user-select:none;
+    transition:background .15s, color .15s, transform .12s;
+  }
+  .rail-item .ic{ width:22px; height:22px; }
+  .rail-item:hover{ background:var(--hover); color:var(--text); }
+  .rail-item:active{ transform:scale(.97); }
+  .rail-item.active{ background:var(--pink-tint); color:var(--pink); font-weight:600; }
+  .rail-ic-wrap{ position:relative; width:24px; height:24px; display:grid; place-items:center; }
+  .rail-badge{
+    position:absolute; top:-5px; right:-9px;
+    min-width:16px; height:16px; padding:0 4px; border-radius:100px;
+    background:#FF2D55; color:#fff; font-size:10px; font-weight:700; line-height:1;
+    display:grid; place-items:center;
+  }
+  .rail-avatar{
+    width:24px; height:24px; border-radius:50%;
+    background:linear-gradient(135deg,#FFB1C8,#FB7299);
+    color:#fff; font-size:12px; font-weight:700;
+    display:grid; place-items:center;
+  }
+
+  /* ══════════════ 主内容区 ══════════════ */
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .top-strip{
+    flex:0 0 50px; height:50px;
+    display:flex; align-items:center; padding:0 24px;
+  }
+  .page-title{ font-size:14px; font-weight:600; color:var(--text); }
+  .scroll{
+    flex:1; min-height:0; overflow-y:auto;
+    padding:8px 24px 36px;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(0,0,0,.22) transparent;
+  }
+  .dark .scroll{ scrollbar-color:rgba(255,255,255,.24) transparent; }
+  .scroll::-webkit-scrollbar{ width:10px; }
+  .scroll::-webkit-scrollbar-track{ background:transparent; }
+  .scroll::-webkit-scrollbar-thumb{
+    background:rgba(0,0,0,.20); border-radius:100px;
+    border:3px solid transparent; background-clip:content-box;
+  }
+  .dark .scroll::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.24);
+    border:3px solid transparent; background-clip:content-box;
+  }
+
+  /* 页面容器：container-type 供容器查询按「页面内容宽度」自适应 */
+  .page{
+    max-width:1360px; width:100%; margin:0 auto;
+    container-type:inline-size;
+    display:flex; flex-direction:column; gap:12px;
+  }
+
+  .card{ background:var(--card); border-radius:16px; position:relative; }
+
+  /* ══════════════ 1. 用户信息主卡（v1 定稿） ══════════════ */
+  .hero{ overflow:hidden; padding:20px 20px 8px; }
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(440px 240px at 100% -10%, rgba(251,114,153,.20), transparent 68%),
+      radial-gradient(320px 200px at -6% 110%, rgba(251,114,153,.08), transparent 70%);
+  }
+  .dark .hero::before{
+    background:
+      radial-gradient(440px 240px at 100% -10%, rgba(251,114,153,.17), transparent 68%),
+      radial-gradient(320px 200px at -6% 110%, rgba(251,114,153,.07), transparent 70%);
+  }
+  .hero::after{
+    content:""; position:absolute; width:200px; height:200px; border-radius:50%;
+    right:-74px; top:-96px; border:34px solid rgba(251,114,153,.07);
+    pointer-events:none;
+  }
+  .hero > *{ position:relative; z-index:1; }
+  .hero-top{ display:flex; align-items:flex-start; gap:16px; }
+  .avatar{
+    flex:0 0 auto; width:72px; height:72px; border-radius:50%;
+    display:grid; place-items:center;
+    background:linear-gradient(135deg,#FFB1C8 0%, #FB7299 55%, #E45C82 100%);
+    color:#fff; font-size:28px; font-weight:700; user-select:none;
+    box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px rgba(251,114,153,.30), 0 8px 18px rgba(251,114,153,.22);
+  }
+  .hero-main{ flex:1; min-width:0; padding-top:1px; }
+  .name-row{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .name{ font-size:18px; font-weight:700; letter-spacing:.2px; color:var(--text); }
+  .name.vip{ color:var(--pink); }
+  .badge{
+    height:18px; padding:0 6px; border-radius:100px;
+    display:inline-flex; align-items:center; gap:3px;
+    font-size:10px; font-weight:700; line-height:1; white-space:nowrap;
+  }
+  .badge.vip{ background:linear-gradient(135deg,#FB7299,#E45C82); color:#fff; }
+  .badge.lv{ background:var(--lv6); color:#fff; letter-spacing:.2px; }
+  .badge.medal{ background:#5C9CE6; color:#fff; font-weight:600; }
+  .sign{ margin-top:6px; font-size:13px; color:var(--text-2); line-height:1.45; }
+  .meta{ margin-top:6px; display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text-3); }
+  .uid{ display:inline-flex; align-items:center; gap:4px; cursor:pointer; border-radius:6px; padding:1px 4px; margin-left:-4px; transition:background .15s, color .15s; }
+  .uid:hover{ background:var(--hover); color:var(--text-2); }
+  .uid .ic{ width:12px; height:12px; }
+  .space-btn{
+    flex:0 0 auto; height:32px; padding:0 12px; border-radius:100px;
+    border:1px solid rgba(251,114,153,.28);
+    background:rgba(251,114,153,.08); color:var(--pink);
+    font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:2px; cursor:pointer; user-select:none;
+    transition:background .15s, transform .12s;
+  }
+  .space-btn .ic{ width:13px; height:13px; }
+  .space-btn:hover{ background:rgba(251,114,153,.16); }
+  .space-btn:active{ transform:scale(.96); }
+  .exp{ margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--card-2); }
+  .exp-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:11px; font-weight:500; color:var(--text-2);
+  }
+  .exp-num{ font-variant-numeric:tabular-nums; }
+  .exp-bar{ margin-top:8px; height:4px; border-radius:100px; background:var(--outline); overflow:hidden; }
+  .exp-fill{ height:100%; border-radius:100px; background:linear-gradient(90deg,#F04C49,#FF8A7A); }
+  .hero-divider{ height:1px; background:var(--outline); opacity:.85; margin:16px 0 4px; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); }
+  .stat{
+    position:relative;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:10px 6px 12px; border-radius:12px;
+    cursor:pointer; user-select:none;
+    transition:background .15s;
+  }
+  .stat + .stat::before{
+    content:""; position:absolute; left:0; top:50%; transform:translateY(-50%);
+    width:1px; height:22px; background:var(--outline);
+  }
+  .stat:hover{ background:var(--hover); }
+  .stat .ic{ width:20px; height:20px; color:var(--text-2); }
+  .stat-num{ font-size:17px; font-weight:700; line-height:1.15; color:var(--text); font-variant-numeric:tabular-nums; }
+  .stat-label{ font-size:11px; line-height:1.3; color:var(--text-2); margin-top:1px; }
+  .guest-hero{ display:none; align-items:center; gap:16px; padding:6px 0 18px; }
+  .guest-avatar{
+    box-shadow:0 0 0 3px var(--card), 0 0 0 4.5px rgba(251,114,153,.30), 0 8px 18px rgba(251,114,153,.22);
+  }
+  .guest-avatar .ic{ width:34px; height:34px; stroke-width:1.6; }
+  .login-btn{
+    flex:0 0 auto; height:38px; padding:0 20px; border-radius:100px; border:0;
+    background:var(--pink); color:#fff; font-size:13px; font-weight:600;
+    cursor:pointer; user-select:none;
+    box-shadow:0 6px 16px rgba(251,114,153,.32);
+    transition:background .15s, transform .12s;
+  }
+  .login-btn:hover{ background:var(--pink-deep); }
+  .login-btn:active{ transform:scale(.96); }
+
+  /* ══════════════ 2. 快捷入口（v1 四宫格） ══════════════ */
+  .quick{ padding:16px; }
+  .quick-head{ display:flex; align-items:baseline; gap:8px; padding:0 4px; }
+  .quick-title{ font-size:16px; font-weight:600; }
+  .quick-sub{ font-size:11px; color:var(--text-2); }
+  /* 快捷入口复用统一自适应网格：最小项宽 140 → 常规 4 列，超窄自动减列 */
+  .quick-grid{ margin-top:10px; --item-min:140px; --grid-gap-y:8px; --grid-gap-x:8px; }
+  .tile{
+    border:0; background:transparent; border-radius:14px;
+    padding:12px 6px 10px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    cursor:pointer; user-select:none;
+    transition:background .15s, transform .12s;
+  }
+  .tile:hover{ background:var(--hover); }
+  .tile:active{ transform:scale(.98); }
+  .tile-ic{ width:44px; height:44px; border-radius:14px; display:grid; place-items:center; margin-bottom:8px; }
+  .tile-ic .ic{ width:22px; height:22px; }
+  .tint-pink{ background:rgba(251,114,153,.13); color:var(--pink); }
+  .tint-amber{ background:rgba(255,149,0,.13); color:var(--amber); }
+  .tint-blue{ background:rgba(52,130,255,.13); color:var(--blue); }
+  .tint-purple{ background:rgba(155,107,224,.14); color:var(--purple); }
+  .tile-title{ font-size:13px; font-weight:600; }
+  .tile-sub{ font-size:11px; color:var(--text-2); margin-top:2px; }
+
+  /* ══════════════ 3. 分区卡头（v1：标题 + 数量胶囊 + 箭头 + 刷新） ══════════════ */
+  .section-card{ padding:6px 0 14px; overflow:hidden; }
+  .card-head{ display:flex; align-items:center; gap:8px; padding:8px 10px 6px 16px; }
+  .head-title{
+    display:inline-flex; align-items:center; gap:6px;
+    border:0; background:transparent; color:var(--text);
+    padding:6px 8px; margin-left:-8px; border-radius:10px;
+    cursor:pointer; user-select:none;
+    transition:background .15s;
+  }
+  .head-title:hover{ background:var(--hover); }
+  .head-title .t{ font-size:16px; font-weight:600; white-space:nowrap; }
+  .head-title .count{
+    font-size:12px; font-weight:700; color:var(--pink);
+    background:var(--pink-tint); border-radius:100px;
+    padding:1px 7px; line-height:1.5; font-variant-numeric:tabular-nums;
+  }
+  .head-title .ic{ width:14px; height:14px; color:var(--text-2); }
+  .head-spacer{ flex:1; }
+  .icon-btn{
+    width:32px; height:32px; border-radius:50%; border:0; background:transparent;
+    color:var(--text-2); display:grid; place-items:center; cursor:pointer;
+    transition:background .15s, color .15s, transform .12s;
+  }
+  .icon-btn:hover{ background:var(--hover); color:var(--text); }
+  .icon-btn:active{ transform:scale(.92); }
+  .icon-btn .ic{ width:18px; height:18px; }
+
+  /* ══════════════ 4. 统一自适应布局系统（Adaptive Layout System） ══════════════
+     断点基准：.page 容器内容宽度（container-type:inline-size）
+       XS < 760 · SM 760~1099 · MD 1100~1279 · LG ≥ 1280
+     原语一 AdaptiveStack（.adaptive-3）：默认 1 列（一行一个）
+       → 内容宽 ≥ 1100（MD）时 3 列（一行三个）
+     原语二 AdaptiveGrid（.adaptive-grid）：auto-fit 最小项宽，
+       列数随宽度自动变化；处于 .adaptive-3 三列形态内时降为 2 列并截断到 4 条。
+     ═══════════════════════════════════════════════════════════════════════ */
+
+  /* ── 原语一：AdaptiveStack（一行 1 个 ↔ 一行 3 个） ── */
+  .adaptive-3{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--adaptive-gap,12px);
+  }
+
+  /* ── 原语二：AdaptiveGrid（按内容宽自动算列数） ── */
+  .adaptive-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(var(--item-min,170px), 1fr));
+    gap:var(--grid-gap-y,14px) var(--grid-gap-x,12px);
+  }
+  .item-grid{ padding:6px 16px 14px; }
+
+  /* ── 断点 MD（内容宽 ≥ 1100）：形态切换为三列 ── */
+  @container (min-width:1100px){
+    .adaptive-3{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:var(--adaptive-gap-wide,16px);
+      align-items:stretch;
+    }
+    .adaptive-3 > *{ min-width:0; }
+    /* 三列形态下，卡内预览网格自动降为 2 列 × 2 行（4 条），三卡等高 */
+    .adaptive-3 .adaptive-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px 10px;
+    }
+    .adaptive-3 .adaptive-grid > .grid-item:nth-child(n+5){ display:none; }
+    .adaptive-3 .item-grid{ padding:6px 14px 14px; }
+  }
+
+  /* ══════════════ 5. 封面 / 卡片 ══════════════ */
+  .cover{ position:relative; overflow:hidden; }
+  .cover::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(90px 60px at 82% 16%, rgba(255,255,255,.34), transparent 70%);
+  }
+  .cover::after{
+    content:""; position:absolute; border-radius:50%;
+    right:-26px; bottom:-38px; width:92px; height:92px; border:14px solid rgba(255,255,255,.18);
+  }
+  .cover .play{
+    position:absolute; inset:0; margin:auto; z-index:1;
+    width:32px; height:32px; border-radius:50%;
+    background:rgba(255,255,255,.86); color:#E45C82;
+    display:grid; place-items:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.14);
+  }
+  .cover .play .ic{ width:14px; height:14px; margin-left:2px; }
+  .cv-1{ background:linear-gradient(135deg,#FFC2D2,#FB7299 58%,#E45C82); }
+  .cv-2{ background:linear-gradient(135deg,#CFE0FF,#8FB3FF 55%,#5B7BE8); }
+  .cv-3{ background:linear-gradient(135deg,#FFE9C7,#FFC978 55%,#FF9F43); }
+  .cv-4{ background:linear-gradient(135deg,#D6F5EC,#93E0CF 55%,#4BBFA8); }
+  .cv-5{ background:linear-gradient(135deg,#EADFFF,#C3A8FF 55%,#9B6BE0); }
+  .cv-6{ background:linear-gradient(135deg,#FFE0E8,#FFB1C8 55%,#F27A9E); }
+
+  .v-card{
+    border:0; background:transparent; padding:0; text-align:left;
+    display:flex; flex-direction:column; min-width:0; cursor:pointer; user-select:none;
+    transition:transform .16s ease;
+  }
+  .v-card:hover{ transform:translateY(-2px); }
+  .v-card:active{ transform:scale(.98); }
+  .v-cover{
+    position:relative; width:100%; aspect-ratio:16/9;
+    border-radius:12px; overflow:hidden;
+  }
+  .folder-card .v-cover{ box-shadow:4px -6px 0 0 var(--fav-stack); }
+  .duration{
+    position:absolute; right:6px; bottom:6px; z-index:2;
+    padding:1px 5px; border-radius:6px;
+    background:rgba(0,0,0,.62); color:#fff;
+    font-size:10px; font-weight:600; line-height:1.5;
+    font-variant-numeric:tabular-nums;
+  }
+  .video-progress{
+    position:absolute; left:0; right:0; bottom:0; z-index:2;
+    height:3px; background:rgba(0,0,0,.28);
+  }
+  .video-progress i{ display:block; height:100%; border-radius:0 100px 100px 0; background:var(--pink); }
+  .v-title{
+    margin-top:8px; font-size:13px; font-weight:600; line-height:1.35;
+    height:35px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+    overflow:hidden; color:var(--text);
+  }
+  .v-sub{
+    margin-top:2px; font-size:11px; line-height:1.4; color:var(--text-2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* ══════════════ 6. 离线缓存横幅（v1） ══════════════ */
+  .banner{
+    margin:6px 16px 0; padding:12px;
+    border-radius:12px; background:var(--card-2);
+    display:flex; align-items:center; gap:12px;
+  }
+  .banner-ic{
+    flex:0 0 auto; width:44px; height:44px; border-radius:14px;
+    background:var(--pink-tint); color:var(--pink);
+    display:grid; place-items:center;
+  }
+  .banner-ic .ic{ width:22px; height:22px; }
+  .banner-main{ flex:1; min-width:0; }
+  .banner-title{ font-size:14px; font-weight:600; line-height:1.35; }
+  .banner-sub{ font-size:12px; color:var(--text-2); margin-top:2px; line-height:1.4; }
+  .banner-btn{
+    flex:0 0 auto; height:32px; padding:0 12px; border-radius:100px; border:0;
+    background:var(--pink-tint); color:var(--pink);
+    font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:2px;
+    cursor:pointer; user-select:none;
+    transition:background .15s, transform .12s;
+  }
+  .banner-btn .ic{ width:13px; height:13px; }
+  .banner-btn:hover{ background:var(--pink-tint-strong); }
+  .banner-btn:active{ transform:scale(.96); }
+
+  /* ══════════════ 7. 设置卡（三操作同样走 AdaptiveStack：一行一个 ↔ 一行三个） ══════════════ */
+  .settings{ overflow:hidden; padding:4px 0; }
+  .settings-list{ --adaptive-gap:0px; --adaptive-gap-wide:0px; }
+  .row{
+    position:relative;
+    width:100%; border:0; background:transparent; text-align:left;
+    display:flex; align-items:center; gap:12px;
+    padding:16px; cursor:pointer; user-select:none;
+    transition:background .15s;
+  }
+  .row:hover{ background:var(--hover); }
+  .row:active{ background:var(--press); }
+  .row .lead{ width:22px; height:22px; flex:0 0 auto; display:grid; place-items:center; color:var(--pink); }
+  .row .lead .ic{ width:20px; height:20px; }
+  .row .label{ flex:1; font-size:16px; font-weight:500; line-height:1.3; }
+  .row .chev{ width:14px; height:14px; color:var(--text-2); }
+  .row.danger .lead, .row.danger .label{ color:var(--red); }
+
+  /* 窄窗：纵向列表 → 行间横向分割线（左侧缩进对齐文字） */
+  .settings-list .row + .row::before{
+    content:""; position:absolute; left:50px; right:16px; top:0; height:1px;
+    background:var(--outline); opacity:.85;
+  }
+  /* 宽窗（MD）：三列并排 → 列间纵向分割线 */
+  @container (min-width:1100px){
+    .settings-list .row + .row::before{
+      left:0; right:auto; top:50%; transform:translateY(-50%);
+      width:1px; height:24px;
+    }
+    .guest .settings-list{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+
+  .page-foot{ text-align:center; font-size:11px; color:var(--text-3); padding:4px 0 6px; }
+
+  /* ══════════════ 登录态切换（仅草稿演示用） ══════════════ */
+  .guest-only-inline{ display:none !important; }
+  .guest .login-only-inline{ display:none !important; }
+  .guest .guest-only-inline{ display:inline-flex !important; }
+  .guest .login-hero{ display:none !important; }
+  .guest .guest-hero{ display:flex !important; }
+  .guest .login-body{ display:none !important; }
+  .guest-body{ display:none !important; }
+  .guest .guest-body{ display:flex !important; }
+  .guest .login-only-row{ display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── SVG 图标雪碧图 ── -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.8 4.8"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-dynamic" viewBox="0 0 24 24"><path d="M12 3.5 14 9.5l6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M18.5 4v3M17 5.5h3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.2-.6L4 20l1.3-4A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5z"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.2c.8-3.7 3.7-5.7 7.5-5.7s6.7 2 7.5 5.7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m10.5 8.8 4.5 3.2-4.5 3.2z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9 10.2h6M9 13.6h6"/></symbol>
+  <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10.5v9H4.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7 10.5 11 4a2.4 2.4 0 0 1 2.2 3.4L12 10.5h5.6a1.8 1.8 0 0 1 1.7 2.3l-1.6 5.5a1.8 1.8 0 0 1-1.7 1.2H7"/></symbol>
+  <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 19.5c.7-3.2 3.2-5 6.5-5 1 0 1.9.2 2.7.5"/><path d="M18 11v6M15 14h6"/></symbol>
+  <symbol id="i-fans" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19c.6-2.9 2.8-4.5 6.2-4.5s5.6 1.6 6.2 4.5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16 14.6c2.6.1 4.4 1.5 4.9 4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+</svg>
+
+<!-- ══════════════ 草稿工具条 ══════════════ -->
+<div class="draft-bar">
+  <div class="draft-brand">
+    <div class="draft-logo">W</div>
+    <div>
+      <strong>WinWin · 「我的」页自适应布局设计草稿</strong>
+      <small>v4 · 统一自适应逻辑（AdaptiveStack / AdaptiveGrid）· 三功能卡 + 设置三操作 一行一个 ↔ 一行三个</small>
+    </div>
+  </div>
+  <div class="draft-toggles">
+    <div class="seg" id="widthSeg" role="group" aria-label="窗口宽度">
+      <button class="seg-btn" data-width="900">900 最小</button>
+      <button class="seg-btn" data-width="1280">1280 标准</button>
+      <button class="seg-btn is-active" data-width="1920">1920 最大化</button>
+    </div>
+    <div class="seg" id="themeSeg" role="group" aria-label="主题">
+      <button class="seg-btn is-active" data-theme="light">浅色</button>
+      <button class="seg-btn" data-theme="dark">深色</button>
+    </div>
+    <div class="seg" id="loginSeg" role="group" aria-label="登录态">
+      <button class="seg-btn is-active" data-login="in">已登录</button>
+      <button class="seg-btn" data-login="out">未登录</button>
+    </div>
+  </div>
+</div>
+<!-- 自适应档位图例 + 实时读数（按页面内容宽度判定，非窗口宽度） -->
+<div class="draft-sub">
+  <div class="size-legend" id="sizeLegend">
+    <span class="size-chip" data-size="xs">XS &lt; 760</span>
+    <span class="size-chip" data-size="sm">SM 760–1099 · 单列堆叠</span>
+    <span class="size-chip" data-size="md">MD 1100–1279 · 三列形态</span>
+    <span class="size-chip" data-size="lg">LG ≥ 1280 · 三列形态</span>
+  </div>
+  <div class="adaptive-readout" id="adaptiveReadout">计算中…</div>
+</div>
+
+<!-- ══════════════ 应用窗口 ══════════════ -->
+<div class="stage" id="stage">
+<div class="app-window" id="app">
+
+  <div class="win-titlebar">
+    <span class="win-icon">W</span>
+    <span>WinWin</span>
+    <div class="win-controls">
+      <span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"/></svg></span>
+      <span><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>
+      <span class="close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="m1.5 1.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.1"/></svg></span>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- 左侧玻璃导航栏 -->
+    <aside class="rail">
+      <button class="rail-search" title="搜索"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="rail-item"><svg class="ic"><use href="#i-home"/></svg><span>首页</span></button>
+      <button class="rail-item"><svg class="ic"><use href="#i-dynamic"/></svg><span>动态</span></button>
+      <button class="rail-item"><svg class="ic"><use href="#i-history"/></svg><span>历史</span></button>
+      <button class="rail-item">
+        <span class="rail-ic-wrap">
+          <svg class="ic"><use href="#i-message"/></svg>
+          <span class="rail-badge">3</span>
+        </span>
+        <span>消息</span>
+      </button>
+      <button class="rail-item active">
+        <span class="rail-ic-wrap">
+          <span class="rail-avatar login-only-inline">夏</span>
+          <svg class="ic guest-only-inline"><use href="#i-profile"/></svg>
+        </span>
+        <span>我的</span>
+      </button>
+    </aside>
+
+    <main class="main">
+      <header class="top-strip"><span class="page-title">我的</span></header>
+
+      <div class="scroll">
+        <div class="page">
+
+          <!-- ═══ 1. 用户信息主卡（v1 定稿） ═══ -->
+          <section class="card hero">
+            <div class="login-hero">
+              <div class="hero-top">
+                <div class="avatar">夏</div>
+                <div class="hero-main">
+                  <div class="name-row">
+                    <span class="name vip">夏目同学</span>
+                    <span class="badge vip">年度大会员</span>
+                    <span class="badge lv">LV6</span>
+                    <span class="badge medal">小电视 · 12</span>
+                  </div>
+                  <div class="sign">今天也要开心看番呀 ~</div>
+                  <div class="meta">
+                    <span class="uid" title="复制 UID">UID: 123456789 <svg class="ic"><use href="#i-copy"/></svg></span>
+                  </div>
+                </div>
+                <button class="space-btn" title="进入个人空间">个人空间 <svg class="ic"><use href="#i-chevron"/></svg></button>
+              </div>
+              <div class="exp">
+                <div class="exp-head">
+                  <span>等级经验</span>
+                  <span class="exp-num">已达到最高等级 · EXP 14,820</span>
+                </div>
+                <div class="exp-bar"><div class="exp-fill" style="width:100%"></div></div>
+              </div>
+              <div class="hero-divider"></div>
+              <div class="stats">
+                <div class="stat" role="button" tabindex="0">
+                  <svg class="ic"><use href="#i-follow"/></svg>
+                  <div><div class="stat-num">128</div><div class="stat-label">关注</div></div>
+                </div>
+                <div class="stat" role="button" tabindex="0">
+                  <svg class="ic"><use href="#i-fans"/></svg>
+                  <div><div class="stat-num">3.2万</div><div class="stat-label">粉丝</div></div>
+                </div>
+                <div class="stat" role="button" tabindex="0">
+                  <svg class="ic"><use href="#i-coin"/></svg>
+                  <div><div class="stat-num">486</div><div class="stat-label">硬币</div></div>
+                </div>
+                <div class="stat" role="button" tabindex="0">
+                  <svg class="ic"><use href="#i-like"/></svg>
+                  <div><div class="stat-num">12.6万</div><div class="stat-label">获赞</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="guest-hero">
+              <div class="avatar guest-avatar"><svg class="ic"><use href="#i-profile"/></svg></div>
+              <div class="hero-main">
+                <div class="name">点击登录</div>
+                <div class="sign">登录后同步你的账户数据、收藏与观看历史</div>
+              </div>
+              <button class="login-btn">立即登录</button>
+            </div>
+          </section>
+
+          <!-- ═══ 2. 快捷入口（v1 四宫格） ═══ -->
+          <section class="card quick">
+            <div class="quick-head">
+              <span class="quick-title">快捷入口</span>
+              <span class="quick-sub">常用功能与内容入口</span>
+            </div>
+            <div class="quick-grid adaptive-grid">
+              <button class="tile">
+                <span class="tile-ic tint-pink"><svg class="ic"><use href="#i-download"/></svg></span>
+                <span class="tile-title">离线缓存</span>
+                <span class="tile-sub">3 个缓存</span>
+              </button>
+              <button class="tile">
+                <span class="tile-ic tint-amber"><svg class="ic"><use href="#i-star"/></svg></span>
+                <span class="tile-title">我的收藏</span>
+                <span class="tile-sub"><span class="login-only-inline">12 个收藏夹</span><span class="guest-only-inline">登录后同步</span></span>
+              </button>
+              <button class="tile">
+                <span class="tile-ic tint-blue"><svg class="ic"><use href="#i-history"/></svg></span>
+                <span class="tile-title">历史记录</span>
+                <span class="tile-sub"><span class="login-only-inline">20 条记录</span><span class="guest-only-inline">登录后同步</span></span>
+              </button>
+              <button class="tile">
+                <span class="tile-ic tint-purple"><svg class="ic"><use href="#i-watch"/></svg></span>
+                <span class="tile-title">稍后再看</span>
+                <span class="tile-sub"><span class="login-only-inline">8 个视频</span><span class="guest-only-inline">登录后同步</span></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- ═══ 3. 离线缓存（v1 横幅状态卡） ═══ -->
+          <section class="card section-card">
+            <div class="card-head">
+              <button class="head-title">
+                <span class="t">离线缓存</span>
+                <span class="count">3</span>
+                <svg class="ic"><use href="#i-chevron"/></svg>
+              </button>
+              <span class="head-spacer"></span>
+              <button class="icon-btn" title="刷新离线缓存"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            </div>
+            <div class="banner">
+              <span class="banner-ic"><svg class="ic"><use href="#i-download"/></svg></span>
+              <div class="banner-main">
+                <div class="banner-title">已缓存 3 个项目</div>
+                <div class="banner-sub">离线缓存的内容可随时无网观看</div>
+              </div>
+              <button class="banner-btn">进入管理 <svg class="ic"><use href="#i-chevron"/></svg></button>
+            </div>
+          </section>
+
+          <!-- ═══ 4. 底部三功能：我的收藏 / 历史记录 / 稍后再看 ═══
+               AdaptiveStack（.adaptive-3）：内容宽 < 1100 → 一行一个；≥ 1100 → 一行三个
+               AdaptiveGrid（.adaptive-grid）：卡内条目列数随内容宽自动变化（堆叠 4~6 列 × 2 行；
+               三列形态下自动降为 2 列 × 2 行 = 4 条） -->
+          <div class="sections adaptive-3">
+
+            <!-- 我的收藏 -->
+            <section class="card section-card">
+              <div class="card-head">
+                <button class="head-title">
+                  <span class="t">我的收藏</span>
+                  <span class="count login-only-inline">12</span>
+                  <svg class="ic"><use href="#i-chevron"/></svg>
+                </button>
+                <span class="head-spacer"></span>
+                <button class="icon-btn" title="刷新我的收藏"><svg class="ic"><use href="#i-refresh"/></svg></button>
+              </div>
+              <div class="item-grid adaptive-grid login-body" data-folders="8"></div>
+              <div class="banner guest-body">
+                <span class="banner-ic"><svg class="ic"><use href="#i-star"/></svg></span>
+                <div class="banner-main">
+                  <div class="banner-title">登录后可同步我的收藏</div>
+                  <div class="banner-sub">收藏夹与视频进度将跟随账号同步</div>
+                </div>
+                <button class="banner-btn">去登录</button>
+              </div>
+            </section>
+
+            <!-- 历史记录 -->
+            <section class="card section-card">
+              <div class="card-head">
+                <button class="head-title">
+                  <span class="t">历史记录</span>
+                  <span class="count login-only-inline">20</span>
+                  <svg class="ic"><use href="#i-chevron"/></svg>
+                </button>
+                <span class="head-spacer"></span>
+                <button class="icon-btn" title="刷新历史记录"><svg class="ic"><use href="#i-refresh"/></svg></button>
+              </div>
+              <div class="item-grid adaptive-grid login-body" data-videos="history" data-count="8"></div>
+              <div class="banner guest-body">
+                <span class="banner-ic"><svg class="ic"><use href="#i-history"/></svg></span>
+                <div class="banner-main">
+                  <div class="banner-title">登录后可同步观看历史</div>
+                  <div class="banner-sub">观看进度会在多端之间自动同步</div>
+                </div>
+                <button class="banner-btn">去登录</button>
+              </div>
+            </section>
+
+            <!-- 稍后再看 -->
+            <section class="card section-card">
+              <div class="card-head">
+                <button class="head-title">
+                  <span class="t">稍后再看</span>
+                  <span class="count login-only-inline">8</span>
+                  <svg class="ic"><use href="#i-chevron"/></svg>
+                </button>
+                <span class="head-spacer"></span>
+                <button class="icon-btn" title="刷新稍后再看"><svg class="ic"><use href="#i-refresh"/></svg></button>
+              </div>
+              <div class="item-grid adaptive-grid login-body" data-videos="toview" data-count="8"></div>
+              <div class="banner guest-body">
+                <span class="banner-ic"><svg class="ic"><use href="#i-watch"/></svg></span>
+                <div class="banner-main">
+                  <div class="banner-title">登录后可查看稍后再看列表</div>
+                  <div class="banner-sub">随时收藏想看的视频，稍后继续</div>
+                </div>
+                <button class="banner-btn">去登录</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- ═══ 5. 设置卡（三操作同样走 AdaptiveStack：一行一个 ↔ 一行三个） ═══ -->
+          <section class="card settings">
+            <div class="settings-list adaptive-3">
+              <button class="row">
+                <span class="lead"><svg class="ic"><use href="#i-switch"/></svg></span>
+                <span class="label"><span class="login-only-inline">账号切换</span><span class="guest-only-inline">登录 / 切换账号</span></span>
+                <svg class="ic chev"><use href="#i-chevron"/></svg>
+              </button>
+              <button class="row">
+                <span class="lead"><svg class="ic"><use href="#i-settings"/></svg></span>
+                <span class="label">设置</span>
+                <svg class="ic chev"><use href="#i-chevron"/></svg>
+              </button>
+              <button class="row danger login-only-row">
+                <span class="lead"><svg class="ic"><use href="#i-logout"/></svg></span>
+                <span class="label">退出登录</span>
+                <svg class="ic chev"><use href="#i-chevron"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <div class="page-foot">WinWin 0.1.3 · HyperOS 4 卡片化草稿 v4</div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var stage = document.getElementById('stage');
+
+  /* ── 演示数据（改这里即可替换文案） ── */
+  var VIDEOS = {
+    history: [
+      { cv: 2, dur: '24:18', prog: 52, title: '【4K】冬日里的第一场雪 · 番剧精选片段', sub: '看到 12:34 · 哔哩哔哩番剧' },
+      { cv: 3, dur: '15:42', prog: 21, title: '十分钟看懂 HyperOS 4 设计语言', sub: '看到 03:21 · 设计师小明' },
+      { cv: 4, dur: '18:07', prog: 45, title: '家常番茄牛腩的做法，酸甜软烂超下饭', sub: '看到 08:10 · 厨房日记' },
+      { cv: 5, dur: '32:20', prog: 67, title: '独立游戏开发日志 #12：从零搭建关卡系统', sub: '看到 21:45 · 像素工坊' },
+      { cv: 6, dur: '45:02', prog: 88, title: '深夜电台：适合循环播放的轻音乐合集', sub: '看到 39:30 · 音乐放映室' },
+      { cv: 1, dur: '11:03', prog: 100, title: 'Flutter 桌面端性能优化实践分享', sub: '已看完 · Flutter 社区' },
+      { cv: 3, dur: '09:36', prog: 34, title: '一分钟看懂 GPU 渲染管线', sub: '看到 03:15 · 图形学小站' },
+      { cv: 2, dur: '27:14', prog: 12, title: '城市夜骑：沿着江边骑到天亮', sub: '看到 03:20 · 骑行的风' }
+    ],
+    toview: [
+      { cv: 1, dur: '28:46', prog: 0, title: '年度动画盘点：那些值得二刷的作品', sub: '哔哩哔哩番剧' },
+      { cv: 2, dur: '14:25', prog: 0, title: '从零开始做一个桌面客户端：架构与踩坑', sub: '码农阿杰' },
+      { cv: 3, dur: '19:10', prog: 0, title: '城市漫步 Vlog · 雨天的东京街头', sub: '旅行的猫' },
+      { cv: 4, dur: '52:00', prog: 0, title: '纪录片：海洋深处的声音', sub: '自然观察' },
+      { cv: 5, dur: '09:56', prog: 0, title: '编程语言演化史：从汇编到现代语言', sub: '科普小站' },
+      { cv: 6, dur: '16:33', prog: 0, title: '周末烘焙：海盐可颂的家庭做法', sub: '面包日常' },
+      { cv: 2, dur: '22:08', prog: 0, title: '宇宙尺度：从地球到可观测边界', sub: '天文放映室' },
+      { cv: 3, dur: '12:47', prog: 0, title: '十分钟学会做手冲咖啡', sub: '咖啡日记' }
+    ]
+  };
+
+  var FOLDERS = [
+    { cv: 1, title: '默认收藏夹', sub: '共 32 条视频 · 公开' },
+    { cv: 2, title: '学习资料', sub: '共 18 条视频 · 私密' },
+    { cv: 3, title: '番剧与动画', sub: '共 64 条视频 · 公开' },
+    { cv: 4, title: '音乐收藏', sub: '共 27 条视频 · 公开' },
+    { cv: 5, title: '游戏实况', sub: '共 12 条视频 · 私密' },
+    { cv: 6, title: '稍后再补', sub: '共 9 条视频 · 公开' },
+    { cv: 4, title: '纪录片收藏', sub: '共 15 条视频 · 公开' },
+    { cv: 2, title: '设计灵感', sub: '共 21 条视频 · 公开' }
+  ];
+
+  var PLAY_SVG = '<svg class="ic"><use href="#i-play"/></svg>';
+
+  function videoHTML(v) {
+    return '<button class="v-card grid-item">' +
+      '<div class="v-cover cover cv-' + v.cv + '">' +
+        '<span class="play">' + PLAY_SVG + '</span>' +
+        '<span class="duration">' + v.dur + '</span>' +
+        (v.prog > 0 ? '<span class="video-progress"><i style="width:' + v.prog + '%"></i></span>' : '') +
+      '</div>' +
+      '<div class="v-title">' + v.title + '</div>' +
+      '<div class="v-sub">' + v.sub + '</div>' +
+    '</button>';
+  }
+
+  function folderHTML(f) {
+    return '<button class="v-card folder-card grid-item">' +
+      '<div class="v-cover cover cv-' + f.cv + '"><span class="play">' + PLAY_SVG + '</span></div>' +
+      '<div class="v-title">' + f.title + '</div>' +
+      '<div class="v-sub">' + f.sub + '</div>' +
+    '</button>';
+  }
+
+  document.querySelectorAll('[data-videos]').forEach(function (el) {
+    var list = VIDEOS[el.getAttribute('data-videos')] || [];
+    var count = parseInt(el.getAttribute('data-count') || '8', 10);
+    el.innerHTML = list.slice(0, count).map(videoHTML).join('');
+  });
+
+  document.querySelectorAll('[data-folders]').forEach(function (el) {
+    var count = parseInt(el.getAttribute('data-folders') || '8', 10);
+    el.innerHTML = FOLDERS.slice(0, count).map(folderHTML).join('');
+  });
+
+  /* ══════════════ 统一自适应逻辑（JS 侧，与 CSS 容器查询同一套断点） ══════════════
+     Flutter 侧对应：AppAdaptiveBreakpoints + AppAdaptive.columns() + AdaptiveStack/AdaptiveGrid */
+  var Adaptive = {
+    breakpoints: { sm: 760, md: 1100, lg: 1280 },
+    sizeClass: function (contentWidth) {
+      if (contentWidth >= this.breakpoints.lg) return 'lg';
+      if (contentWidth >= this.breakpoints.md) return 'md';
+      if (contentWidth >= this.breakpoints.sm) return 'sm';
+      return 'xs';
+    },
+    /* 自适应网格列数公式：floor((宽 + 间距) / (最小项宽 + 间距)) */
+    columns: function (contentWidth, minItemWidth, gap) {
+      gap = gap || 0;
+      return Math.max(1, Math.floor((contentWidth + gap) / (minItemWidth + gap)));
+    },
+    /* 形态切换：返回 steps 中满足 minWidth 的最大 columns */
+    steppedColumns: function (contentWidth, steps) {
+      var cols = 1;
+      steps.forEach(function (s) { if (contentWidth >= s.minWidth) cols = s.columns; });
+      return cols;
+    }
+  };
+
+  /* ── 窗口宽度 / 主题 / 登录态切换 ── */
+  var widthMode = '1920';
+  var SIZES = { '900': [900, 720], '1280': [1280, 860], '1920': [1920, 1080] };
+  var pageEl = document.querySelector('.page');
+  var readoutEl = document.getElementById('adaptiveReadout');
+  var legendChips = document.querySelectorAll('#sizeLegend .size-chip');
+
+  function updateAdaptiveReadout() {
+    if (!pageEl || !readoutEl) return;
+    var w = pageEl.clientWidth; /* 布局宽度，不受舞台 transform scale 影响 */
+    var size = Adaptive.sizeClass(w);
+    var gridCols = Adaptive.columns(w - 32, 170, 12);
+    var threeCols = Adaptive.steppedColumns(w, [{ minWidth: 0, columns: 1 }, { minWidth: 1100, columns: 3 }]);
+    var mode = threeCols === 3
+      ? '三功能卡并排 · 设置三操作并排 · 卡内 2 列 × 2 行（每卡 4 条）'
+      : '单列堆叠 · 设置纵向列表 · 卡内 ' + gridCols + ' 列 × 2 行（每卡 8 条）';
+    readoutEl.innerHTML = '内容宽 <b>' + Math.round(w) + 'px</b> · 档位 <b>' + size.toUpperCase() +
+      '</b> · ' + mode;
+    legendChips.forEach(function (chip) {
+      chip.classList.toggle('is-active', chip.getAttribute('data-size') === size);
+    });
+  }
+
+  function fitStage() {
+    var size = SIZES[widthMode] || SIZES['1920'];
+    var w = size[0], h = size[1];
+    app.style.width = w + 'px';
+    app.style.height = h + 'px';
+    var avail = document.documentElement.clientWidth - 32;
+    var scale = Math.min(1, avail / w);
+    app.style.transform = 'scale(' + scale + ')';
+    stage.style.height = Math.round(h * scale) + 'px';
+    /* 布局宽度在下一帧才生效，rAF 后刷新读数 */
+    requestAnimationFrame(updateAdaptiveReadout);
+  }
+
+  function bindSeg(id, attr, onPick) {
+    var seg = document.getElementById(id);
+    if (!seg) return;
+    var btns = seg.querySelectorAll('.seg-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btns.forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        onPick(btn.getAttribute(attr));
+      });
+    });
+  }
+
+  bindSeg('widthSeg', 'data-width', function (v) { widthMode = v; fitStage(); });
+  bindSeg('themeSeg', 'data-theme', function (v) { app.classList.toggle('dark', v === 'dark'); });
+  bindSeg('loginSeg', 'data-login', function (v) { app.classList.toggle('guest', v === 'out'); });
+
+  window.addEventListener('resize', fitStage);
+  if (window.ResizeObserver && pageEl) {
+    new ResizeObserver(updateAdaptiveReadout).observe(pageEl);
+  }
+  fitStage();
+})();
+</script>
+</body>
+</html>
