@@ -1,59 +1,59 @@
+import 'package:flutter/foundation.dart' show Listenable, ValueListenable;
 import 'package:flutter/widgets.dart';
+import 'package:teak_ui/teak_ui.dart';
 
+import 'package:winwin/common/widgets/app_dialog_shell.dart';
 import 'package:winwin/common/widgets/app_scroll_controller.dart';
 import 'package:winwin/common/widgets/refresh_indicator.dart';
 import 'package:winwin/common/widgets/user_info_card.dart';
-import 'package:winwin/http/loading_state.dart';
-import 'package:winwin/http/member.dart';
-import 'package:winwin/theme/app_colors.dart';
 import 'package:winwin/core/account/account_service.dart';
 import 'package:winwin/core/account/login_utils.dart';
 import 'package:winwin/core/log/app_logger.dart';
+import 'package:winwin/core/shell/app_dialogs.dart';
+import 'package:winwin/core/shell/app_routes.dart';
+import 'package:winwin/core/shell/app_scaffold.dart';
+import 'package:winwin/http/loading_state.dart';
+import 'package:winwin/http/member.dart';
 import 'package:winwin/models/user/user_info.dart';
+import 'package:winwin/pages/download/download_page.dart';
+import 'package:winwin/pages/fav/fav_page.dart';
+import 'package:winwin/pages/history/history_page.dart';
 import 'package:winwin/pages/login/login_page.dart';
 import 'package:winwin/pages/member/member_space_page.dart';
 import 'package:winwin/pages/setting/setting_page.dart';
 import 'package:winwin/pages/setting/widgets/normal_item.dart';
+import 'package:winwin/pages/toview/toview_page.dart';
+import 'package:winwin/theme/app_colors.dart';
+import 'package:winwin/theme/app_data_colors.dart';
+import 'package:winwin/theme/app_icons.dart';
+import 'package:winwin/theme/app_shapes.dart';
+import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/colors.dart';
-import 'package:winwin/theme/style.dart';
-import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/ui/adaptive/adaptive.dart';
 import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 import 'package:winwin/ui/profile/widgets/profile_sections.dart';
-import 'package:winwin/theme/app_icons.dart';
-import 'package:winwin/core/shell/app_routes.dart';
-import 'package:winwin/core/shell/app_dialogs.dart';
-import 'package:winwin/core/shell/app_scaffold.dart';
-import 'package:teak_ui/teak_ui.dart';
-import 'package:winwin/common/widgets/app_dialog_shell.dart';
-import 'package:winwin/theme/app_typography.dart';
-import 'package:winwin/theme/app_shapes.dart';
 
-/// 个人页 — 顶部复用用户空间的用户信息卡片（头像/昵称/会员/等级/经验条/
-/// 关注·粉丝·硬币·获赞统计），下方为离线缓存/收藏/历史/稍后再看与设置组。
+/// 个人页 — 卡片化自适应布局（设计稿 v5 落地）。
 ///
 /// 结构：
 /// ```
 /// ┌────────────────────────────────────────────┐
-/// │ ┌──┐  昵称 [大会员][LV] [粉丝牌]            │
-/// │ │av│  [LV  EXP ====bar====]               │ 用户信息卡片
-/// │ └──┘  UID: xxx                            │
-/// │       关注   粉丝   硬币   获赞            │ 统计行（硬币在粉丝右侧）
+/// │ 用户信息主卡（framed UserInfoCard）          │
+/// │  · 窄窗：经验条通栏在上，四统计块另起一行     │
+/// │  · 宽窗（窗口 ≥ 1280）：经验条压缩左侧 32%，  │
+/// │    关注/粉丝/硬币/获赞并排嵌入右侧同一行      │
 /// ├────────────────────────────────────────────┤
-/// │ 离线缓存 [>]                           [🔄]│
-/// │ [===== 横向直接展示内容卡片列表 =====]     │
+/// │ 快捷入口（四宫格，AdaptiveGrid）             │
 /// ├────────────────────────────────────────────┤
-/// │ 我的收藏 [>]                           [🔄]│
-/// │ [===== 横向直接展示内容卡片列表 =====]     │
+/// │ 离线缓存（横幅状态卡）                       │
 /// ├────────────────────────────────────────────┤
-/// │ 历史记录 [>]                           [🔄]│
-/// │ [===== 横向直接展示内容卡片列表 =====]     │
+/// │ AdaptiveStack：我的收藏 / 历史记录 / 稍后再看 │
+/// │  · 窄窗：一行一个，卡内多行多列自适应网格      │
+/// │  · 宽窗（≥1280）：一行三个，每卡 2×2 网格     │
 /// ├────────────────────────────────────────────┤
-/// │ 稍后再看 [>]                           [🔄]│
-/// │ [===== 横向直接展示内容卡片列表 =====]     │
-/// ├────────────────────────────────────────────┤
-/// │ 账号切换                                >  │
-/// │ 退出登录                                >  │ AppGroup
-/// │ 设置                                    >  │
+/// │ 设置卡（账号切换 / 设置 / 退出登录）          │
+/// │  · 窄窗：一行一个（纵向 + 横向分割线）         │
+/// │  · 宽窗（≥1280）：一行三个（三列 + 纵向分割线）│
 /// └────────────────────────────────────────────┘
 /// ```
 class ProfilePage extends StatefulWidget {
@@ -78,6 +78,12 @@ class _ProfilePageState extends State<ProfilePage> {
   /// 我的页主滚动控制器：接入滚轮补间（默认控制器仍是逐刻度硬跳）。
   final ScrollController _scrollController = AppScrollController();
 
+  /// 快捷入口数量（由各分区加载完成后回填）。
+  final ValueNotifier<int?> _downloadCount = ValueNotifier<int?>(null);
+  final ValueNotifier<int?> _favCount = ValueNotifier<int?>(null);
+  final ValueNotifier<int?> _historyCount = ValueNotifier<int?>(null);
+  final ValueNotifier<int?> _toviewCount = ValueNotifier<int?>(null);
+
   /// 自己的详细卡片数据（获赞 / 经验进度，供用户信息卡片使用）。
   MemberCardInfoData? _cardInfo;
   int? _cardInfoMid;
@@ -92,6 +98,10 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _downloadCount.dispose();
+    _favCount.dispose();
+    _historyCount.dispose();
+    _toviewCount.dispose();
     AccountService().removeListener(_onAccountChanged);
     super.dispose();
   }
@@ -151,22 +161,67 @@ class _ProfilePageState extends State<ProfilePage> {
             controller: _scrollController,
             padding: const EdgeInsets.only(top: 16, bottom: 100),
             physics: const AlwaysScrollableScrollPhysics(),
-            children: [
-              _buildProfileHeader(context, info, isLogin),
-              ProfileDownloadSection(key: _downloadKey),
-              const SizedBox(height: 12),
-              ProfileFavSection(key: _favKey),
-              const SizedBox(height: 12),
-              ProfileHistorySection(
-                key: _historyKey,
-                onNavigate: widget.onNavigate,
-              ),
-              const SizedBox(height: 12),
-              ProfileToviewSection(key: _toviewKey),
-              const SizedBox(height: Style.md),
-              _SettingsGroup(
-                isLogin: isLogin,
-                onLogout: _onLogout,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1360),
+                    child: AdaptiveContainer(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        _buildProfileHeader(context, info, isLogin),
+                        const SizedBox(height: 12),
+                        _QuickEntryCard(
+                          isLogin: isLogin,
+                          downloadCount: _downloadCount,
+                          favCount: _favCount,
+                          historyCount: _historyCount,
+                          toviewCount: _toviewCount,
+                          onOpenDownload: () => showDownloadPage(context),
+                          onOpenFav: () => _openFavPage(context),
+                          onOpenHistory: () => _gotoHistory(context),
+                          onOpenToview: () => _openToviewPage(context),
+                        ),
+                        const SizedBox(height: 12),
+                        ProfileDownloadSection(
+                          key: _downloadKey,
+                          onCountChanged: (int? v) => _downloadCount.value = v,
+                        ),
+                        const SizedBox(height: 12),
+                        AdaptiveStack(
+                          spacing: 12,
+                          wideSpacing: 16,
+                          runSpacing: 12,
+                          children: <Widget>[
+                            ProfileFavSection(
+                              key: _favKey,
+                              onCountChanged: (int? v) => _favCount.value = v,
+                            ),
+                            ProfileHistorySection(
+                              key: _historyKey,
+                              onNavigate: widget.onNavigate,
+                              onCountChanged: (int? v) =>
+                                  _historyCount.value = v,
+                            ),
+                            ProfileToviewSection(
+                              key: _toviewKey,
+                              onCountChanged: (int? v) =>
+                                  _toviewCount.value = v,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _SettingsGroup(
+                          isLogin: isLogin,
+                          onLogout: _onLogout,
+                        ),
+                      ],
+                    ),
+                  ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -175,7 +230,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// 顶部用户信息区：复用用户空间的用户信息卡片，统计行在粉丝右侧追加硬币。
+  /// 顶部用户信息区：我的页主卡形态（framed），窄/宽窗自适应经验条与统计行。
   Widget _buildProfileHeader(
     BuildContext context,
     UserInfoModel? info,
@@ -185,34 +240,37 @@ class _ProfilePageState extends State<ProfilePage> {
       return _LoginPromptCard(onTap: () => showLoginPage(context));
     }
     final mid = info?.mid ?? 0;
+    void openSpace() {
+      if (mid > 0) {
+        Navigator.push(
+          context,
+          AppRoute(builder: (_) => MemberSpacePage(mid: mid)),
+        );
+      }
+    }
+
     return MouseRegion(
       cursor: mid > 0 ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: mid > 0
-            ? () => Navigator.push(
-                  context,
-                  AppRoute(builder: (_) => MemberSpacePage(mid: mid)),
-                )
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: UserInfoCard(
-            mid: mid,
-            card: _memberCardFrom(info),
-            cardInfo: _cardInfoFor(info),
-            silence: info?.silence,
-            isOwner: true,
-            extraStatsAfterFans: [
-              UserInfoStat(
-                overrideKey: 'profile.coins',
-                title: '硬币数',
-                label: '硬币',
-                count: info?.money?.toInt() ?? info?.coins,
-                icon: AppIcons.coin(),
-              ),
-            ],
-          ),
+        onTap: mid > 0 ? openSpace : null,
+        child: UserInfoCard(
+          mid: mid,
+          card: _memberCardFrom(info),
+          cardInfo: _cardInfoFor(info),
+          silence: info?.silence,
+          isOwner: true,
+          framed: true,
+          onOpenSpace: mid > 0 ? openSpace : null,
+          extraStatsAfterFans: [
+            UserInfoStat(
+              overrideKey: 'profile.coins',
+              title: '硬币数',
+              label: '硬币',
+              count: info?.money?.toInt() ?? info?.coins,
+              icon: AppIcons.coin(),
+            ),
+          ],
         ),
       ),
     );
@@ -261,6 +319,26 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void _gotoHistory(BuildContext context) {
+    if (widget.onNavigate != null) {
+      widget.onNavigate!(AppPage.history);
+    } else {
+      showHistoryPage(context);
+    }
+  }
+
+  void _openFavPage(BuildContext context) {
+    Navigator.of(context)
+        .push(AppRoute<void>(builder: (_) => const FavPage()))
+        .then((_) => _favKey.currentState?.reload());
+  }
+
+  void _openToviewPage(BuildContext context) {
+    Navigator.of(context)
+        .push(AppRoute<void>(builder: (_) => const ToviewPage()))
+        .then((_) => _toviewKey.currentState?.reload());
+  }
+
   Future<void> _onLogout(BuildContext context) async {
     final confirmed = await showAppDialog<bool>(
       context: context,
@@ -269,7 +347,16 @@ class _ProfilePageState extends State<ProfilePage> {
         content: const Text('确定要退出当前账号吗？'),
         actions: [
           MiuixTextButton('取消', onPressed: () => Navigator.pop(ctx, false)),
-          MiuixTextButton('确定', onPressed: () => Navigator.pop(ctx, true), colors: MiuixButtonColors(color: AppColors.transparent, disabledColor: AppColors.transparent, contentColor: AppColors.red, disabledContentColor: AppColors.red)),
+          MiuixTextButton(
+            '确定',
+            onPressed: () => Navigator.pop(ctx, true),
+            colors: MiuixButtonColors(
+              color: AppColors.transparent,
+              disabledColor: AppColors.transparent,
+              contentColor: AppColors.red,
+              disabledContentColor: AppColors.red,
+            ),
+          ),
         ],
       ),
     );
@@ -279,7 +366,7 @@ class _ProfilePageState extends State<ProfilePage> {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 未登录提示卡片 — 头像 + 点击登录 / 登录后同步你的账户数据
+// 未登录主卡 — 点击登录 / 登录后同步账户数据
 // ════════════════════════════════════════════════════════════════
 
 class _LoginPromptCard extends StatelessWidget {
@@ -291,60 +378,126 @@ class _LoginPromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = TeakTheme.of(context);
     final cs = tokens.colors;
-    const typo = AppTypography.miuix;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          child: Row(
-            children: [
-              Container(
-                width: 78,
-                height: 78,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      biliPink,
-                      biliPink.withValues(alpha: 0.7),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: AppColors.white.withValues(alpha: 0.3),
-                    width: 1.5,
+    final bool isDark = tokens.isDark;
+    final double radius = AppShapes.miuix.large.x;
+
+    return MiuixPressable(
+      feedbackType: MiuixPressFeedbackType.sink,
+      sinkAmount: 0.98,
+      onPressed: onTap,
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
+        decoration: BoxDecoration(
+          color: cs.surfaceContainer,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(1.0, -1.0),
+                      radius: 1.15,
+                      colors: <Color>[
+                        cs.primary.withValues(alpha: isDark ? 0.17 : 0.20),
+                        cs.primary.withValues(alpha: 0.0),
+                      ],
+                      stops: const <double>[0.0, 0.68],
+                    ),
                   ),
                 ),
-                child: AppIcon(AppIcons.profile(),
-                    color: AppColors.white, size: 36),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '点击登录',
-                      style: tokens.ink.copyWith(
-                        height: 1,
-                        fontWeight: typo.titleWeight,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: <Color>[
+                          cs.primary,
+                          cs.primary.withValues(alpha: 0.7),
+                        ],
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: cs.primary.withValues(alpha: 0.25),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: AppIcon(
+                        AppIcons.profile(),
+                        color: AppColors.white,
+                        size: 34,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '登录后同步你的账户数据',
-                      style: tokens.ink.copyWith(
-                        color: cs.onSurface.withValues(alpha: 0.6),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          '点击登录',
+                          style: tokens.ink.copyWith(
+                            fontSize: AppFontSizes.headlineSmall,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '登录后同步你的账户数据、收藏与观看历史',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.bodyMedium,
+                            color: cs.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: cs.primary,
+                      borderRadius: BorderRadius.circular(100),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: cs.primary.withValues(alpha: 0.32),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        '立即登录',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.bodyMedium,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onPrimary,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -352,7 +505,199 @@ class _LoginPromptCard extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 设置组 — 账号切换 / 退出登录 / 设置（AppGroup + AppListItem）
+// 快捷入口 — 四宫格（AdaptiveGrid，最小项宽 140）
+// ════════════════════════════════════════════════════════════════
+
+class _QuickEntryCard extends StatelessWidget {
+  const _QuickEntryCard({
+    required this.isLogin,
+    required this.downloadCount,
+    required this.favCount,
+    required this.historyCount,
+    required this.toviewCount,
+    required this.onOpenDownload,
+    required this.onOpenFav,
+    required this.onOpenHistory,
+    required this.onOpenToview,
+  });
+
+  final bool isLogin;
+  final ValueListenable<int?> downloadCount;
+  final ValueListenable<int?> favCount;
+  final ValueListenable<int?> historyCount;
+  final ValueListenable<int?> toviewCount;
+  final VoidCallback onOpenDownload;
+  final VoidCallback onOpenFav;
+  final VoidCallback onOpenHistory;
+  final VoidCallback onOpenToview;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TeakTheme.of(context);
+    final cs = tokens.colors;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppShapes.miuix.large.x),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: <Widget>[
+                Text(
+                  '快捷入口',
+                  style: tokens.ink.copyWith(
+                    fontSize: AppFontSizes.titleMedium,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '常用功能与内容入口',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.labelMedium,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          ListenableBuilder(
+            listenable: Listenable.merge(<Listenable>[
+              downloadCount,
+              favCount,
+              historyCount,
+              toviewCount,
+            ]),
+            builder: (BuildContext context, Widget? _) {
+              final String? d = downloadCount.value?.toString();
+              final String? f = favCount.value?.toString();
+              final String? h = historyCount.value?.toString();
+              final String? t = toviewCount.value?.toString();
+              return AdaptiveGrid(
+                minItemWidth: 140,
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  _QuickTile(
+                    icon: AppIcons.download(),
+                    label: '离线缓存',
+                    subtitle: d != null ? '$d 个缓存' : '本地缓存',
+                    color: cs.primary,
+                    onTap: onOpenDownload,
+                  ),
+                  _QuickTile(
+                    icon: AppIcons.favorite(),
+                    label: '我的收藏',
+                    subtitle: isLogin
+                        ? (f != null ? '$f 个收藏夹' : '我的收藏')
+                        : '登录后同步',
+                    color: AppDataColors.msgAt,
+                    onTap: onOpenFav,
+                  ),
+                  _QuickTile(
+                    icon: AppIcons.history(),
+                    label: '历史记录',
+                    subtitle: isLogin
+                        ? (h != null ? '$h 条记录' : '历史记录')
+                        : '登录后同步',
+                    color: AppDataColors.msgReply,
+                    onTap: onOpenHistory,
+                  ),
+                  _QuickTile(
+                    icon: AppIcons.watchLater(),
+                    label: '稍后再看',
+                    subtitle: isLogin
+                        ? (t != null ? '$t 个视频' : '稍后再看')
+                        : '登录后同步',
+                    color: AppDataColors.medalPurple,
+                    onTap: onOpenToview,
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TeakTheme.of(context);
+    final cs = tokens.colors;
+    return MiuixPressable(
+      feedbackType: MiuixPressFeedbackType.sink,
+      sinkAmount: 0.98,
+      onPressed: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                child: AppIcon(icon, size: 22, color: color),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.ink.copyWith(
+                fontSize: AppFontSizes.bodyMedium,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppFontSizes.labelMedium,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// 设置卡 — 账号切换 / 设置 / 退出登录（AdaptiveStack：一行一个 ↔ 一行三个）
 // ════════════════════════════════════════════════════════════════
 
 class _SettingsGroup extends StatelessWidget {
@@ -367,35 +712,40 @@ class _SettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = TeakTheme.of(context).colors;
-    const shapes = AppShapes.miuix;
-    // 阶段5d-L1：M3 分支已移除。
-    final r = Radius.circular(shapes.large.x);
 
-    // NormalItem.getTrailing 的签名已随 B2-t 迁移为 TeakTokens。
-    Widget trailingChevron(TeakTokens tokens) => AppIcon(AppIcons.chevronForward(),
+    Widget trailingChevron(TeakTokens tokens) => AppIcon(
+          AppIcons.chevronForward(),
           size: 14,
           color: tokens.colors.onSurfaceVariant,
         );
 
-    return Column(
-      children: [
-        AppGroup(
-          margin: const EdgeInsets.symmetric(horizontal: Style.lg),
-          children: [
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppShapes.miuix.large.x),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: AdaptiveBuilder(
+        builder: (BuildContext context, AdaptiveMetrics metrics) {
+          final bool wide = metrics.atLeast(AdaptiveSizeClass.md);
+          final List<Widget> rows = <Widget>[
             NormalItem(
               leading: AppIcon(AppIcons.switchAccount(), color: cs.primary),
-              title: '账号切换',
+              title: isLogin ? '账号切换' : '登录 / 切换账号',
               getTrailing: trailingChevron,
-              borderRadius: isLogin
-                  ? BorderRadius.vertical(top: r)
-                  : BorderRadius.all(r),
-              // 直接进入登录页（**无论当前是否已登录**）：账号切换的入口语义
-              // 就是去登录页换一个账号登录。原实现走 `_guarded` + 空回调，
-              // 导致「已登录」时点击毫无反应（未登录时才偶然可用）。
               onTap: (ctx, _) {
                 AppLogger.w('Coverage', 'profile account-switch → login page');
                 showLoginPage(context);
               },
+            ),
+            NormalItem(
+              leading: AppIcon(AppIcons.settings(), color: cs.primary),
+              title: '设置',
+              getTrailing: trailingChevron,
+              onTap: (ctx, _) => Navigator.push(
+                context,
+                AppRoute(builder: (_) => const SettingPage()),
+              ),
             ),
             if (isLogin)
               NormalItem(
@@ -403,28 +753,49 @@ class _SettingsGroup extends StatelessWidget {
                 title: '退出登录',
                 titleStyle: const TextStyle(color: AppColors.red),
                 getTrailing: trailingChevron,
-                borderRadius: BorderRadius.vertical(bottom: r),
                 onTap: (ctx, _) => onLogout(context),
               ),
-          ],
-        ),
-        const SizedBox(height: Style.md),
-        AppGroup(
-          margin: const EdgeInsets.symmetric(horizontal: Style.lg),
-          children: [
-            NormalItem(
-              leading: AppIcon(AppIcons.settings(), color: cs.primary),
-              title: '设置',
-              getTrailing: trailingChevron,
-              borderRadius: BorderRadius.all(r),
-              onTap: (ctx, _) => Navigator.push(
-                context,
-                AppRoute(builder: (_) => const SettingPage()),
+          ];
+
+          if (wide) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  for (int i = 0; i < rows.length; i++) ...<Widget>[
+                    if (i > 0)
+                      Container(
+                        width: 1,
+                        height: 24,
+                        color: cs.outlineVariant.withValues(alpha: 0.85),
+                      ),
+                    Expanded(child: rows[i]),
+                  ],
+                ],
               ),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < rows.length; i++) ...<Widget>[
+                  if (i > 0)
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.only(left: 50, right: 16),
+                      color: cs.outlineVariant.withValues(alpha: 0.85),
+                    ),
+                  rows[i],
+                ],
+              ],
             ),
-          ],
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 }

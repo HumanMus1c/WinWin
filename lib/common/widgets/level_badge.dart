@@ -84,6 +84,10 @@ class LevelExpBar extends StatelessWidget {
     this.isSenior = false,
     this.currentExpOverrideKey,
     this.nextExpOverrideKey,
+    this.barWidth = 140,
+    this.showLevelBadge = true,
+    this.leadingLabel,
+    this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
   });
 
   final int level;
@@ -95,6 +99,18 @@ class LevelExpBar extends StatelessWidget {
   /// 演示模式经验值覆盖键（传入后 EXP 数值可点击编辑，进度条随覆盖值联动）。
   final String? currentExpOverrideKey;
   final String? nextExpOverrideKey;
+
+  /// 进度条宽度（默认 140；传 [double.infinity] 时撑满可用宽度）。
+  final double barWidth;
+
+  /// 是否显示等级徽章（我的页主卡不再重复渲染 LV 徽章）。
+  final bool showLevelBadge;
+
+  /// 头部左侧引导文案（如「等级经验」）；传入后头部变为两端对齐。
+  final String? leadingLabel;
+
+  /// 面板内边距。
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +204,7 @@ class LevelExpBar extends StatelessWidget {
     const barHeight = 3.0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: padding,
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: shapes.smallBorder,
@@ -198,10 +214,18 @@ class LevelExpBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: leadingLabel == null
+                ? MainAxisSize.min
+                : MainAxisSize.max,
             children: [
-              LevelBadge(level: level, isSenior: isSenior, height: 14, fontSize: AppFontSizes.caption),
-              const SizedBox(width: 6),
+              if (showLevelBadge) ...[
+                LevelBadge(level: level, isSenior: isSenior, height: 14, fontSize: AppFontSizes.caption),
+                const SizedBox(width: 6),
+              ],
+              if (leadingLabel != null) ...[
+                Text(leadingLabel!, style: expTextStyle),
+                const Spacer(),
+              ],
               expText,
             ],
           ),
@@ -210,7 +234,7 @@ class LevelExpBar extends StatelessWidget {
           const SizedBox(height: 4),
           // 阶段5d-L1：M3 分支已移除。
           SizedBox(
-            width: 140,
+            width: barWidth,
             height: barHeight,
             child: MiuixLinearProgressIndicator(
               progress: progress,

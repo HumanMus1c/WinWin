@@ -22,18 +22,26 @@ import 'package:winwin/pages/fav/fav_page.dart';
 import 'package:winwin/pages/history/history_page.dart';
 import 'package:winwin/pages/toview/toview_page.dart';
 import 'package:winwin/pages/video/detail_page.dart';
+import 'package:winwin/ui/adaptive/adaptive.dart';
 import 'package:winwin/ui/components/frosted_bottom_bar.dart';
 import 'package:winwin/ui/profile/widgets/profile_horizontal_section.dart';
 import 'package:winwin/utils/duration_utils.dart';
 import 'package:winwin/theme/app_icons.dart';
 import 'package:winwin/core/shell/app_routes.dart';
 
+/// 三列形态下每卡露 4 条；单列堆叠形态下露 8 条。
+int _visibleCount(AdaptiveMetrics metrics) =>
+    metrics.atLeast(AdaptiveSizeClass.md) ? 4 : 8;
+
 // ════════════════════════════════════════════════════════════════
-// 1. 离线缓存行 (ProfileDownloadSection)
+// 1. 离线缓存卡 (ProfileDownloadSection)
 // ════════════════════════════════════════════════════════════════
 
 class ProfileDownloadSection extends StatefulWidget {
-  const ProfileDownloadSection({super.key});
+  const ProfileDownloadSection({super.key, this.onCountChanged});
+
+  /// 缓存项目数变化回调（供「我的」页快捷入口展示数量）。
+  final ValueChanged<int?>? onCountChanged;
 
   @override
   State<ProfileDownloadSection> createState() => ProfileDownloadSectionState();
@@ -54,7 +62,8 @@ class ProfileDownloadSectionState extends State<ProfileDownloadSection> {
     if (!mounted) return;
     setState(() => _isRefreshing = true);
     try {
-      final customPath = GStorage.setting.get(SettingBoxKey.downloadPath) as String?;
+      final customPath =
+          GStorage.setting.get(SettingBoxKey.downloadPath) as String?;
       Directory dir;
       if (customPath != null && customPath.isNotEmpty) {
         dir = Directory(customPath);
@@ -78,6 +87,7 @@ class ProfileDownloadSectionState extends State<ProfileDownloadSection> {
           _loading = false;
           _isRefreshing = false;
         });
+        widget.onCountChanged?.call(count);
       }
     } catch (_) {
       if (mounted) {
@@ -86,44 +96,59 @@ class ProfileDownloadSectionState extends State<ProfileDownloadSection> {
           _loading = false;
           _isRefreshing = false;
         });
+        widget.onCountChanged?.call(0);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileSectionHeader(
-          title: '离线缓存',
-          count: _downloadCount > 0 ? _downloadCount : null,
-          onTapTitle: () => showDownloadPage(context),
-          onRefresh: reload,
-          isRefreshing: _isRefreshing,
-        ),
-        if (_loading)
-          const ProfileCardSkeleton(height: 120)
-        else
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.offlineEmpty()),
-            message: _downloadCount > 0
-                ? '已缓存 $_downloadCount 个项目'
-                : '暂无离线缓存视频',
-            actionText: '进入离线缓存管理 >',
-            onTap: () => showDownloadPage(context),
+    return ProfileSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ProfileSectionHeader(
+            title: '离线缓存',
+            count: _downloadCount > 0 ? _downloadCount : null,
+            onTapTitle: () => showDownloadPage(context),
+            onRefresh: reload,
+            isRefreshing: _isRefreshing,
           ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+            child: _loading
+                ? ProfileBanner(
+                    icon: AppIcons.download(),
+                    title: '正在读取离线缓存…',
+                  )
+                : ProfileBanner(
+                    icon: _downloadCount > 0
+                        ? AppIcons.download()
+                        : AppIcons.offlineEmpty(),
+                    title: _downloadCount > 0
+                        ? '已缓存 $_downloadCount 个项目'
+                        : '暂无离线缓存视频',
+                    subtitle: _downloadCount > 0
+                        ? '离线缓存的内容可随时无网观看'
+                        : '下载视频后可离线观看',
+                    actionText: '进入管理',
+                    onTap: () => showDownloadPage(context),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 // ════════════════════════════════════════════════════════════════
-// 2. 我的收藏行 (ProfileFavSection)
+// 2. 我的收藏卡 (ProfileFavSection)
 // ════════════════════════════════════════════════════════════════
 
 class ProfileFavSection extends StatefulWidget {
-  const ProfileFavSection({super.key});
+  const ProfileFavSection({super.key, this.onCountChanged});
+
+  final ValueChanged<int?>? onCountChanged;
 
   @override
   State<ProfileFavSection> createState() => ProfileFavSectionState();
@@ -166,6 +191,7 @@ class ProfileFavSectionState extends State<ProfileFavSection> {
           _isRefreshing = false;
           _error = '请先登录';
         });
+        widget.onCountChanged?.call(null);
       }
       return;
     }
@@ -184,6 +210,7 @@ class ProfileFavSectionState extends State<ProfileFavSection> {
           _isRefreshing = false;
           _error = null;
         });
+        widget.onCountChanged?.call(_totalCount);
       case Error(:final errMsg):
         setState(() {
           _loading = false;
@@ -192,6 +219,7 @@ class ProfileFavSectionState extends State<ProfileFavSection> {
             _error = errMsg ?? '加载失败';
           }
         });
+        if (_folders.isEmpty) widget.onCountChanged?.call(null);
       case Loading():
         break;
     }
@@ -199,64 +227,82 @@ class ProfileFavSectionState extends State<ProfileFavSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileSectionHeader(
-          title: '我的收藏',
-          count: _totalCount,
-          onTapTitle: () => _openFavPage(context),
-          onRefresh: reload,
-          isRefreshing: _isRefreshing,
-        ),
-        if (Pref.demoMode || (_loading && _folders.isEmpty))
-          const ProfileCardSkeleton(height: 165)
-        else if (_error == '请先登录')
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.profile()),
-            message: '登录后可同步我的收藏',
-            actionText: '点击去登录',
-            onTap: () => LoginGuard.requireLogin(context),
-          )
-        else if (_error != null && _folders.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.error()),
-            message: '收藏夹加载失败: $_error',
-            actionText: '点击重试',
-            onTap: reload,
-          )
-        else if (_folders.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.folder()),
-            message: '暂无收藏夹',
-            actionText: '前往收藏夹 >',
-            onTap: () => _openFavPage(context),
-          )
-        else
-          ProfileHorizontalList(
-            height: 165,
-            itemCount: _folders.length,
-            hasMore: (_totalCount ?? 0) > _folders.length,
-            onMore: () => _openFavPage(context),
-            itemBuilder: (context, index) {
-              final item = _folders[index];
-              return ProfileFavFolderCard(
-                title: item.title,
-                cover: item.cover,
-                count: item.mediaCount,
-                isPublic: item.isPublic,
-                heroTag: 'profile_fav_${item.id}',
-                onTap: () {
-                  Navigator.of(context).push(
-                    AppRoute<void>(
-                      builder: (_) => FavDetailPage(folder: item),
-                    ),
-                  ).then((_) => reload());
-                },
-              );
-            },
+    final Widget body;
+    if (Pref.demoMode || (_loading && _folders.isEmpty)) {
+      body = const ProfileGridSkeleton();
+    } else if (_error == '请先登录') {
+      body = ProfileBanner(
+        icon: AppIcons.profile(),
+        title: '登录后可同步我的收藏',
+        subtitle: '收藏夹与视频进度将跟随账号同步',
+        actionText: '去登录',
+        onTap: () => LoginGuard.requireLogin(context),
+      );
+    } else if (_error != null && _folders.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.error(),
+        title: '收藏夹加载失败: $_error',
+        actionText: '点击重试',
+        onTap: reload,
+      );
+    } else if (_folders.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.folder(),
+        title: '暂无收藏夹',
+        actionText: '前往收藏夹',
+        onTap: () => _openFavPage(context),
+      );
+    } else {
+      body = AdaptiveBuilder(
+        builder: (BuildContext context, AdaptiveMetrics metrics) {
+          final List<FavFolderInfo> visible =
+              _folders.take(_visibleCount(metrics)).toList();
+          return AdaptiveGrid(
+            minItemWidth: 170,
+            spacing: 12,
+            runSpacing: 14,
+            columns: metrics.atLeast(AdaptiveSizeClass.md) ? 2 : null,
+            children: <Widget>[
+              for (final FavFolderInfo item in visible)
+                ProfileFolderCard(
+                  title: item.title,
+                  cover: item.cover,
+                  count: item.mediaCount,
+                  isPublic: item.isPublic,
+                  heroTag: 'profile_fav_${item.id}',
+                  onTap: () {
+                    Navigator.of(context)
+                        .push(
+                          AppRoute<void>(
+                            builder: (_) => FavDetailPage(folder: item),
+                          ),
+                        )
+                        .then((_) => reload());
+                  },
+                ),
+            ],
+          );
+        },
+      );
+    }
+
+    return ProfileSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ProfileSectionHeader(
+            title: '我的收藏',
+            count: _totalCount,
+            onTapTitle: () => _openFavPage(context),
+            onRefresh: reload,
+            isRefreshing: _isRefreshing,
           ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+            child: body,
+          ),
+        ],
+      ),
     );
   }
 
@@ -268,13 +314,18 @@ class ProfileFavSectionState extends State<ProfileFavSection> {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 3. 历史记录行 (ProfileHistorySection)
+// 3. 历史记录卡 (ProfileHistorySection)
 // ════════════════════════════════════════════════════════════════
 
 class ProfileHistorySection extends StatefulWidget {
-  const ProfileHistorySection({super.key, this.onNavigate});
+  const ProfileHistorySection({
+    super.key,
+    this.onNavigate,
+    this.onCountChanged,
+  });
 
   final ValueChanged<AppPage>? onNavigate;
+  final ValueChanged<int?>? onCountChanged;
 
   @override
   State<ProfileHistorySection> createState() => ProfileHistorySectionState();
@@ -315,12 +366,14 @@ class ProfileHistorySectionState extends State<ProfileHistorySection> {
           _isRefreshing = false;
           _error = '请先登录';
         });
+        widget.onCountChanged?.call(null);
       }
       return;
     }
 
     setState(() => _isRefreshing = true);
-    final res = await HistoryHttp.historyList(type: 'all', max: null, viewAt: null);
+    final res =
+        await HistoryHttp.historyList(type: 'all', max: null, viewAt: null);
 
     if (!mounted) return;
     switch (res) {
@@ -331,6 +384,7 @@ class ProfileHistorySectionState extends State<ProfileHistorySection> {
           _isRefreshing = false;
           _error = null;
         });
+        widget.onCountChanged?.call(_items.length);
       case Error(:final errMsg):
         setState(() {
           _loading = false;
@@ -339,6 +393,7 @@ class ProfileHistorySectionState extends State<ProfileHistorySection> {
             _error = errMsg ?? '加载失败';
           }
         });
+        if (_items.isEmpty) widget.onCountChanged?.call(null);
       case Loading():
         break;
     }
@@ -354,104 +409,127 @@ class ProfileHistorySectionState extends State<ProfileHistorySection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileSectionHeader(
-          title: '历史记录',
-          onTapTitle: () => _gotoHistory(context),
-          onRefresh: reload,
-          isRefreshing: _isRefreshing,
-        ),
-        if (Pref.demoMode || (_loading && _items.isEmpty))
-          const ProfileCardSkeleton(height: 180)
-        else if (_error == '请先登录')
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.profile()),
-            message: '登录后可同步观看历史',
-            actionText: '点击去登录',
-            onTap: () => LoginGuard.requireLogin(context),
-          )
-        else if (_error != null && _items.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.error()),
-            message: '历史记录加载失败: $_error',
-            actionText: '点击重试',
-            onTap: reload,
-          )
-        else if (_items.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.historyEmpty()),
-            message: '暂无观看历史',
-            actionText: '前往查看 >',
-            onTap: () => _gotoHistory(context),
-          )
-        else
-          ProfileHorizontalList(
-            height: 180,
-            itemCount: _items.length,
-            hasMore: _items.length >= 10,
-            onMore: () => _gotoHistory(context),
-            itemBuilder: (context, index) {
-              final item = _items[index];
-              final duration = item.duration ?? 0;
-              final progress = item.progress ?? 0;
-              double? fraction;
-              if (progress > 0 && duration > 0) {
-                fraction = progress / duration;
-              } else if (progress == -1) {
-                fraction = 1.0;
-              }
+    final Widget body;
+    if (Pref.demoMode || (_loading && _items.isEmpty)) {
+      body = const ProfileGridSkeleton();
+    } else if (_error == '请先登录') {
+      body = ProfileBanner(
+        icon: AppIcons.profile(),
+        title: '登录后可同步观看历史',
+        subtitle: '观看进度会在多端之间自动同步',
+        actionText: '去登录',
+        onTap: () => LoginGuard.requireLogin(context),
+      );
+    } else if (_error != null && _items.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.error(),
+        title: '历史记录加载失败: $_error',
+        actionText: '点击重试',
+        onTap: reload,
+      );
+    } else if (_items.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.historyEmpty(),
+        title: '暂无观看历史',
+        actionText: '前往查看',
+        onTap: () => _gotoHistory(context),
+      );
+    } else {
+      body = AdaptiveBuilder(
+        builder: (BuildContext context, AdaptiveMetrics metrics) {
+          final List<HistoryItem> visible =
+              _items.take(_visibleCount(metrics)).toList();
+          return AdaptiveGrid(
+            minItemWidth: 170,
+            spacing: 12,
+            runSpacing: 14,
+            columns: metrics.atLeast(AdaptiveSizeClass.md) ? 2 : null,
+            children: <Widget>[
+              for (final HistoryItem item in visible)
+                _buildVideoCard(context, item),
+            ],
+          );
+        },
+      );
+    }
 
-              String? durationBadge;
-              if (duration > 0) {
-                durationBadge = DurationUtils.formatDuration(duration);
-              }
-
-              String subtitle = item.authorName ?? '';
-              if (progress > 0 && duration > 0) {
-                subtitle = '看到 ${DurationUtils.formatDuration(progress)} · $subtitle';
-              } else if (progress == -1) {
-                subtitle = '已看完 · $subtitle';
-              }
-
-              final bvid = item.history.bvid ?? '';
-
-              return ProfileVideoCard(
-                title: item.title ?? '未知视频',
-                cover: item.cover ?? '',
-                subtitle: subtitle,
-                durationBadge: durationBadge,
-                progressFraction: fraction,
-                heroTag: bvid.isNotEmpty ? 'profile_history_$bvid' : null,
-                onTap: () {
-                  if (bvid.isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      AppRoute(
-                        builder: (_) => VideoDetailPage(
-                          bvid: bvid,
-                          cover: item.cover,
-                          heroTag: 'profile_history_$bvid',
-                        ),
-                      ),
-                    ).then((_) => reload());
-                  }
-                },
-              );
-            },
+    return ProfileSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ProfileSectionHeader(
+            title: '历史记录',
+            count: _items.isNotEmpty ? _items.length : null,
+            onTapTitle: () => _gotoHistory(context),
+            onRefresh: reload,
+            isRefreshing: _isRefreshing,
           ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+            child: body,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoCard(BuildContext context, HistoryItem item) {
+    final int duration = item.duration ?? 0;
+    final int progress = item.progress ?? 0;
+    double? fraction;
+    if (progress > 0 && duration > 0) {
+      fraction = progress / duration;
+    } else if (progress == -1) {
+      fraction = 1.0;
+    }
+
+    String? durationBadge;
+    if (duration > 0) {
+      durationBadge = DurationUtils.formatDuration(duration);
+    }
+
+    String subtitle = item.authorName ?? '';
+    if (progress > 0 && duration > 0) {
+      subtitle = '看到 ${DurationUtils.formatDuration(progress)} · $subtitle';
+    } else if (progress == -1) {
+      subtitle = '已看完 · $subtitle';
+    }
+
+    final String bvid = item.history.bvid ?? '';
+
+    return ProfileVideoCard(
+      title: item.title ?? '未知视频',
+      cover: item.cover ?? '',
+      subtitle: subtitle,
+      durationBadge: durationBadge,
+      progressFraction: fraction,
+      heroTag: bvid.isNotEmpty ? 'profile_history_$bvid' : null,
+      onTap: () {
+        if (bvid.isNotEmpty) {
+          Navigator.push(
+            context,
+            AppRoute(
+              builder: (_) => VideoDetailPage(
+                bvid: bvid,
+                cover: item.cover,
+                heroTag: 'profile_history_$bvid',
+              ),
+            ),
+          ).then((_) => reload());
+        }
+      },
     );
   }
 }
 
 // ════════════════════════════════════════════════════════════════
-// 4. 稍后再看行 (ProfileToviewSection)
+// 4. 稍后再看卡 (ProfileToviewSection)
 // ════════════════════════════════════════════════════════════════
 
 class ProfileToviewSection extends StatefulWidget {
-  const ProfileToviewSection({super.key});
+  const ProfileToviewSection({super.key, this.onCountChanged});
+
+  final ValueChanged<int?>? onCountChanged;
 
   @override
   State<ProfileToviewSection> createState() => ProfileToviewSectionState();
@@ -494,6 +572,7 @@ class ProfileToviewSectionState extends State<ProfileToviewSection> {
           _isRefreshing = false;
           _error = '请先登录';
         });
+        widget.onCountChanged?.call(null);
       }
       return;
     }
@@ -511,6 +590,7 @@ class ProfileToviewSectionState extends State<ProfileToviewSection> {
           _isRefreshing = false;
           _error = null;
         });
+        widget.onCountChanged?.call(_totalCount);
       case Error(:final errMsg):
         setState(() {
           _loading = false;
@@ -519,6 +599,7 @@ class ProfileToviewSectionState extends State<ProfileToviewSection> {
             _error = errMsg ?? '加载失败';
           }
         });
+        if (_items.isEmpty) widget.onCountChanged?.call(null);
       case Loading():
         break;
     }
@@ -532,79 +613,99 @@ class ProfileToviewSectionState extends State<ProfileToviewSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ProfileSectionHeader(
-          title: '稍后再看',
-          count: _totalCount,
-          onTapTitle: () => _openToviewPage(context),
-          onRefresh: reload,
-          isRefreshing: _isRefreshing,
-        ),
-        if (Pref.demoMode || (_loading && _items.isEmpty))
-          const ProfileCardSkeleton(height: 180)
-        else if (_error == '请先登录')
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.profile()),
-            message: '登录后可查看稍后再看列表',
-            actionText: '点击去登录',
-            onTap: () => LoginGuard.requireLogin(context),
-          )
-        else if (_error != null && _items.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.error()),
-            message: '稍后再看加载失败: $_error',
-            actionText: '点击重试',
-            onTap: reload,
-          )
-        else if (_items.isEmpty)
-          ProfileEmptyCard(
-            icon: AppIcon(AppIcons.watchLater()),
-            message: '暂无稍后再看视频',
-            actionText: '前往稍后再看 >',
-            onTap: () => _openToviewPage(context),
-          )
-        else
-          ProfileHorizontalList(
-            height: 180,
-            itemCount: _items.length,
-            hasMore: (_totalCount ?? 0) > _items.length,
-            onMore: () => _openToviewPage(context),
-            itemBuilder: (context, index) {
-              final item = _items[index];
-              final duration = item.duration ?? 0;
-              final bvid = item.bvid ?? '';
+    final Widget body;
+    if (Pref.demoMode || (_loading && _items.isEmpty)) {
+      body = const ProfileGridSkeleton();
+    } else if (_error == '请先登录') {
+      body = ProfileBanner(
+        icon: AppIcons.profile(),
+        title: '登录后可查看稍后再看列表',
+        subtitle: '随时收藏想看的视频，稍后继续',
+        actionText: '去登录',
+        onTap: () => LoginGuard.requireLogin(context),
+      );
+    } else if (_error != null && _items.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.error(),
+        title: '稍后再看加载失败: $_error',
+        actionText: '点击重试',
+        onTap: reload,
+      );
+    } else if (_items.isEmpty) {
+      body = ProfileBanner(
+        icon: AppIcons.watchLater(),
+        title: '暂无稍后再看视频',
+        actionText: '前往稍后再看',
+        onTap: () => _openToviewPage(context),
+      );
+    } else {
+      body = AdaptiveBuilder(
+        builder: (BuildContext context, AdaptiveMetrics metrics) {
+          final List<LaterItem> visible =
+              _items.take(_visibleCount(metrics)).toList();
+          return AdaptiveGrid(
+            minItemWidth: 170,
+            spacing: 12,
+            runSpacing: 14,
+            columns: metrics.atLeast(AdaptiveSizeClass.md) ? 2 : null,
+            children: <Widget>[
+              for (final LaterItem item in visible)
+                _buildVideoCard(context, item),
+            ],
+          );
+        },
+      );
+    }
 
-              String? durationBadge;
-              if (duration > 0) {
-                durationBadge = DurationUtils.formatDuration(duration);
-              }
-
-              return ProfileVideoCard(
-                title: item.title ?? '未知视频',
-                cover: item.pic ?? '',
-                subtitle: item.owner?.name ?? '',
-                durationBadge: durationBadge,
-                heroTag: bvid.isNotEmpty ? 'profile_toview_$bvid' : null,
-                onTap: () {
-                  if (bvid.isNotEmpty) {
-                    Navigator.push(
-                      context,
-                      AppRoute(
-                        builder: (_) => VideoDetailPage(
-                          bvid: bvid,
-                          cover: item.pic,
-                          heroTag: 'profile_toview_$bvid',
-                        ),
-                      ),
-                    ).then((_) => reload());
-                  }
-                },
-              );
-            },
+    return ProfileSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ProfileSectionHeader(
+            title: '稍后再看',
+            count: _totalCount,
+            onTapTitle: () => _openToviewPage(context),
+            onRefresh: reload,
+            isRefreshing: _isRefreshing,
           ),
-      ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+            child: body,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoCard(BuildContext context, LaterItem item) {
+    final int duration = item.duration ?? 0;
+    final String bvid = item.bvid ?? '';
+
+    String? durationBadge;
+    if (duration > 0) {
+      durationBadge = DurationUtils.formatDuration(duration);
+    }
+
+    return ProfileVideoCard(
+      title: item.title ?? '未知视频',
+      cover: item.pic ?? '',
+      subtitle: item.owner?.name ?? '',
+      durationBadge: durationBadge,
+      heroTag: bvid.isNotEmpty ? 'profile_toview_$bvid' : null,
+      onTap: () {
+        if (bvid.isNotEmpty) {
+          Navigator.push(
+            context,
+            AppRoute(
+              builder: (_) => VideoDetailPage(
+                bvid: bvid,
+                cover: item.pic,
+                heroTag: 'profile_toview_$bvid',
+              ),
+            ),
+          ).then((_) => reload());
+        }
+      },
     );
   }
 }

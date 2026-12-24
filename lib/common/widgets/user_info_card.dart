@@ -25,6 +25,7 @@ import 'package:winwin/theme/app_typography.dart';
 import 'package:winwin/theme/colors.dart';
 import 'package:winwin/theme/style.dart';
 import 'package:winwin/ui/components/app_components.dart';
+import 'package:winwin/ui/adaptive/adaptive.dart';
 import 'package:winwin/ui/components/app_selectable_text.dart';
 import 'package:winwin/ui/components/app_tooltip.dart';
 import 'package:winwin/utils/image_utils.dart';
@@ -331,6 +332,8 @@ class UserInfoCard extends StatefulWidget {
     this.relationActions,
     this.extraStatsAfterFans = const [],
     this.onTap,
+    this.framed = false,
+    this.onOpenSpace,
   });
 
   final int mid;
@@ -354,6 +357,14 @@ class UserInfoCard extends StatefulWidget {
 
   /// 整卡点击回调（「我的」页点击进入自己的空间）。
   final VoidCallback? onTap;
+
+  /// 是否以「我的」页主卡形态渲染（白卡底 + 粉色渐变装饰 + 自适应经验条/统计行）。
+  ///
+  /// 默认 false，保持用户空间页原有渲染不变。
+  final bool framed;
+
+  /// 「个人空间」胶囊按钮回调（仅 [framed] 为 true 时渲染）。
+  final VoidCallback? onOpenSpace;
 
   @override
   State<UserInfoCard> createState() => _UserInfoCardState();
@@ -635,6 +646,25 @@ class _UserInfoCardState extends State<UserInfoCard> {
     final medal = card?.liveFansWearing?.detailV2;
     final followedUpper = card?.followingsFollowedUpper;
     final isOwner = widget.isOwner;
+
+    if (widget.framed) {
+      return _buildFramedCard(
+        context,
+        card: card,
+        cardInfo: cardInfo,
+        tokens: tokens,
+        cs: cs,
+        realVip: realVip,
+        isVip: isVip,
+        vipColor: vipColor,
+        realLevel: realLevel,
+        level: level,
+        isSenior: isSenior,
+        medal: medal,
+        followedUpper: followedUpper,
+        isOwner: isOwner,
+      );
+    }
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -997,6 +1027,555 @@ class _UserInfoCardState extends State<UserInfoCard> {
         onTap: widget.onTap,
         child: content,
       ),
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  // 我的页主卡形态（framed）
+  // ════════════════════════════════════════════════════════════════
+
+  /// 我的页主卡：白卡底 + 粉色渐变装饰 + 自适应「经验条 / 统计行」。
+  ///
+  /// 窄窗（内容宽 < MD）：经验条在上、四统计块另起一行；
+  /// 宽窗（内容宽 ≥ MD，即窗口 ≥ 1280）：经验条压缩到左侧约 32%，
+  /// 四个统计块并排嵌入右侧同一行（[AdaptiveInline]）。
+  Widget _buildFramedCard(
+    BuildContext context, {
+    required MemberCard? card,
+    required MemberCardInfoData? cardInfo,
+    required TeakTokens tokens,
+    required TeakColorScheme cs,
+    required int realVip,
+    required bool isVip,
+    required Color vipColor,
+    required int realLevel,
+    required int level,
+    required bool isSenior,
+    required MemberFansMedalDetail? medal,
+    required MemberFollowingsFollowedUpper? followedUpper,
+    required bool isOwner,
+  }) {
+    final bool isDark = tokens.isDark;
+
+    final Widget identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (card != null)
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              GestureDetector(
+                onTap: () => _copyToClipboard(
+                  Pref.demoMode ? kDemoDisplayName : (card.name ?? ''),
+                  '昵称已复制',
+                ),
+                child: Text(
+                  Pref.demoMode ? kDemoDisplayName : (card.name ?? '未知用户'),
+                  style: tokens.ink.copyWith(
+                    fontSize: AppFontSizes.headlineSmall,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                    color: isVip ? vipColor : null,
+                  ),
+                ),
+              ),
+              if (Pref.demoMode && isOwner)
+                DemoEditableChoice(
+                  overrideKey: 'profile.vipType',
+                  value: realVip,
+                  options: _kVipOptions,
+                  title: 'VIP 类型',
+                  builder: (BuildContext context, int? vip) {
+                    final int v = vip ?? realVip;
+                    if (v <= 0) return const SizedBox(width: 30, height: 16);
+                    return PBadge(
+                      text: v == 2 ? '年度大会员' : '大会员',
+                      type: PBadgeType.vip,
+                    );
+                  },
+                )
+              else if (isVip)
+                PBadge(
+                  text: card.vip?.labelText ??
+                      (realVip == 2 ? '年度大会员' : '大会员'),
+                  type: PBadgeType.vip,
+                ),
+              DemoEditableChoice(
+                overrideKey: 'profile.level',
+                value: realLevel,
+                options: _kLevelOptions,
+                title: '等级',
+                builder: (BuildContext context, int? lv) => LevelBadge(
+                  level: lv ?? realLevel,
+                  isSenior: isSenior,
+                ),
+              ),
+              if (medal != null || (isOwner && Pref.demoMode))
+                _DemoMedalEdit(
+                  visible: medal != null,
+                  medalName: medal?.medalName ?? '勋章',
+                  level: medal?.level ?? 1,
+                  backgroundColor: medal?.parsedBackgroundColor,
+                  nameColor: medal?.parsedTextColor,
+                ),
+            ],
+          )
+        else
+          const Row(
+            children: <Widget>[
+              SkeletonLine(width: 130, height: 22),
+              SizedBox(width: Style.sm),
+              SkeletonLine(width: 44, height: 18),
+            ],
+          ),
+        if (card == null) ...<Widget>[
+          const SizedBox(height: 6),
+          const SkeletonLine(width: 220, height: 14),
+        ] else if (card.sign?.isNotEmpty ?? false) ...<Widget>[
+          const SizedBox(height: 6),
+          AppSelectableText(
+            card.sign!.trim(),
+            style: tokens.ink.copyWith(
+              fontSize: AppFontSizes.bodyMedium,
+              color: cs.onSurface.withValues(alpha: 0.85),
+              height: 1.45,
+            ),
+          ),
+        ],
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: Style.md,
+          runSpacing: Style.xs,
+          children: <Widget>[
+            if (Pref.demoMode && !isOwner)
+              const SkeletonLine(width: 90, height: 12)
+            else if (isOwner && Pref.demoMode)
+              DemoEditableNumber(
+                overrideKey: 'space.uid',
+                value: widget.mid,
+                title: 'UID',
+                builder: (BuildContext context, num? v) => Text(
+                  'UID: ${v?.round() ?? widget.mid}',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.labelMedium,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              )
+            else
+              GestureDetector(
+                onTap: () =>
+                    _copyToClipboard(widget.mid.toString(), 'UID 已复制'),
+                child: Text(
+                  'UID: ${widget.mid}',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.labelMedium,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (card?.spaceTags.isNotEmpty ?? false)
+              for (final MemberSpaceTag tag in card!.spaceTags)
+                Text(
+                  tag.title ?? '',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.labelMedium,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+          ],
+        ),
+        if ((card?.officialVerify?.desc?.isNotEmpty ?? false) ||
+            (card?.officialVerify?.spliceTitle?.isNotEmpty ?? false)) ...<Widget>[
+          const SizedBox(height: Style.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Style.sm,
+              vertical: 3,
+            ),
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                AppIcon(
+                  AppIcons.verifiedUser(),
+                  size: 14,
+                  color: AppColors.amber700,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    card?.officialVerify?.desc ??
+                        card?.officialVerify?.spliceTitle ??
+                        '',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.bodySmall,
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (!Pref.demoMode &&
+            followedUpper != null &&
+            followedUpper.items.isNotEmpty) ...<Widget>[
+          const SizedBox(height: Style.sm),
+          MiuixPressable(
+            feedbackType: MiuixPressFeedbackType.sink,
+            sinkAmount: 0.98,
+            onPressed: () {
+              showMemberRelationPage(
+                context,
+                type: RelationType.followings,
+                vmid: widget.mid,
+              );
+            },
+            borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Style.sm,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
+              ),
+              child: Row(
+                children: <Widget>[
+                  _buildOverlappingAvatars(
+                    context,
+                    followedUpper.items.take(3).toList(),
+                  ),
+                  const SizedBox(width: Style.sm),
+                  Expanded(
+                    child: Text(
+                      '${followedUpper.items.map((e) => e.name ?? '').join('、')} 等人也关注了 TA',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppFontSizes.bodySmall,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  AppIcon(
+                    AppIcons.chevronForward(),
+                    size: 16,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        if (widget.silence == 1) ...<Widget>[
+          const SizedBox(height: Style.sm),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: Style.md,
+              vertical: Style.xs,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.red.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppShapes.miuix.tiny.x),
+              border: Border.all(color: AppColors.red.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: <Widget>[
+                AppIcon(AppIcons.block(), size: 16, color: AppColors.red),
+                const SizedBox(width: Style.sm),
+                Text(
+                  '该账号当前处于封禁状态',
+                  style: TextStyle(
+                    color: AppColors.red,
+                    fontSize: AppFontSizes.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final Widget header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            _buildAvatar(context, card, isOwner, cs),
+            if (card?.officialVerify?.isOfficial ?? false)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: cs.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: AppIcon(
+                    AppIcons.officialBolt(),
+                    size: 20,
+                    color: card?.officialVerify?.type == 0
+                        ? AppColors.amber600
+                        : AppColors.blue600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(width: Style.lg),
+        Expanded(child: identity),
+        if (widget.onOpenSpace != null) ...<Widget>[
+          const SizedBox(width: Style.sm),
+          MiuixPressable(
+            feedbackType: MiuixPressFeedbackType.sink,
+            sinkAmount: 0.98,
+            onPressed: widget.onOpenSpace,
+            borderRadius: BorderRadius.circular(100),
+            child: Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(color: cs.primary.withValues(alpha: 0.28)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    '个人空间',
+                    style: TextStyle(
+                      fontSize: AppFontSizes.bodySmall,
+                      fontWeight: FontWeight.w600,
+                      color: cs.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  AppIcon(
+                    AppIcons.chevronForward(),
+                    size: 13,
+                    color: cs.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final Widget metrics = AdaptiveInline(
+      leading: LevelExpBar(
+        level: level,
+        currentExp: cardInfo?.currentExp,
+        nextExp: cardInfo?.nextExp,
+        currentMin: cardInfo?.currentMin,
+        isSenior: isSenior,
+        currentExpOverrideKey: 'profile.exp',
+        nextExpOverrideKey: 'profile.expNext',
+        barWidth: double.infinity,
+        showLevelBadge: false,
+        leadingLabel: '等级经验',
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+      trailing: _buildFramedStats(context, card, cardInfo, cs),
+      stackedDivider: Padding(
+        padding: const EdgeInsets.only(top: 16, bottom: 4),
+        child: Container(
+          height: 1,
+          color: cs.outlineVariant.withValues(alpha: 0.85),
+        ),
+      ),
+      wideDivider: Container(
+        width: 1,
+        height: 32,
+        color: cs.outlineVariant.withValues(alpha: 0.85),
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppShapes.miuix.large.x),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(1.0, -1.0),
+                    radius: 1.15,
+                    colors: <Color>[
+                      cs.primary.withValues(alpha: isDark ? 0.17 : 0.20),
+                      cs.primary.withValues(alpha: 0.0),
+                    ],
+                    stops: const <double>[0.0, 0.68],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -74,
+            top: -96,
+            child: IgnorePointer(
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: cs.primary.withValues(alpha: 0.07),
+                    width: 34,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                header,
+                const SizedBox(height: 14),
+                metrics,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 我的页主卡统计行：四等分 + 发丝竖向分割线（宽/窄窗通用）。
+  Widget _buildFramedStats(
+    BuildContext context,
+    MemberCard? card,
+    MemberCardInfoData? cardInfo,
+    TeakColorScheme cs,
+  ) {
+    final List<Widget> cells = <Widget>[
+      _framedStatCell(
+        context,
+        icon: AppIcons.follow(),
+        overrideKey: 'profile.following',
+        title: '关注数',
+        label: '关注',
+        count: card?.following,
+        onTap: card != null
+            ? () => showMemberRelationPage(
+                  context,
+                  type: RelationType.followings,
+                  vmid: widget.mid,
+                )
+            : null,
+      ),
+      _framedStatCell(
+        context,
+        icon: AppIcons.fans(),
+        overrideKey: 'profile.follower',
+        title: '粉丝数',
+        label: '粉丝',
+        count: card?.fans ?? cardInfo?.follower,
+        onTap: card != null
+            ? () => showMemberRelationPage(
+                  context,
+                  type: RelationType.fans,
+                  vmid: widget.mid,
+                )
+            : null,
+      ),
+      for (final UserInfoStat stat in widget.extraStatsAfterFans)
+        _framedStatCell(
+          context,
+          icon: stat.icon,
+          overrideKey: stat.overrideKey,
+          title: stat.title,
+          label: stat.label,
+          count: stat.count,
+          onTap: stat.onTap,
+        ),
+      _framedStatCell(
+        context,
+        icon: AppIcons.like(),
+        overrideKey: 'profile.likes',
+        title: '获赞数',
+        label: '获赞',
+        count: card?.likes?.likeNum ?? cardInfo?.likeNum,
+      ),
+    ];
+
+    final Widget divider = Container(
+      width: 1,
+      height: 22,
+      color: cs.outlineVariant.withValues(alpha: 0.85),
+    );
+
+    return Row(
+      children: <Widget>[
+        for (int i = 0; i < cells.length; i++) ...<Widget>[
+          if (i > 0) divider,
+          Expanded(child: cells[i]),
+        ],
+      ],
+    );
+  }
+
+  Widget _framedStatCell(
+    BuildContext context, {
+    required IconData icon,
+    required String overrideKey,
+    required String title,
+    required String label,
+    required int? count,
+    VoidCallback? onTap,
+  }) {
+    Widget buildCell(BuildContext ctx, int? value) {
+      final Widget content = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Center(
+          child: _statItem(
+            ctx,
+            icon: icon,
+            label: label,
+            count: value,
+            onTap: null,
+          ),
+        ),
+      );
+      if (onTap == null) return content;
+      return MiuixPressable(
+        feedbackType: MiuixPressFeedbackType.sink,
+        sinkAmount: 0.98,
+        onPressed: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: content,
+      );
+    }
+
+    if (!widget.isOwner) return buildCell(context, count);
+    return DemoEditableNumber(
+      overrideKey: overrideKey,
+      value: count,
+      title: title,
+      builder: (BuildContext ctx, num? v) => buildCell(ctx, v?.toInt()),
     );
   }
 }
