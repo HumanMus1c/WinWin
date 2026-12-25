@@ -207,6 +207,14 @@ void main() {
       expect(profile.contains('spaceTags: _cardInfo?.spaceTags'), isTrue);
     });
 
+    test('我的页并行拉取 APP 空间卡片补齐 IP属地与学校标签', () {
+      final profile =
+          File('lib/ui/profile/profile_page.dart').readAsStringSync();
+      expect(profile.contains('MemberHttp.space(mid: mid)'), isTrue,
+          reason: 'Web 卡片接口不返回 space_tag，需从 APP 空间卡片补齐');
+      expect(profile.contains('spaceCard?.spaceTags'), isTrue);
+    });
+
     testWidgets('我的页 framed 卡渲染简介、UID、IP属地与学校信息', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1400, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));

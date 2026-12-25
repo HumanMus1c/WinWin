@@ -117,19 +117,52 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  /// 拉取自己的详细卡片数据（`/x/web-interface/card`，获赞 / 经验进度）。
+  /// 拉取自己的详细卡片数据：
+  /// - `/x/web-interface/card`：获赞 / 经验进度 / 简介；
+  /// - APP `/x/v2/space`：空间标签（IP 属地、学校信息，Web 卡片接口不返回）。
   ///
-  /// 失败静默降级：卡片其余字段由登录用户信息映射兜底，不阻断页面展示。
+  /// 两个请求并行；失败静默降级，卡片其余字段由登录用户信息映射兜底。
   Future<void> _loadCardInfo({bool force = false}) async {
     final mid = AccountService().userInfo?.mid;
     if (mid == null || mid <= 0) return;
     if (!force && mid == _cardInfoMid && _cardInfo != null) return;
     _cardInfoMid = mid;
-    final res = await MemberHttp.memberCardInfo(mid: mid);
+    final cardInfoFuture = MemberHttp.memberCardInfo(mid: mid);
+    final spaceFuture = MemberHttp.space(mid: mid);
+    final cardInfoRes = await cardInfoFuture;
+    final spaceRes = await spaceFuture;
     if (!mounted || _cardInfoMid != mid) return;
-    if (res case Success(:final response)) {
-      setState(() => _cardInfo = response);
-    }
+
+    MemberCardInfoData? ci;
+    MemberCard? spaceCard;
+    if (cardInfoRes case Success(:final response)) ci = response;
+    if (spaceRes case Success(:final response)) spaceCard = response.card;
+    if (ci == null && spaceCard == null) return;
+
+    final List<MemberSpaceTag> spaceTags =
+        (spaceCard?.spaceTags.isNotEmpty ?? false)
+            ? spaceCard!.spaceTags
+            : (ci?.spaceTags ?? const <MemberSpaceTag>[]);
+    final String? sign = (spaceCard?.sign?.isNotEmpty ?? false)
+        ? spaceCard!.sign
+        : ci?.sign;
+
+    setState(() {
+      _cardInfo = MemberCardInfoData(
+        currentLevel: ci?.currentLevel ?? spaceCard?.levelInfo?.currentLevel,
+        currentMin: ci?.currentMin,
+        currentExp: ci?.currentExp,
+        nextExp: ci?.nextExp,
+        archiveCount: ci?.archiveCount,
+        articleCount: ci?.articleCount,
+        follower: ci?.follower ?? spaceCard?.fans,
+        likeNum: ci?.likeNum ?? spaceCard?.likes?.likeNum,
+        spaceLImg: ci?.spaceLImg,
+        spaceSImg: ci?.spaceSImg,
+        sign: sign,
+        spaceTags: spaceTags,
+      );
+    });
   }
 
   Future<void> _onRefresh() async {
