@@ -165,5 +165,89 @@ void main() {
         reason: '图标应为正方形',
       );
     });
+
+    test('详细卡片接口解析简介与空间标签（IP属地/学校信息）', () {
+      final info = MemberCardInfoData.fromJson({
+        'card': {
+          'sign': '所有音乐已上传至播客电台',
+          'space_tag': [
+            {'title': 'IP属地：新疆'},
+            {'title': '添加学校信息'},
+          ],
+        },
+        'like_num': 11000,
+      });
+      expect(info.sign, '所有音乐已上传至播客电台');
+      expect(
+        info.spaceTags.map((e) => e.title).toList(),
+        ['IP属地：新疆', '添加学校信息'],
+      );
+
+      final web = MemberSpaceData.fromWebCard({
+        'card': {
+          'mid': 22296019,
+          'sign': '所有音乐已上传至播客电台',
+          'space_tag': [
+            {'title': 'IP属地：新疆'},
+            {'title': '添加学校信息'},
+          ],
+        },
+      });
+      expect(web.card?.sign, '所有音乐已上传至播客电台');
+      expect(
+        web.card?.spaceTags.map((e) => e.title).toList(),
+        ['IP属地：新疆', '添加学校信息'],
+      );
+    });
+
+    test('我的页将详细卡片简介与空间标签映射进用户信息卡片', () {
+      final profile =
+          File('lib/ui/profile/profile_page.dart').readAsStringSync();
+      expect(profile.contains('sign: _cardInfo?.sign'), isTrue);
+      expect(profile.contains('spaceTags: _cardInfo?.spaceTags'), isTrue);
+    });
+
+    testWidgets('我的页 framed 卡渲染简介、UID、IP属地与学校信息', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        appTestHost(
+          UserInfoCard(
+            mid: 22296019,
+            card: MemberCard(
+              mid: 22296019,
+              name: 'CyberHuman',
+              sign: '所有音乐已上传至播客电台',
+              spaceTags: [
+                MemberSpaceTag(title: 'IP属地：新疆'),
+                MemberSpaceTag(title: '添加学校信息'),
+              ],
+              level: 6,
+              fans: 240,
+              following: 1132,
+              likes: MemberLikes(likeNum: 11000),
+              levelInfo: MemberLevelInfo(currentLevel: 6),
+            ),
+            cardInfo: MemberCardInfoData(
+              currentLevel: 6,
+              currentExp: 28800,
+              nextExp: 28800,
+              follower: 240,
+              likeNum: 11000,
+            ),
+            isOwner: true,
+            framed: true,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('所有音乐已上传至播客电台'), findsOneWidget);
+      expect(find.text('UID: 22296019'), findsOneWidget);
+      expect(find.text('IP属地：新疆'), findsOneWidget);
+      expect(find.text('添加学校信息'), findsOneWidget);
+    });
   });
 }

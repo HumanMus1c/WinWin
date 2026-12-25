@@ -578,6 +578,7 @@ class MemberSpaceData {
         likes: likesMap != null ? MemberLikes.fromJson(likesMap) : null,
         relation: _asInt((cardMap['relation'] as Map?)?['status'] ?? cardMap['relation']),
         silence: _asInt(cardMap['silence']),
+        spaceTags: _parseSpaceTags(cardMap['space_tag']),
       ),
       archives: null,
       images: spaceMap != null ? MemberImages.fromJson(spaceMap) : null,
@@ -828,6 +829,19 @@ class MemberCollectionImage {
   }
 }
 
+/// 解析空间标签列表（IP 属地、学校信息等）。
+List<MemberSpaceTag> _parseSpaceTags(dynamic rawTags) {
+  final list = rawTags as List?;
+  if (list == null) return const [];
+  final result = <MemberSpaceTag>[];
+  for (final t in list) {
+    if (t is Map) {
+      result.add(MemberSpaceTag.fromJson(Map<String, dynamic>.from(t)));
+    }
+  }
+  return result;
+}
+
 /// 用户卡片信息。
 class MemberCard {
   final int? mid;
@@ -871,16 +885,6 @@ class MemberCard {
   });
 
   factory MemberCard.fromJson(Map<String, dynamic> json) {
-    final rawTags = json['space_tag'] as List?;
-    final tagList = <MemberSpaceTag>[];
-    if (rawTags != null) {
-      for (final t in rawTags) {
-        if (t is Map) {
-          tagList.add(MemberSpaceTag.fromJson(Map<String, dynamic>.from(t)));
-        }
-      }
-    }
-
     return MemberCard(
       mid: _asInt(json['mid']),
       name: json['name'] as String?,
@@ -906,7 +910,7 @@ class MemberCard {
               json['followings_followed_upper'] as Map<String, dynamic>,
             )
           : null,
-      spaceTags: tagList,
+      spaceTags: _parseSpaceTags(json['space_tag']),
       pendant: json['pendant'] is Map<String, dynamic>
           ? MemberPendant.fromJson(json['pendant'] as Map<String, dynamic>)
           : null,
@@ -1150,6 +1154,8 @@ class MemberCardInfoData {
   final int? likeNum;
   final String? spaceLImg;
   final String? spaceSImg;
+  final String? sign;
+  final List<MemberSpaceTag> spaceTags;
 
   MemberCardInfoData({
     this.currentLevel,
@@ -1162,6 +1168,8 @@ class MemberCardInfoData {
     this.likeNum,
     this.spaceLImg,
     this.spaceSImg,
+    this.sign,
+    this.spaceTags = const [],
   });
 
   factory MemberCardInfoData.fromJson(Map<String, dynamic> json) {
@@ -1192,6 +1200,8 @@ class MemberCardInfoData {
       likeNum: _asInt(json['like_num']),
       spaceLImg: spaceLImg,
       spaceSImg: spaceSImg,
+      sign: card?['sign']?.toString(),
+      spaceTags: _parseSpaceTags(card?['space_tag']),
     );
   }
 }

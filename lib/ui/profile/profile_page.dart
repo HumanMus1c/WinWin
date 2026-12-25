@@ -276,7 +276,8 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// 登录用户信息 → 用户空间卡片模型（头像/昵称/等级/会员/关注/粉丝/获赞）。
+  /// 登录用户信息 + 详细卡片 → 用户空间卡片模型
+  /// （头像/昵称/等级/会员/关注/粉丝/获赞 + 简介/空间标签）。
   MemberCard? _memberCardFrom(UserInfoModel? info) {
     if (info == null) return null;
     final li = info.levelInfo;
@@ -286,6 +287,8 @@ class _ProfilePageState extends State<ProfilePage> {
       mid: info.mid,
       name: info.name,
       face: info.face,
+      sign: _cardInfo?.sign,
+      spaceTags: _cardInfo?.spaceTags ?? const [],
       level: level,
       fans: info.follower,
       following: info.following,
@@ -316,6 +319,8 @@ class _ProfilePageState extends State<ProfilePage> {
       nextExp: ci?.nextExp ?? li?.nextExp,
       follower: ci?.follower ?? info?.follower,
       likeNum: ci?.likeNum,
+      sign: ci?.sign,
+      spaceTags: ci?.spaceTags ?? const [],
     );
   }
 
