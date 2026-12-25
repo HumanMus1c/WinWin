@@ -1549,14 +1549,13 @@ class _UserInfoCardState extends State<UserInfoCard> {
   }) {
     Widget buildCell(BuildContext ctx, int? value) {
       final Widget content = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(6, 10, 6, 12),
         child: Center(
-          child: _statItem(
+          child: _framedStatItem(
             ctx,
             icon: icon,
             label: label,
             count: value,
-            onTap: null,
           ),
         ),
       );
@@ -1576,6 +1575,54 @@ class _UserInfoCardState extends State<UserInfoCard> {
       value: count,
       title: title,
       builder: (BuildContext ctx, num? v) => buildCell(ctx, v?.toInt()),
+    );
+  }
+
+  /// 我的页主卡统计项美术（对齐设计稿 v5）：
+  /// 图标固定 20dp、与两行文本垂直居中；数字 17sp 粗体（行高 1.15），
+  /// 标签 11sp（行高 1.3，上间距 1dp）；图标与文本间距 8dp。
+  Widget _framedStatItem(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    int? count,
+  }) {
+    final tokens = TeakTheme.of(context);
+    final cs = tokens.colors;
+    final numberStyle = tokens.ink.copyWith(
+      fontSize: AppFontSizes.titleLarge,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      color: cs.onSurface,
+    );
+    final labelStyle = TextStyle(
+      fontSize: AppFontSizes.labelMedium,
+      height: 1.3,
+      color: cs.onSurfaceVariant,
+    );
+    final numberText = count != null ? NumUtils.formatNum(count) : '0';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        AppIcon(icon, size: 20, color: cs.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (count != null)
+              Text(numberText, style: numberStyle)
+            else
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 2),
+                child: SkeletonLine(width: 36, height: 16),
+              ),
+            const SizedBox(height: 1),
+            Text(label, style: labelStyle),
+          ],
+        ),
+      ],
     );
   }
 }

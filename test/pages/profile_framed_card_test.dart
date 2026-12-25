@@ -84,6 +84,27 @@ void main() {
       );
     });
 
+    testWidgets('统计项美术对齐设计稿 v5：图标 20、数字 17 粗体、标签 11', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_host(1152));
+      await tester.pump();
+
+      final AppIcon followIcon = tester
+          .widgetList<AppIcon>(find.byType(AppIcon))
+          .firstWhere((AppIcon w) => w.icon == AppIcons.follow());
+      expect(followIcon.size, 20);
+
+      final Text numberText = tester.widget<Text>(find.text('30'));
+      expect(numberText.style?.fontSize, 17);
+      expect(numberText.style?.fontWeight, FontWeight.w700);
+      expect(numberText.style?.height, 1.15);
+
+      final Text labelText = tester.widget<Text>(find.text('关注'));
+      expect(labelText.style?.fontSize, 11);
+      expect(labelText.style?.height, 1.3);
+    });
+
     testWidgets('内容宽 772（窗口 900）→ 经验条通栏在上、统计块在下', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1000, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
